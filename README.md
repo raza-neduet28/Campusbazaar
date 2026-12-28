@@ -1,3 +1,4 @@
+# Campusbazaar
 # CampusBazaar
 
 **Karachi's student marketplace, peer-tutoring network & 100% free Study Vault — a production-ready, mobile-first PWA.**
