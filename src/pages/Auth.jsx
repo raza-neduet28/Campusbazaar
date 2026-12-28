@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   GraduationCap,
+  KeyRound,
   LockKeyhole,
   Mail,
   MailCheck,
@@ -19,7 +20,12 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { cn, getErrorMessage } from '../lib/helpers';
-import { supabase } from '../lib/supabase';
+import {
+  clearPasswordRecovery,
+  isPasswordRecoveryPending,
+  subscribeToPasswordRecovery,
+  supabase,
+} from '../lib/supabase';
 import {
   btnPrimary,
   errorTextClass,
@@ -46,6 +52,9 @@ function friendlyAuthError(message) {
   }
   if (lower.includes('password should be at least')) {
     return 'Password is too short. Use at least 8 characters.';
+  }
+  if (lower.includes('different from the old password') || lower.includes('should be different')) {
+    return 'Choose a password that is different from your current one.';
   }
   if (lower.includes('rate limit') || lower.includes('too many')) {
     return 'Too many attempts. Please wait a moment and try again.';
@@ -119,7 +128,19 @@ export default function Auth() {
   const [banner, setBanner] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
+  const [resetSentTo, setResetSentTo] = useState('');
+  const [recovery, setRecovery] = useState(() => isPasswordRecoveryPending());
   const [resending, setResending] = useState(false);
+
+  // A password-reset email link signs the student in with a recovery session;
+  // keep the page on "choose a new password" instead of redirecting to the app.
+  useEffect(
+    () =>
+      subscribeToPasswordRecovery(() => {
+        setRecovery(isPasswordRecoveryPending());
+      }),
+    [],
+  );
 
   // Surface errors from expired / invalid email confirmation links.
   useEffect(() => {
@@ -137,7 +158,7 @@ export default function Auth() {
     }
   }, []);
 
-  if (user) {
+  if (user && !recovery) {
     return <Navigate to={redirectTo} replace />;
   }
 
@@ -153,28 +174,30 @@ export default function Auth() {
     setErrors({});
     setBanner(null);
     setPendingEmail('');
+    setResetSentTo('');
   };
 
   const validate = () => {
     const nextErrors = {};
     const email = form.email.trim().toLowerCase();
 
-    if (!EMAIL_PATTERN.test(email)) {
+    if (!recovery && !EMAIL_PATTERN.test(email)) {
       nextErrors.email = 'Enter a valid email address.';
     }
-    if (!form.password) {
-      nextErrors.password = 'Enter your password.';
-    } else if (mode === 'signup' && form.password.length < 8) {
-      nextErrors.password = 'Use at least 8 characters for your password.';
+
+    if (!isForgot) {
+      if (!form.password) {
+        nextErrors.password = recovery ? 'Enter a new password.' : 'Enter your password.';
+      } else if ((isSignup || recovery) && form.password.length < 8) {
+        nextErrors.password = 'Use at least 8 characters for your password.';
+      }
     }
 
-    if (mode === 'signup') {
-      if (form.fullName.trim().length < 2) {
-        nextErrors.fullName = 'Enter your full name.';
-      }
-      if (form.confirmPassword !== form.password) {
-        nextErrors.confirmPassword = 'Passwords do not match.';
-      }
+    if (isSignup && form.fullName.trim().length < 2) {
+      nextErrors.fullName = 'Enter your full name.';
+    }
+    if ((isSignup || recovery) && form.confirmPassword !== form.password) {
+      nextErrors.confirmPassword = 'Passwords do not match.';
     }
 
     setErrors(nextErrors);
@@ -190,7 +213,22 @@ export default function Auth() {
     setBanner(null);
 
     try {
-      if (mode === 'login') {
+      if (recovery) {
+        const { error } = await supabase.auth.updateUser({ password: form.password });
+        if (error) throw error;
+
+        clearPasswordRecovery();
+        setRecovery(false);
+        setForm((current) => ({ ...current, password: '', confirmPassword: '' }));
+        toast.success('Password updated', 'Use your new password next time you sign in.');
+        navigate('/', { replace: true });
+      } else if (isForgot) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth`,
+        });
+        if (error) throw error;
+        setResetSentTo(email);
+      } else if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password: form.password,
@@ -220,7 +258,7 @@ export default function Auth() {
     } catch (error) {
       const message = friendlyAuthError(getErrorMessage(error));
       setBanner({ type: 'error', text: message });
-      if (message.toLowerCase().includes('already exists')) {
+      if (mode === 'signup' && message.toLowerCase().includes('already exists')) {
         setErrors((current) => ({ ...current, email: 'This email is already registered.' }));
       }
     } finally {
@@ -246,7 +284,54 @@ export default function Auth() {
     }
   };
 
+  const handleResendReset = async () => {
+    if (!resetSentTo) return;
+    setResending(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(resetSentTo, {
+        redirectTo: `${window.location.origin}/auth`,
+      });
+      if (error) throw error;
+      toast.success('Reset email sent again', `Check ${resetSentTo} and your spam folder.`);
+    } catch (error) {
+      toast.error('Could not resend the email', friendlyAuthError(getErrorMessage(error)));
+    } finally {
+      setResending(false);
+    }
+  };
+
   const isSignup = mode === 'signup';
+  const isForgot = mode === 'forgot';
+  const isRecovery = recovery;
+  const cardEyebrow = isRecovery
+    ? 'Account recovery'
+    : isForgot
+      ? 'Password reset'
+      : isSignup
+        ? 'New here?'
+        : 'Student sign in';
+  const cardTitle = isRecovery
+    ? 'Choose a new password'
+    : isForgot
+      ? 'Forgot your password?'
+      : isSignup
+        ? 'Create your account'
+        : 'Welcome back';
+  const HeaderIcon = isRecovery || isForgot ? KeyRound : isSignup ? UserRound : LockKeyhole;
+  const submitIdleLabel = isRecovery
+    ? 'Update password'
+    : isForgot
+      ? 'Send reset link'
+      : isSignup
+        ? 'Create student account'
+        : 'Sign in to CampusBazaar';
+  const submitBusyLabel = isRecovery
+    ? 'Updating password…'
+    : isForgot
+      ? 'Sending link…'
+      : isSignup
+        ? 'Creating account…'
+        : 'Signing in…';
 
   return (
     <div className="min-h-[100dvh] bg-cream-100 lg:grid lg:grid-cols-[1.04fr_0.96fr]">
@@ -377,7 +462,46 @@ export default function Auth() {
 
         <div className="relative mx-auto -mt-9 w-full max-w-md px-4 pb-10 sm:px-0 lg:mt-0 lg:max-w-[26.5rem] lg:px-0 lg:pb-0">
           <div className="rounded-3xl border border-white/70 bg-white p-5 shadow-[0_24px_70px_-30px_rgba(9,35,26,0.45)] sm:p-7">
-            {pendingEmail ? (
+            {resetSentTo ? (
+              <div className="py-2 text-center">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+                  <MailCheck className="h-7 w-7" strokeWidth={1.9} aria-hidden="true" />
+                </div>
+                <h2 className="mt-5 text-xl font-extrabold tracking-tight text-ink-900">
+                  Check your inbox
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-ink-500">
+                  If an account exists for{' '}
+                  <span className="font-bold text-ink-800">{resetSentTo}</span>, we sent a
+                  secure link to reset your password. Open it in the same browser to choose a
+                  new password.
+                </p>
+                <div className="mt-4 rounded-2xl bg-cream-100 px-4 py-3 text-left text-xs leading-5 text-ink-500">
+                  <span className="font-bold text-ink-700">Can’t find it?</span> Check spam or
+                  promotions, and make sure the email address is spelled correctly.
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResendReset}
+                  disabled={resending}
+                  className={cn(btnPrimary, 'mt-5 w-full')}
+                >
+                  {resending ? <Spinner /> : <Mail className="h-4 w-4" aria-hidden="true" />}
+                  {resending ? 'Sending…' : 'Resend reset email'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetSentTo('');
+                    setMode('login');
+                    setForm((current) => ({ ...current, password: '', confirmPassword: '' }));
+                  }}
+                  className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-xl px-3 text-sm font-bold text-ink-500 transition hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                >
+                  Back to sign in
+                </button>
+              </div>
+            ) : pendingEmail ? (
               <div className="py-2 text-center">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
                   <MailCheck className="h-7 w-7" strokeWidth={1.9} aria-hidden="true" />
@@ -421,21 +545,26 @@ export default function Auth() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-600">
-                      {isSignup ? 'New here?' : 'Student sign in'}
+                      {cardEyebrow}
                     </p>
                     <h2 className="mt-1 text-[1.55rem] font-extrabold leading-tight tracking-[-0.03em] text-ink-900">
-                      {isSignup ? 'Create your account' : 'Welcome back'}
+                      {cardTitle}
                     </h2>
                   </div>
                   <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 sm:flex">
-                    {isSignup ? (
-                      <UserRound className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                    ) : (
-                      <LockKeyhole className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                    )}
+                    <HeaderIcon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                   </span>
                 </div>
 
+                {isForgot || isRecovery ? (
+                  <p className="mt-3 text-sm leading-6 text-ink-500">
+                    {isRecovery
+                      ? 'Your reset link worked. Choose a new password for your CampusBazaar account.'
+                      : 'Enter the email linked to your account and we’ll send you a secure link to choose a new password.'}
+                  </p>
+                ) : null}
+
+                {!isForgot && !isRecovery ? (
                 <div
                   className="mt-5 grid grid-cols-2 rounded-2xl bg-cream-100 p-1"
                   role="tablist"
@@ -470,6 +599,7 @@ export default function Auth() {
                     Sign up
                   </button>
                 </div>
+                ) : null}
 
                 {banner ? (
                   <div
@@ -518,6 +648,7 @@ export default function Auth() {
                     </div>
                   ) : null}
 
+                  {!isRecovery ? (
                   <div>
                     <label htmlFor="auth-email" className={labelClass}>
                       Email address
@@ -543,18 +674,34 @@ export default function Auth() {
                       </p>
                     ) : null}
                   </div>
+                  ) : null}
 
+                  {!isForgot ? (
                   <div>
-                    <label htmlFor="auth-password" className={labelClass}>
-                      Password
-                    </label>
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="auth-password" className={labelClass}>
+                        {isRecovery ? 'New password' : 'Password'}
+                      </label>
+                      {!isSignup && !isRecovery ? (
+                        <button
+                          type="button"
+                          onClick={() => switchMode('forgot')}
+                          disabled={submitting}
+                          className="-mt-1.5 mb-1.5 rounded-md px-1 text-[11px] font-bold text-brand-700 underline-offset-2 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60"
+                        >
+                          Forgot password?
+                        </button>
+                      ) : null}
+                    </div>
                     <AuthInput
                       id="auth-password"
                       name="password"
                       type={showPassword ? 'text' : 'password'}
                       icon={LockKeyhole}
-                      autoComplete={isSignup ? 'new-password' : 'current-password'}
-                      placeholder={isSignup ? 'At least 8 characters' : 'Your password'}
+                      autoComplete={isSignup || isRecovery ? 'new-password' : 'current-password'}
+                      placeholder={
+                        isSignup || isRecovery ? 'At least 8 characters' : 'Your password'
+                      }
                       value={form.password}
                       onChange={updateField('password')}
                       error={errors.password}
@@ -583,11 +730,12 @@ export default function Auth() {
                       </p>
                     ) : null}
                   </div>
+                  ) : null}
 
-                  {isSignup ? (
+                  {isSignup || isRecovery ? (
                     <div>
                       <label htmlFor="auth-confirm-password" className={labelClass}>
-                        Confirm password
+                        Confirm {isRecovery ? 'new password' : 'password'}
                       </label>
                       <AuthInput
                         id="auth-confirm-password"
@@ -641,27 +789,34 @@ export default function Auth() {
 
                   <button type="submit" disabled={submitting} className={cn(btnPrimary, 'w-full')}>
                     {submitting ? <Spinner /> : null}
-                    {submitting
-                      ? isSignup
-                        ? 'Creating account…'
-                        : 'Signing in…'
-                      : isSignup
-                        ? 'Create student account'
-                        : 'Sign in to CampusBazaar'}
+                    {submitting ? submitBusyLabel : submitIdleLabel}
                     {!submitting ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
                   </button>
                 </form>
 
-                <p className="mt-4 text-center text-xs leading-5 text-ink-500">
-                  {isSignup ? 'Already have an account?' : 'New to CampusBazaar?'}{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchMode(isSignup ? 'login' : 'signup')}
-                    className="min-h-[32px] rounded-md px-1 font-bold text-brand-700 underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                  >
-                    {isSignup ? 'Sign in instead' : 'Create a student account'}
-                  </button>
-                </p>
+                {isRecovery ? null : isForgot ? (
+                  <p className="mt-4 text-center text-xs leading-5 text-ink-500">
+                    Remembered your password?{' '}
+                    <button
+                      type="button"
+                      onClick={() => switchMode('login')}
+                      className="min-h-[32px] rounded-md px-1 font-bold text-brand-700 underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                    >
+                      Back to sign in
+                    </button>
+                  </p>
+                ) : (
+                  <p className="mt-4 text-center text-xs leading-5 text-ink-500">
+                    {isSignup ? 'Already have an account?' : 'New to CampusBazaar?'}{' '}
+                    <button
+                      type="button"
+                      onClick={() => switchMode(isSignup ? 'login' : 'signup')}
+                      className="min-h-[32px] rounded-md px-1 font-bold text-brand-700 underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                    >
+                      {isSignup ? 'Sign in instead' : 'Create a student account'}
+                    </button>
+                  </p>
+                )}
 
               </>
             )}

@@ -47,7 +47,7 @@ One unified account lets a student post a listing, share free notes as a PDF or 
 
 | Area | What you get |
 | --- | --- |
-| **Authentication** | Email/password sign-up and sign-in via Supabase Auth, email-confirmation flow with resend, friendly error messages, redirect back to the page you were trying to open. |
+| **Authentication** | Email/password sign-up and sign-in via Supabase Auth, email-confirmation flow with resend, **Forgot password?** reset-link flow (choose a new password after clicking the emailed link), friendly error messages, redirect back to the page you were trying to open. |
 | **Onboarding** | Two-step form: Full Name, University (`NED`, `KU`, `SSUET`, `FAST`, `IBA`, `Bahria`, `Other`), Department, Semester → Pakistani WhatsApp number (`+92…`). |
 | **Verification** | `.edu.pk` emails are verified automatically at signup. Personal-email students upload a Student ID photo (JPG/PNG/WebP, max 5 MB) from their profile to the **private** `id-cards` bucket and wait for admin review. |
 | **Marketplace (`/`)** | Paid physical items & campus services only (`.in('category', MARKETPLACE_CATEGORIES)` hides tutors and notes). Debounced search, University + Category + Sort filters, listing cards with photo or category artwork, `Rs.` price, university badge, `Verified Student` badge and the `Top Contributor` badge when earned. |
@@ -147,7 +147,7 @@ campusbazaar/
 
 | Route | Page | Access |
 | --- | --- | --- |
-| `/auth` | Sign in / Sign up | Public (signed-in users are redirected) |
+| `/auth` | Sign in / Sign up / Forgot password / Choose a new password | Public (signed-in users are redirected) |
 | `/onboarding` | Complete student profile | Signed in (skipped if already onboarded) |
 | `/` | Marketplace (paid items + campus services) | Signed in + onboarded |
 | `/tutors` | Tutors (Peer Tutoring & crash courses) | Signed in + onboarded |
@@ -356,6 +356,7 @@ All demo accounts are verified via `.edu.pk` email, so they can post, see the Ve
   - **Post a Request** → toggle **Paid Item / Tutor Request** vs **Free Note Request** (category locks to Free Notes and budget to Rs. 0).
 - **Profile & Karma:** open **Profile** → see the Karma stat, Top Contributor badge (if ≥ 30), and **My posts** tabs for Listings / Requests / Resources. Delete one of your resources to see the Karma total drop by 10. Visit Bilal's public profile from a listing/request/resource to see his Top Contributor badge and shared resources.
 - **Reviews:** open another student's profile from a listing/request owner card → leave a 1–5 star review → edit it and see the average update.
+- **Forgot password:** on `/auth` → **Forgot password?** → enter your account email → **Send reset link** → open the link from your inbox *in the same browser* → you land on the **Choose a new password** card → save → you're signed in with the new password. The redirect back to `/auth` uses the deployed origin, so keep your production URL in Supabase **Authentication → URL Configuration → Redirect URLs**.
 - **Verification:** sign up with a personal email (e.g. `you@gmail.com`) → skip/complete onboarding → **Profile → Student verification** → upload a Student ID image → it becomes **Pending**. As an admin, open `/admin` → view the signed image → **Approve** or **Reject** with a reason.
 - **Admin:** promote your account using the SQL above and open `/admin`.
 

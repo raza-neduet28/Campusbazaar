@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { supabase } from '../lib/supabase';
+import { clearPasswordRecovery, supabase } from '../lib/supabase';
 import { getErrorMessage } from '../lib/helpers';
 
 const AuthContext = createContext(null);
@@ -151,6 +151,7 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    clearPasswordRecovery();
     setUser(null);
     setProfile(null);
     setProfileError(null);
