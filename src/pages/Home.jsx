@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BadgeCheck,
@@ -25,7 +25,6 @@ import {
   UNIVERSITIES,
 } from '../lib/constants';
 import {
-  buildSearchFilter,
   cn,
   getErrorMessage,
   getFirstName,
@@ -35,33 +34,7 @@ import {
   btnSecondary,
   cardClass,
 } from '../lib/styles';
-import { supabase } from '../lib/supabase';
-
-const LISTING_SELECT = `
-  id,
-  user_id,
-  title,
-  description,
-  category,
-  university,
-  price,
-  image_url,
-  subjects_taught,
-  rate_type,
-  mode,
-  offers_free_demo,
-  status,
-  created_at,
-  owner:profiles!listings_user_id_fkey (
-    id,
-    full_name,
-    university,
-    is_verified,
-    rating_average,
-    rating_count,
-    contributor_points
-  )
-`;
+import api from '../lib/api';
 
 export default function Home() {
   const { profile } = useAuth();
@@ -76,11 +49,6 @@ export default function Home() {
   const [error, setError] = useState(null);
   const [retryKey, setRetryKey] = useState(0);
 
-  const searchFilter = useMemo(
-    () => buildSearchFilter(debouncedSearch, ['title', 'subjects_taught', 'description']),
-    [debouncedSearch],
-  );
-
   useEffect(() => {
     let ignore = false;
 
@@ -90,44 +58,38 @@ export default function Home() {
 
       // Marketplace is only for paid physical items + campus services. Tutors
       // live on /tutors and free notes in /vault; legacy paid notes are hidden.
-      let query = supabase
-        .from('listings')
-        .select(LISTING_SELECT, { count: 'exact' })
-        .eq('status', 'active')
-        .in('category', MARKETPLACE_CATEGORIES);
+      const params = {
+        status: 'active',
+        categories: MARKETPLACE_CATEGORIES,
+        sort,
+        limit: 60,
+      };
+      if (university !== 'All') params.university = university;
+      if (category !== 'All') params.category = category;
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      if (university !== 'All') query = query.eq('university', university);
-      if (category !== 'All') query = query.eq('category', category);
-      if (searchFilter) query = query.or(searchFilter);
-
-      if (sort === 'price_asc') {
-        query = query.order('price', { ascending: true }).order('created_at', { ascending: false });
-      } else if (sort === 'price_desc') {
-        query = query.order('price', { ascending: false }).order('created_at', { ascending: false });
-      } else {
-        query = query.order('created_at', { ascending: false });
-      }
-
-      const { data, error: fetchError, count } = await query.limit(60);
-      if (ignore) return;
-
-      if (fetchError) {
+      try {
+        const result = await api.listings.list(params);
+        if (ignore) return;
+        const data = Array.isArray(result?.data) ? result.data : [];
+        setListings(data);
+        setTotal(Number.isFinite(result?.total) ? result.total : data.length);
+      } catch (fetchError) {
+        if (ignore) return;
         console.error('Listings fetch failed:', fetchError);
         setError(getErrorMessage(fetchError, 'Could not load listings right now.'));
         setListings([]);
         setTotal(0);
-      } else {
-        setListings(data || []);
-        setTotal(count ?? data?.length ?? 0);
+      } finally {
+        if (!ignore) setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchListings();
     return () => {
       ignore = true;
     };
-  }, [university, category, sort, searchFilter, retryKey]);
+  }, [university, category, sort, debouncedSearch, retryKey]);
 
   const hasFilters =
     university !== 'All' || category !== 'All' || sort !== 'newest' || searchInput.trim() !== '';

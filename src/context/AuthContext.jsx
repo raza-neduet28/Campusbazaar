@@ -7,51 +7,16 @@ import {
   useRef,
   useState,
 } from 'react';
-import { clearPasswordRecovery, supabase } from '../lib/supabase';
+import api, { AUTH_EVENT, getToken } from '../lib/api';
 import { getErrorMessage } from '../lib/helpers';
 
 const AuthContext = createContext(null);
 
-/**
- * Returns the signed-in student's profile row. The database trigger normally
- * creates it on signup; this fallback keeps the app usable if a row is missing.
- */
-async function fetchOrCreateProfile(authUser) {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', authUser.id)
-    .maybeSingle();
-
-  if (error) throw error;
-  if (data) return data;
-
-  const email = String(authUser.email || '').toLowerCase();
-  const metadataName = String(authUser.user_metadata?.full_name || '').trim();
-  const fallbackName = metadataName || email.split('@')[0] || 'Student';
-
-  const { data: created, error: insertError } = await supabase
-    .from('profiles')
-    .insert({
-      id: authUser.id,
-      email,
-      full_name: fallbackName.slice(0, 100),
-    })
-    .select('*')
-    .single();
-
-  if (!insertError && created) return created;
-
-  // A trigger or a concurrent request may have created the row between our
-  // select and insert. Try reading it once more before surfacing the error.
-  const { data: retried, error: retryError } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', authUser.id)
-    .maybeSingle();
-
-  if (!retryError && retried) return retried;
-  throw insertError || retryError || new Error('Could not load your profile.');
+function sessionFromResponse(data) {
+  return {
+    user: data?.user ?? null,
+    profile: data?.profile ?? null,
+  };
 }
 
 export function AuthProvider({ children }) {
@@ -61,40 +26,27 @@ export function AuthProvider({ children }) {
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState(null);
   const profileRequestRef = useRef(0);
+  const authRequestRef = useRef(0);
 
-  // 1. Keep the Supabase auth user in sync with the session.
-  useEffect(() => {
-    let active = true;
+  /**
+   * Load the session (JWT from localStorage) and the latest profile from the
+   * API. The JWT is the source of truth; an expired/invalid token is cleared by
+   * the API client and simply results in a signed-out state.
+   */
+  const restoreSession = useCallback(async ({ silent = false } = {}) => {
+    const requestId = authRequestRef.current + 1;
+    authRequestRef.current = requestId;
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (!active) return;
-        setUser(data.session?.user ?? null);
+    if (!getToken()) {
+      if (authRequestRef.current === requestId) {
+        setUser(null);
+        setProfile(null);
+        setProfileError(null);
+        setProfileLoading(false);
         setInitializing(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setInitializing(false);
-      });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      setUser(session?.user ?? null);
-      setInitializing(false);
-    });
-
-    return () => {
-      active = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  const loadProfile = useCallback(async (authUser, { silent = false } = {}) => {
-    const requestId = profileRequestRef.current + 1;
-    profileRequestRef.current = requestId;
+      }
+      return null;
+    }
 
     if (!silent) {
       setProfileLoading(true);
@@ -102,59 +54,122 @@ export function AuthProvider({ children }) {
     }
 
     try {
-      const data = await fetchOrCreateProfile(authUser);
-      if (profileRequestRef.current === requestId) {
-        setProfile(data);
-        setProfileError(null);
-      }
-      return data;
+      const data = await api.auth.me();
+      if (authRequestRef.current !== requestId) return null;
+      const session = sessionFromResponse(data);
+      setUser(session.user);
+      setProfile(session.profile);
+      setProfileError(null);
+      return session;
     } catch (error) {
-      console.error('Profile load failed:', error);
-      if (!silent && profileRequestRef.current === requestId) {
+      if (authRequestRef.current !== requestId) return null;
+      // 401s already cleared the stored token; other failures (offline etc.)
+      // keep the token so the student can retry.
+      if (error?.status === 401 || !getToken()) {
+        setUser(null);
         setProfile(null);
+      }
+      if (!silent) {
         setProfileError(getErrorMessage(error, 'We could not load your profile.'));
       }
       return null;
     } finally {
-      if (profileRequestRef.current === requestId) {
+      if (authRequestRef.current === requestId) {
         setProfileLoading(false);
+        setInitializing(false);
       }
     }
   }, []);
 
-  // 2. Load the profile whenever the auth user changes.
   useEffect(() => {
-    if (!user?.id) {
-      profileRequestRef.current += 1;
-      setProfile(null);
-      setProfileError(null);
-      setProfileLoading(false);
-      return;
-    }
+    let active = true;
 
-    setProfile(null);
-    loadProfile(user, { silent: false });
-  }, [user?.id, loadProfile]);
+    restoreSession().then((session) => {
+      if (!active) return;
+      if (session) {
+        setUser(session.user);
+        setProfile(session.profile);
+      }
+      setInitializing(false);
+    });
+
+    const onAuthChange = () => {
+      if (!active) return;
+      if (!getToken()) {
+        authRequestRef.current += 1;
+        setUser(null);
+        setProfile(null);
+        setProfileError(null);
+        setProfileLoading(false);
+        setInitializing(false);
+        return;
+      }
+      restoreSession({ silent: true });
+    };
+
+    const onStorage = (event) => {
+      if (event.key === 'campusbazaar.auth.token') onAuthChange();
+    };
+    window.addEventListener(AUTH_EVENT, onAuthChange);
+    window.addEventListener('storage', onStorage);
+
+    return () => {
+      active = false;
+      window.removeEventListener(AUTH_EVENT, onAuthChange);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [restoreSession]);
+
+  /**
+   * Adopt the session returned by login / signup / reset-password. Called by
+   * the Auth page right after a successful API call so the app updates without
+   * waiting for a token event round-trip.
+   */
+  const signInWithSession = useCallback((data) => {
+    authRequestRef.current += 1;
+    const session = sessionFromResponse(data);
+    setUser(session.user);
+    setProfile(session.profile);
+    setProfileError(null);
+    setProfileLoading(false);
+    setInitializing(false);
+    return session;
+  }, []);
 
   /** Silently refresh the current profile after edits, uploads or reviews. */
   const refreshProfile = useCallback(async () => {
-    if (!user) return null;
-    return loadProfile(user, { silent: true });
-  }, [user, loadProfile]);
+    if (!getToken()) return null;
+    const requestId = profileRequestRef.current + 1;
+    profileRequestRef.current = requestId;
+    try {
+      const fresh = await api.profiles.me();
+      if (profileRequestRef.current === requestId) {
+        setProfile(fresh);
+      }
+      return fresh;
+    } catch (error) {
+      if (error?.status === 401) {
+        setUser(null);
+        setProfile(null);
+      }
+      return null;
+    }
+  }, []);
 
   /** Retry button for the profile error screen. */
   const reloadProfile = useCallback(async () => {
-    if (!user) return null;
-    return loadProfile(user, { silent: false });
-  }, [user, loadProfile]);
+    const session = await restoreSession({ silent: false });
+    return session?.profile ?? null;
+  }, [restoreSession]);
 
   const signOut = useCallback(async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-    clearPasswordRecovery();
+    authRequestRef.current += 1;
+    profileRequestRef.current += 1;
+    await api.auth.signOut().catch(() => {});
     setUser(null);
     setProfile(null);
     setProfileError(null);
+    setProfileLoading(false);
   }, []);
 
   const loading =
@@ -170,6 +185,7 @@ export function AuthProvider({ children }) {
       initializing,
       profileLoading,
       profileError,
+      signInWithSession,
       refreshProfile,
       reloadProfile,
       signOut,
@@ -183,6 +199,7 @@ export function AuthProvider({ children }) {
       initializing,
       profileLoading,
       profileError,
+      signInWithSession,
       refreshProfile,
       reloadProfile,
       signOut,

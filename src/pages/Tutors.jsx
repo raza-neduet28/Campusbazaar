@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BadgeCheck,
@@ -20,35 +20,9 @@ import { Spinner } from '../components/Loader';
 import { useAuth } from '../context/AuthContext';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { RATE_TYPES, UNIVERSITIES } from '../lib/constants';
-import { buildSearchFilter, cn, getErrorMessage } from '../lib/helpers';
+import { cn, getErrorMessage } from '../lib/helpers';
 import { btnPrimary, btnSecondary, cardClass } from '../lib/styles';
-import { supabase } from '../lib/supabase';
-
-const TUTOR_SELECT = `
-  id,
-  user_id,
-  title,
-  description,
-  category,
-  university,
-  price,
-  image_url,
-  subjects_taught,
-  rate_type,
-  mode,
-  offers_free_demo,
-  status,
-  created_at,
-  owner:profiles!listings_user_id_fkey (
-    id,
-    full_name,
-    university,
-    is_verified,
-    rating_average,
-    rating_count,
-    contributor_points
-  )
-`;
+import api from '../lib/api';
 
 const RATE_FILTERS = [
   { value: 'All', label: 'All session types' },
@@ -70,16 +44,6 @@ export default function Tutors() {
   const [error, setError] = useState(null);
   const [retryKey, setRetryKey] = useState(0);
 
-  const searchFilter = useMemo(
-    () =>
-      buildSearchFilter(debouncedSearch, [
-        'title',
-        'subjects_taught',
-        'description',
-      ]),
-    [debouncedSearch],
-  );
-
   useEffect(() => {
     let ignore = false;
 
@@ -87,40 +51,39 @@ export default function Tutors() {
       setLoading(true);
       setError(null);
 
-      let query = supabase
-        .from('listings')
-        .select(TUTOR_SELECT, { count: 'exact' })
-        .eq('status', 'active')
-        .eq('category', 'Peer Tutoring');
+      const params = {
+        status: 'active',
+        category: 'Peer Tutoring',
+        sort: 'newest',
+        limit: 60,
+      };
+      if (university !== 'All') params.university = university;
+      if (rateType !== 'All') params.rate_type = rateType;
+      if (demoOnly) params.offers_free_demo = true;
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      if (university !== 'All') query = query.eq('university', university);
-      if (rateType !== 'All') query = query.eq('rate_type', rateType);
-      if (demoOnly) query = query.eq('offers_free_demo', true);
-      if (searchFilter) query = query.or(searchFilter);
-
-      const { data, error: fetchError, count } = await query
-        .order('created_at', { ascending: false })
-        .limit(60);
-
-      if (ignore) return;
-
-      if (fetchError) {
+      try {
+        const result = await api.listings.list(params);
+        if (ignore) return;
+        const data = Array.isArray(result?.data) ? result.data : [];
+        setListings(data);
+        setTotal(Number.isFinite(result?.total) ? result.total : data.length);
+      } catch (fetchError) {
+        if (ignore) return;
         console.error('Tutors fetch failed:', fetchError);
         setError(getErrorMessage(fetchError, 'Could not load tutors right now.'));
         setListings([]);
         setTotal(0);
-      } else {
-        setListings(data || []);
-        setTotal(count ?? data?.length ?? 0);
+      } finally {
+        if (!ignore) setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchTutors();
     return () => {
       ignore = true;
     };
-  }, [university, rateType, demoOnly, searchFilter, retryKey]);
+  }, [university, rateType, demoOnly, debouncedSearch, retryKey]);
 
   const hasFilters =
     university !== 'All' ||

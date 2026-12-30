@@ -35,14 +35,12 @@ import {
   ALLOWED_IMAGE_TYPES,
   DEPARTMENTS,
   FREE_NOTE_REQUEST_CATEGORY,
-  LISTING_IMAGE_BUCKET,
   MAX_IMAGE_BYTES,
   MAX_RESOURCE_BYTES,
   MODES,
   PAID_CATEGORIES,
   RATE_TYPES,
   REQUEST_CATEGORIES,
-  RESOURCE_BUCKET,
   RESOURCE_TYPES,
   RESOURCE_UNIVERSITIES,
   SEMESTER_NUMBERS,
@@ -69,7 +67,7 @@ import {
   selectClass,
   textareaClass,
 } from '../lib/styles';
-import { supabase } from '../lib/supabase';
+import api from '../lib/api';
 
 const PAID_REQUEST_CATEGORIES = REQUEST_CATEGORIES.filter(
   (category) => category !== FREE_NOTE_REQUEST_CATEGORY,
@@ -120,16 +118,6 @@ function FieldError({ id, message }) {
       {message}
     </p>
   );
-}
-
-function makeStorageFileName(ext) {
-  let token = '';
-  try {
-    token = crypto.randomUUID();
-  } catch {
-    token = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  }
-  return `${token}.${ext}`;
 }
 
 function getTypeFromSearchParams(searchParams) {
@@ -628,44 +616,27 @@ export default function CreatePost() {
         let isExternalLink = false;
 
         if (resourceSource === 'upload') {
-          const path = `${user.id}/${makeStorageFileName('pdf')}`;
-          const { error: uploadError } = await supabase.storage
-            .from(RESOURCE_BUCKET)
-            .upload(path, pdfFile, {
-              cacheControl: '31536000',
-              upsert: false,
-              contentType: 'application/pdf',
-            });
-          if (uploadError) throw uploadError;
-          uploadedResourcePath = path;
-          const { data: publicUrlData } = supabase.storage
-            .from(RESOURCE_BUCKET)
-            .getPublicUrl(path);
-          fileUrl = publicUrlData?.publicUrl || '';
+          const uploaded = await api.uploads.uploadResourcePdf(pdfFile);
+          uploadedResourcePath = uploaded?.path || null;
+          fileUrl = uploaded?.url || '';
           if (!fileUrl) throw new Error('Could not create a public link for the uploaded PDF.');
         } else {
           fileUrl = resourceLink.trim();
           isExternalLink = true;
         }
 
-        const { error: insertError } = await supabase
-          .from('resources')
-          .insert({
-            uploaded_by: user.id,
-            title: form.title.trim(),
-            description: form.description.trim(),
-            university: form.university,
-            department: form.department.trim(),
-            semester: Number(form.semester),
-            course_name: form.courseName.trim(),
-            resource_type: form.resourceType,
-            file_or_link_url: fileUrl,
-            is_external_link: isExternalLink,
-          })
-          .select('id')
-          .single();
-
-        if (insertError) throw insertError;
+        await api.resources.create({
+          title: form.title.trim(),
+          description: form.description.trim(),
+          university: form.university,
+          department: form.department.trim(),
+          semester: Number(form.semester),
+          course_name: form.courseName.trim(),
+          resource_type: form.resourceType,
+          file_or_link_url: fileUrl,
+          is_external_link: isExternalLink,
+          file_path: isExternalLink ? null : uploadedResourcePath,
+        });
 
         if (refreshProfile) {
           try {
@@ -684,36 +655,22 @@ export default function CreatePost() {
       }
 
       let imageUrl = null;
+      let imagePath = null;
       if (imageFile) {
-        const ext =
-          imageFile.type === 'image/png'
-            ? 'png'
-            : imageFile.type === 'image/webp'
-              ? 'webp'
-              : 'jpg';
-        const path = `${user.id}/${makeStorageFileName(ext)}`;
-        const { error: uploadError } = await supabase.storage
-          .from(LISTING_IMAGE_BUCKET)
-          .upload(path, imageFile, {
-            cacheControl: '31536000',
-            upsert: false,
-            contentType: imageFile.type,
-          });
-        if (uploadError) throw uploadError;
-        uploadedImagePath = path;
-        const { data: publicUrlData } = supabase.storage
-          .from(LISTING_IMAGE_BUCKET)
-          .getPublicUrl(path);
-        imageUrl = publicUrlData?.publicUrl || null;
+        const uploaded = await api.uploads.uploadListingImage(imageFile);
+        uploadedImagePath = uploaded?.path || null;
+        imagePath = uploaded?.path || null;
+        imageUrl = uploaded?.url || null;
+        if (!imageUrl) throw new Error('Could not create a public link for the uploaded image.');
       }
 
       const sharedFields = {
-        user_id: user.id,
         title: form.title.trim(),
         description: form.description.trim(),
         category: isFreeNote ? FREE_NOTE_REQUEST_CATEGORY : form.category,
         university: form.university,
         image_url: imageUrl,
+        image_path: imagePath,
         subjects_taught: isTutoring ? form.subjects.trim() : null,
         rate_type: isTutoring ? form.rateType : null,
         mode: isTutoring ? form.mode : null,
@@ -734,14 +691,9 @@ export default function CreatePost() {
         };
       }
 
-      const table = isListing ? 'listings' : 'requests';
-      const { data: created, error: insertError } = await supabase
-        .from(table)
-        .insert(payload)
-        .select('id')
-        .single();
-
-      if (insertError) throw insertError;
+      const created = isListing
+        ? await api.listings.create(payload)
+        : await api.requests.create(payload);
 
       toast.success(
         isListing ? 'Your listing is live!' : 'Your request is on the board!',
@@ -758,16 +710,10 @@ export default function CreatePost() {
     } catch (error) {
       console.error('Post creation failed:', error);
       if (uploadedImagePath) {
-        supabase.storage
-          .from(LISTING_IMAGE_BUCKET)
-          .remove([uploadedImagePath])
-          .catch(() => {});
+        api.uploads.remove('listing-images', uploadedImagePath).catch(() => {});
       }
       if (uploadedResourcePath) {
-        supabase.storage
-          .from(RESOURCE_BUCKET)
-          .remove([uploadedResourcePath])
-          .catch(() => {});
+        api.uploads.remove('study-resources', uploadedResourcePath).catch(() => {});
       }
       toast.error(
         isResource

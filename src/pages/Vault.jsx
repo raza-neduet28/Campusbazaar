@@ -41,33 +41,7 @@ import {
   cardClass,
   selectClass,
 } from '../lib/styles';
-import { supabase } from '../lib/supabase';
-
-const RESOURCE_SELECT = `
-  id,
-  title,
-  description,
-  university,
-  department,
-  semester,
-  course_name,
-  resource_type,
-  file_or_link_url,
-  is_external_link,
-  downloads_count,
-  uploaded_by,
-  created_at,
-  uploader:profiles!resources_uploaded_by_fkey (
-    id,
-    full_name,
-    university,
-    is_verified,
-    whatsapp,
-    rating_average,
-    rating_count,
-    contributor_points
-  )
-`;
+import api from '../lib/api';
 
 const TYPE_PILL_LABELS = {
   Note: 'Notes',
@@ -149,24 +123,20 @@ export default function Vault() {
       setLoading(true);
       setError(null);
 
-      const { data, error: fetchError } = await supabase
-        .from('resources')
-        .select(RESOURCE_SELECT)
-        .order('created_at', { ascending: false })
-        .limit(300);
-
-      if (ignore) return;
-
-      if (fetchError) {
+      try {
+        const result = await api.resources.list({ sort: 'newest', limit: 300 });
+        if (ignore) return;
+        setResources(Array.isArray(result?.data) ? result.data : []);
+      } catch (fetchError) {
+        if (ignore) return;
         console.error('Study Vault fetch failed:', fetchError);
         setError(
           getErrorMessage(fetchError, 'Could not load the Study Vault right now.'),
         );
         setResources([]);
-      } else {
-        setResources(data || []);
+      } finally {
+        if (!ignore) setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchResources();
@@ -348,16 +318,10 @@ export default function Vault() {
       [resource.id]: { loading: true, listing: null },
     }));
 
-    const { data, error: bridgeError } = await supabase
-      .from('listings')
-      .select('id, title, price, rate_type, offers_free_demo, status')
-      .eq('user_id', resource.uploaded_by)
-      .eq('category', 'Peer Tutoring')
-      .eq('status', 'active')
-      .order('created_at', { ascending: false })
-      .limit(1);
-
-    if (bridgeError) {
+    let listing = null;
+    try {
+      listing = await api.resources.tutorListing(resource.id);
+    } catch (bridgeError) {
       console.error('Tutor bridge lookup failed:', bridgeError);
     }
 
@@ -365,7 +329,7 @@ export default function Vault() {
       ...current,
       [resource.id]: {
         loading: false,
-        listing: bridgeError ? null : data?.[0] || null,
+        listing,
       },
     }));
   };
@@ -379,20 +343,19 @@ export default function Vault() {
     setActiveId(resource.id);
 
     // Bump the public download counter without blocking the open action.
-    supabase
-      .rpc('increment_resource_downloads', { p_resource_id: resource.id })
-      .then(({ data, error: rpcError }) => {
-        if (rpcError) {
-          console.error('Download counter failed:', rpcError);
-          return;
-        }
-        if (typeof data === 'number') {
+    api.resources
+      .incrementDownload(resource.id)
+      .then((count) => {
+        if (typeof count === 'number') {
           setResources((current) =>
             current.map((item) =>
-              item.id === resource.id ? { ...item, downloads_count: data } : item,
+              item.id === resource.id ? { ...item, downloads_count: count } : item,
             ),
           );
         }
+      })
+      .catch((rpcError) => {
+        console.error('Download counter failed:', rpcError);
       });
 
     if (!bridges[resource.id]) {

@@ -14,27 +14,11 @@ import {
   errorTextClass,
   textareaClass,
 } from '../lib/styles';
-import { supabase } from '../lib/supabase';
+import api from '../lib/api';
 import Avatar from './Avatar';
 import { Skeleton } from './Skeletons';
 import StarRating from './StarRating';
 import VerifiedBadge from './VerifiedBadge';
-
-const REVIEW_SELECT = `
-  id,
-  rating,
-  comment,
-  created_at,
-  updated_at,
-  reviewer_id,
-  reviewee_id,
-  reviewer:profiles!reviews_reviewer_id_fkey (
-    id,
-    full_name,
-    university,
-    is_verified
-  )
-`;
 
 const STAR_LABELS = ['Terrible', 'Not great', 'Okay', 'Really good', 'Excellent'];
 
@@ -69,12 +53,13 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
     setLoading(true);
     setError(null);
 
-    const { data, error: fetchError } = await supabase
-      .from('reviews')
-      .select(REVIEW_SELECT)
-      .eq('reviewee_id', targetId)
-      .order('created_at', { ascending: false })
-      .limit(50);
+    let data = [];
+    let fetchError = null;
+    try {
+      data = await api.reviews.list(targetId, 50);
+    } catch (error) {
+      fetchError = error;
+    }
 
     if (requestRef.current !== requestId) return;
 
@@ -131,15 +116,12 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
     }
 
     setSubmitting(true);
-    const { error: saveError } = await supabase.from('reviews').upsert(
-      {
-        reviewer_id: user.id,
-        reviewee_id: targetId,
-        rating,
-        comment: trimmed,
-      },
-      { onConflict: 'reviewer_id,reviewee_id' },
-    );
+    let saveError = null;
+    try {
+      await api.reviews.upsert({ revieweeId: targetId, rating, comment: trimmed });
+    } catch (error) {
+      saveError = error;
+    }
 
     if (saveError) {
       console.error('Review save failed:', saveError);

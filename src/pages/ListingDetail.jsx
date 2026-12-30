@@ -30,11 +30,7 @@ import VerifiedBadge from '../components/VerifiedBadge';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getCategoryMeta } from '../lib/categoryMeta';
-import {
-  LISTING_IMAGE_BUCKET,
-  MODES,
-  TUTORING_CATEGORY,
-} from '../lib/constants';
+import { MODES, TUTORING_CATEGORY } from '../lib/constants';
 import {
   buildListingInquiryMessage,
   buildRequestHelpMessage,
@@ -48,7 +44,6 @@ import {
   isFreeNoteRequest,
   isPhysicalCategory,
   splitSubjects,
-  storagePathFromPublicUrl,
 } from '../lib/helpers';
 import {
   btnDangerSoft,
@@ -58,31 +53,10 @@ import {
   cardClass,
   chipClass,
 } from '../lib/styles';
-import { supabase } from '../lib/supabase';
-
-const OWNER_FIELDS = `
-  id,
-  full_name,
-  university,
-  department,
-  semester,
-  is_verified,
-  verification_status,
-  whatsapp,
-  rating_average,
-  rating_count,
-  contributor_points,
-  created_at
-`;
+import api from '../lib/api';
 
 const DETAIL_CONFIG = {
   listing: {
-    table: 'listings',
-    select: `
-      id, user_id, title, description, category, university, price, image_url,
-      subjects_taught, rate_type, mode, offers_free_demo, status, created_at, updated_at,
-      owner:profiles!listings_user_id_fkey (${OWNER_FIELDS})
-    `,
     amountField: 'price',
     activeStatus: 'active',
     closedStatus: 'sold',
@@ -93,12 +67,6 @@ const DETAIL_CONFIG = {
     reviewEntity: 'listing',
   },
   request: {
-    table: 'requests',
-    select: `
-      id, user_id, title, description, category, university, budget, image_url,
-      subjects_taught, rate_type, mode, request_kind, status, created_at, updated_at,
-      owner:profiles!requests_user_id_fkey (${OWNER_FIELDS})
-    `,
     amountField: 'budget',
     activeStatus: 'open',
     closedStatus: 'fulfilled',
@@ -137,11 +105,13 @@ export default function ListingDetail({ kind = 'listing' }) {
         setNotFound(false);
       }
 
-      const { data, error: fetchError } = await supabase
-        .from(config.table)
-        .select(config.select)
-        .eq('id', id)
-        .maybeSingle();
+      let data = null;
+      let fetchError = null;
+      try {
+        data = isRequest ? await api.requests.get(id) : await api.listings.get(id);
+      } catch (error) {
+        fetchError = error;
+      }
 
       if (requestRef.current !== requestId) return;
 
@@ -169,7 +139,7 @@ export default function ListingDetail({ kind = 'listing' }) {
       setNotFound(false);
       setLoading(false);
     },
-    [config.table, config.select, id],
+    [id, isRequest],
   );
 
   useEffect(() => {
@@ -208,15 +178,12 @@ export default function ListingDetail({ kind = 'listing' }) {
     const nextStatus = isClosed ? config.activeStatus : config.closedStatus;
     setActionLoading('status');
 
-    const { data, error: updateError } = await supabase
-      .from(config.table)
-      .update({ status: nextStatus })
-      .eq('id', post.id)
-      .eq('user_id', user.id)
-      .select('id, status')
-      .single();
-
-    if (updateError) {
+    let data;
+    try {
+      data = isRequest
+        ? await api.requests.updateStatus(post.id, nextStatus)
+        : await api.listings.updateStatus(post.id, nextStatus);
+    } catch (updateError) {
       console.error('Status update failed:', updateError);
       toast.error('Could not update the status', getErrorMessage(updateError));
       setActionLoading(null);
@@ -241,27 +208,15 @@ export default function ListingDetail({ kind = 'listing' }) {
     if (!post || actionLoading) return;
     setActionLoading('delete');
 
-    const { error: deleteError } = await supabase
-      .from(config.table)
-      .delete()
-      .eq('id', post.id)
-      .eq('user_id', user.id);
-
-    if (deleteError) {
+    try {
+      if (isRequest) await api.requests.remove(post.id);
+      else await api.listings.remove(post.id);
+    } catch (deleteError) {
       console.error('Delete failed:', deleteError);
       toast.error('Could not delete this post', getErrorMessage(deleteError));
       setActionLoading(null);
       setConfirmOpen(false);
       return;
-    }
-
-    const imagePath = storagePathFromPublicUrl(post.image_url, LISTING_IMAGE_BUCKET);
-    if (imagePath) {
-      supabase
-        .storage
-        .from(LISTING_IMAGE_BUCKET)
-        .remove([imagePath])
-        .catch(() => {});
     }
 
     toast.success(isRequest ? 'Request deleted' : 'Listing deleted', 'It has been removed from CampusBazaar.');

@@ -86,7 +86,6 @@ export const RESOURCE_TYPES = [
 
 export const SEMESTER_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8];
 
-export const RESOURCE_BUCKET = 'study-resources';
 export const MAX_RESOURCE_BYTES = 10 * 1024 * 1024;
 export const RESOURCE_FILE_TYPES = ['application/pdf'];
 
@@ -120,7 +119,4 @@ export const MODES = [
 
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-export const LISTING_IMAGE_BUCKET = 'listing-images';
-export const ID_CARD_BUCKET = 'id-cards';
-
 export const WHATSAPP_PREFIX = '+92';

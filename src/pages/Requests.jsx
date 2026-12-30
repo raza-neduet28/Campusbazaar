@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BadgeCheck,
@@ -20,36 +20,9 @@ import { Spinner } from '../components/Loader';
 import { useAuth } from '../context/AuthContext';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { REQUEST_CATEGORIES, UNIVERSITIES } from '../lib/constants';
-import { buildSearchFilter, cn, getErrorMessage } from '../lib/helpers';
+import { cn, getErrorMessage } from '../lib/helpers';
 import { btnPrimary, btnSecondary, cardClass } from '../lib/styles';
-import { supabase } from '../lib/supabase';
-
-const REQUEST_SELECT = `
-  id,
-  user_id,
-  title,
-  description,
-  category,
-  university,
-  budget,
-  image_url,
-  subjects_taught,
-  rate_type,
-  mode,
-  request_kind,
-  status,
-  created_at,
-  owner:profiles!requests_user_id_fkey (
-    id,
-    full_name,
-    university,
-    is_verified,
-    whatsapp,
-    rating_average,
-    rating_count,
-    contributor_points
-  )
-`;
+import api from '../lib/api';
 
 const KIND_OPTIONS = [
   { value: 'All', label: 'All requests' },
@@ -70,12 +43,6 @@ export default function Requests() {
   const [error, setError] = useState(null);
   const [retryKey, setRetryKey] = useState(0);
 
-  const searchFilter = useMemo(
-    () =>
-      buildSearchFilter(debouncedSearch, ['title', 'subjects_taught', 'description']),
-    [debouncedSearch],
-  );
-
   useEffect(() => {
     let ignore = false;
 
@@ -83,39 +50,34 @@ export default function Requests() {
       setLoading(true);
       setError(null);
 
-      let query = supabase
-        .from('requests')
-        .select(REQUEST_SELECT, { count: 'exact' })
-        .eq('status', 'open');
+      const params = { status: 'open', limit: 60 };
+      if (university !== 'All') params.university = university;
+      if (category !== 'All') params.category = category;
+      if (kind !== 'All') params.request_kind = kind;
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
 
-      if (university !== 'All') query = query.eq('university', university);
-      if (category !== 'All') query = query.eq('category', category);
-      if (kind !== 'All') query = query.eq('request_kind', kind);
-      if (searchFilter) query = query.or(searchFilter);
-
-      const { data, error: fetchError, count } = await query
-        .order('created_at', { ascending: false })
-        .limit(60);
-
-      if (ignore) return;
-
-      if (fetchError) {
+      try {
+        const result = await api.requests.list(params);
+        if (ignore) return;
+        const data = Array.isArray(result?.data) ? result.data : [];
+        setRequests(data);
+        setTotal(Number.isFinite(result?.total) ? result.total : data.length);
+      } catch (fetchError) {
+        if (ignore) return;
         console.error('Requests fetch failed:', fetchError);
         setError(getErrorMessage(fetchError, 'Could not load requests right now.'));
         setRequests([]);
         setTotal(0);
-      } else {
-        setRequests(data || []);
-        setTotal(count ?? data?.length ?? 0);
+      } finally {
+        if (!ignore) setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchRequests();
     return () => {
       ignore = true;
     };
-  }, [university, category, kind, searchFilter, retryKey]);
+  }, [university, category, kind, debouncedSearch, retryKey]);
 
   const hasFilters =
     university !== 'All' ||

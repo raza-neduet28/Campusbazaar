@@ -46,10 +46,7 @@ import { getCategoryMeta, getResourceTypeMeta } from '../lib/categoryMeta';
 import {
   ALLOWED_IMAGE_TYPES,
   CONTRIBUTOR_POINTS_PER_UPLOAD,
-  ID_CARD_BUCKET,
-  LISTING_IMAGE_BUCKET,
   MAX_IMAGE_BYTES,
-  RESOURCE_BUCKET,
   SEMESTERS,
   TOP_CONTRIBUTOR_THRESHOLD,
   UNIVERSITIES,
@@ -67,7 +64,6 @@ import {
   isValidPakMobile,
   pointsToNextBadge,
   semesterLabel,
-  storagePathFromPublicUrl,
   toCanonicalPakPhone,
 } from '../lib/helpers';
 import {
@@ -81,24 +77,10 @@ import {
   labelClass,
   selectClass,
 } from '../lib/styles';
-import { supabase } from '../lib/supabase';
+import api from '../lib/api';
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const OWN_LISTING_FIELDS =
-  'id, user_id, title, category, university, price, image_url, rate_type, status, created_at';
-const OWN_REQUEST_FIELDS =
-  'id, user_id, title, category, university, budget, image_url, rate_type, request_kind, status, created_at';
-const PUBLIC_LISTING_FIELDS =
-  'id, user_id, title, category, university, price, image_url, rate_type, offers_free_demo, status, created_at';
-const RESOURCE_FIELDS =
-  'id, title, description, university, department, semester, course_name, resource_type, file_or_link_url, is_external_link, downloads_count, uploaded_by, created_at';
-const OWN_RESOURCE_FIELDS = RESOURCE_FIELDS;
-const PUBLIC_RESOURCE_FIELDS = RESOURCE_FIELDS;
-// Deliberately excludes email, WhatsApp, Student ID path and admin flags.
-const PUBLIC_PROFILE_FIELDS =
-  'id, full_name, university, department, semester, is_verified, rating_average, rating_count, contributor_points, created_at';
 
 const VERIFICATION_META = {
   none: {
@@ -134,27 +116,6 @@ const VERIFICATION_META = {
     pill: 'bg-rose-100 text-rose-700',
   },
 };
-
-function makeStorageFileName(ext) {
-  let token = '';
-  try {
-    token = crypto.randomUUID();
-  } catch {
-    token = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  }
-  return `${token}.${ext}`;
-}
-
-function removeStoredFile(bucket, path) {
-  if (!path) return;
-  Promise.resolve(supabase.storage.from(bucket).remove([path])).catch(() => {});
-}
-
-function extensionFor(file) {
-  if (file.type === 'image/png') return 'png';
-  if (file.type === 'image/webp') return 'webp';
-  return 'jpg';
-}
 
 function formatFileSize(bytes) {
   if (!bytes) return '';
@@ -342,29 +303,10 @@ function VerificationCard({ profile }) {
 
     setSubmitting(true);
     setIdError('');
-    let uploadedPath = null;
 
     try {
-      const path = `${user.id}/${makeStorageFileName(extensionFor(idFile))}`;
-      const { error: uploadError } = await supabase.storage
-        .from(ID_CARD_BUCKET)
-        .upload(path, idFile, {
-          cacheControl: '3600',
-          upsert: false,
-          contentType: idFile.type,
-        });
-      if (uploadError) throw uploadError;
-      uploadedPath = path;
-
-      const { error: rpcError } = await supabase.rpc('submit_student_id', {
-        p_storage_path: path,
-      });
-      if (rpcError) throw rpcError;
-
-      const previousPath =
-        profile?.id_card_path && profile.id_card_path !== path ? profile.id_card_path : null;
+      await api.profiles.submitStudentId(idFile);
       await refreshProfile();
-      if (previousPath) removeStoredFile(ID_CARD_BUCKET, previousPath);
 
       setIdFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -374,7 +316,6 @@ function VerificationCard({ profile }) {
       );
     } catch (error) {
       console.error('Student ID submission failed:', error);
-      if (uploadedPath) removeStoredFile(ID_CARD_BUCKET, uploadedPath);
       const message = getErrorMessage(
         error,
         'Could not submit your Student ID. Please try again.',
@@ -739,14 +680,7 @@ function EditProfileCard({ profile }) {
     setSaving(true);
     setErrors({});
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update(payload)
-        .eq('id', user.id)
-        .select('id')
-        .single();
-      if (error) throw error;
-
+      await api.profiles.updateMe(payload);
       await refreshProfile();
       setForm({
         fullName: payload.full_name,
@@ -986,19 +920,17 @@ function buildResourceOpenUrl(resource) {
   return /^https?:\/\//i.test(url) ? url : '';
 }
 
-/** Opens the file/link and returns the new download count (if the RPC answered). */
+/** Opens the file/link and returns the new download count (if the API answered). */
 async function openStudyResource(resource) {
   const url = buildResourceOpenUrl(resource);
   if (url) window.open(url, '_blank', 'noopener,noreferrer');
 
-  const { data, error } = await supabase.rpc('increment_resource_downloads', {
-    p_resource_id: resource.id,
-  });
-  if (error) {
+  try {
+    return await api.resources.incrementDownload(resource.id);
+  } catch (error) {
     console.error('Download counter failed:', error);
     return null;
   }
-  return typeof data === 'number' ? data : null;
 }
 
 function ResourceListItem({
@@ -1527,25 +1459,14 @@ function OwnProfile() {
         setPostsError(null);
       }
 
+      const settle = (promise) => promise.then(
+        (result) => ({ data: result?.data || [], error: null }),
+        (error) => ({ data: [], error }),
+      );
       const [listingsResult, requestsResult, resourcesResult] = await Promise.all([
-        supabase
-          .from('listings')
-          .select(OWN_LISTING_FIELDS)
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(100),
-        supabase
-          .from('requests')
-          .select(OWN_REQUEST_FIELDS)
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(100),
-        supabase
-          .from('resources')
-          .select(OWN_RESOURCE_FIELDS)
-          .eq('uploaded_by', user.id)
-          .order('created_at', { ascending: false })
-          .limit(100),
+        settle(api.listings.list({ user_id: user.id, sort: 'newest', limit: 100 })),
+        settle(api.requests.list({ user_id: user.id, limit: 100 })),
+        settle(api.resources.list({ uploaded_by: user.id, sort: 'newest', limit: 100 })),
       ]);
 
       if (postsRequestRef.current !== requestId) return;
@@ -1562,9 +1483,9 @@ function OwnProfile() {
       }
 
       setPosts({
-        listings: listingsResult.data || [],
-        requests: requestsResult.data || [],
-        resources: resourcesResult.data || [],
+        listings: listingsResult.data,
+        requests: requestsResult.data,
+        resources: resourcesResult.data,
       });
       setPostsError(null);
       setPostsLoading(false);
@@ -1593,15 +1514,12 @@ function OwnProfile() {
     const closing = isListing ? nextStatus === 'sold' : nextStatus === 'fulfilled';
 
     setPostAction({ key: `${kind}:${post.id}`, action: 'status' });
-    const { data, error } = await supabase
-      .from(table)
-      .update({ status: nextStatus })
-      .eq('id', post.id)
-      .eq('user_id', user.id)
-      .select('id, status')
-      .single();
-
-    if (error) {
+    let data;
+    try {
+      data = isListing
+        ? await api.listings.updateStatus(post.id, nextStatus)
+        : await api.requests.updateStatus(post.id, nextStatus);
+    } catch (error) {
       console.error('Post status update failed:', error);
       toast.error('Could not update your post', getErrorMessage(error));
       setPostAction(null);
@@ -1653,13 +1571,11 @@ function OwnProfile() {
     const noun = isListing ? 'listing' : isResource ? 'resource' : 'request';
 
     setPostAction({ key: `${kind}:${post.id}`, action: 'delete' });
-    const { error } = await supabase
-      .from(table)
-      .delete()
-      .eq('id', post.id)
-      .eq(ownerColumn, user.id);
-
-    if (error) {
+    try {
+      if (isResource) await api.resources.remove(post.id);
+      else if (isListing) await api.listings.remove(post.id);
+      else await api.requests.remove(post.id);
+    } catch (error) {
       console.error('Post delete failed:', error);
       toast.error(`Could not delete your ${noun}`, getErrorMessage(error));
       setPostAction(null);
@@ -1667,17 +1583,9 @@ function OwnProfile() {
       return;
     }
 
-    if (isResource) {
-      if (!post.is_external_link) {
-        const pdfPath = storagePathFromPublicUrl(post.file_or_link_url, RESOURCE_BUCKET);
-        if (pdfPath) removeStoredFile(RESOURCE_BUCKET, pdfPath);
-      }
-      if (refreshProfile) {
-        Promise.resolve(refreshProfile()).catch(() => {});
-      }
-    } else {
-      const imagePath = storagePathFromPublicUrl(post.image_url, LISTING_IMAGE_BUCKET);
-      if (imagePath) removeStoredFile(LISTING_IMAGE_BUCKET, imagePath);
+    if (isResource && refreshProfile) {
+      // Deleting a resource refunds the upload Karma — refresh the badge count.
+      Promise.resolve(refreshProfile()).catch(() => {});
     }
 
     setPosts((current) => ({
@@ -1808,13 +1716,14 @@ function PublicProfile({ id }) {
       requestRef.current = requestId;
 
       if (silent) {
-        const { data, error: refreshError } = await supabase
-          .from('profiles')
-          .select(PUBLIC_PROFILE_FIELDS)
-          .eq('id', id)
-          .maybeSingle();
+        let data = null;
+        try {
+          data = await api.profiles.getPublic(id);
+        } catch (refreshError) {
+          console.error('Public profile refresh failed:', refreshError);
+        }
         if (requestRef.current !== requestId) return;
-        if (!refreshError && data) setStudent(data);
+        if (data) setStudent(data);
         return;
       }
 
@@ -1824,21 +1733,14 @@ function PublicProfile({ id }) {
       setListingsError(null);
       setResourcesError(null);
 
+      const settle = (promise) => promise.then(
+        (data) => ({ data, error: null }),
+        (err) => ({ data: null, error: err }),
+      );
       const [profileResult, listingsResult, resourcesResult] = await Promise.all([
-        supabase.from('profiles').select(PUBLIC_PROFILE_FIELDS).eq('id', id).maybeSingle(),
-        supabase
-          .from('listings')
-          .select(PUBLIC_LISTING_FIELDS)
-          .eq('user_id', id)
-          .eq('status', 'active')
-          .order('created_at', { ascending: false })
-          .limit(24),
-        supabase
-          .from('resources')
-          .select(PUBLIC_RESOURCE_FIELDS)
-          .eq('uploaded_by', id)
-          .order('created_at', { ascending: false })
-          .limit(24),
+        settle(api.profiles.getPublic(id)),
+        settle(api.listings.list({ user_id: id, status: 'active', sort: 'newest', limit: 24 })),
+        settle(api.resources.list({ uploaded_by: id, sort: 'newest', limit: 24 })),
       ]);
 
       if (requestRef.current !== requestId) return;
@@ -1866,7 +1768,7 @@ function PublicProfile({ id }) {
         setListings([]);
         setListingsError(getErrorMessage(listingsResult.error, 'Could not load listings.'));
       } else {
-        setListings(listingsResult.data || []);
+        setListings(listingsResult.data?.data || []);
         setListingsError(null);
       }
       if (resourcesResult.error) {
@@ -1876,7 +1778,7 @@ function PublicProfile({ id }) {
           getErrorMessage(resourcesResult.error, 'Could not load study resources.'),
         );
       } else {
-        setResources(resourcesResult.data || []);
+        setResources(resourcesResult.data?.data || []);
         setResourcesError(null);
       }
       setLoading(false);

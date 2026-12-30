@@ -82,9 +82,13 @@ export default defineConfig({
         skipWaiting: true,
         runtimeCaching: [
           {
-            // Public listing photos from Supabase Storage. Auth/ID-card URLs are
-            // never matched here, so private data is never stored in the cache.
-            urlPattern: /\/storage\/v1\/object\/public\/listing-images\//,
+            // Public listing photos only: Cloudinary uploads under the
+            // `listing-images` folder, or the API's local-disk `/uploads/listing-images/`
+            // fallback. Private Student IDs, PDFs and auth/API calls are never matched,
+            // so private data is never stored in the cache.
+            urlPattern: ({ url }) =>
+              (url.hostname === 'res.cloudinary.com' && url.pathname.includes('/listing-images/')) ||
+              url.pathname.startsWith('/uploads/listing-images/'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'campusbazaar-listing-images',

@@ -225,33 +225,7 @@ export function buildResourceTutorMessage(resource, ownerName) {
   return `Assalam-o-Alaikum ${getFirstName(ownerName)}! I just opened your free resource "${resource.title}" in the CampusBazaar Study Vault. I need help understanding ${resource.course_name} — are you available for a 1-on-1 session or crash course?`;
 }
 
-/* ------------------------- Search / storage helpers ----------------------- */
-
-/**
- * PostgREST `.or()` filters are comma/parenthesis delimited, so strip those
- * characters from user input before building the `ilike` search expression.
- */
-export function cleanSearchTerm(input) {
-  return String(input || '')
-    .replace(/[\\%(),*'"]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 80);
-}
-
-export function storagePathFromPublicUrl(url, bucket = 'listing-images') {
-  if (!url) return null;
-  const marker = `/storage/v1/object/public/${bucket}/`;
-  const index = String(url).indexOf(marker);
-  if (index === -1) return null;
-  return decodeURIComponent(String(url).slice(index + marker.length).split('?')[0]);
-}
-
-export function buildSearchFilter(term, columns) {
-  const cleaned = cleanSearchTerm(term);
-  if (!cleaned) return null;
-  return columns.map((column) => `${column}.ilike.%${cleaned}%`).join(',');
-}
+/* ------------------------------ Error helper ------------------------------ */
 
 export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
   if (!error) return fallback;

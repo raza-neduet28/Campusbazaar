@@ -1,4 +1,3 @@
-# Campusbazaar
 # CampusBazaar
 
 **Karachi's student marketplace, peer-tutoring network & 100% free Study Vault — a production-ready, mobile-first PWA.**
@@ -6,6 +5,8 @@
 CampusBazaar helps students at **NED, KU, SSUET, FAST, IBA and Bahria University** buy, sell and rent textbooks, calculators, lab kits and hostel essentials, book verified peer tutors & exam crash courses, share **100% free community study resources** in the Study Vault, and post paid or free-note Wanted Board requests — with trust built in through university-email verification, Student ID review and student reviews.
 
 One unified account lets a student post a listing, share free notes as a PDF or Drive/YouTube link, post a Wanted Board request, tutor peers, and message via WhatsApp with a single tap. No buyers/sellers split, no chat inbox to babysit, no payment gateway to maintain.
+
+> **Stack:** React + Vite frontend on Vercel/Netlify, **Node.js + Express REST API** on Render/Railway, **MongoDB Atlas** database, **JWT** auth, **Cloudinary** storage and **Resend** password-reset email. Full infrastructure walkthrough: [`MONGODB_SETUP.md`](MONGODB_SETUP.md).
 
 ### Four focused sections (+ Post & Profile)
 
@@ -28,18 +29,16 @@ One unified account lets a student post a listing, share free notes as a PDF or 
 2. [Tech stack](#tech-stack)
 3. [Project structure](#project-structure)
 4. [Prerequisites](#prerequisites)
-5. [Supabase setup (5 minutes)](#supabase-setup-5-minutes)
-   - [Upgrading an existing project (Study Vault migration)](#upgrading-an-existing-project-study-vault-migration)
+5. [Setup (MongoDB + Express + Cloudinary)](#setup-mongodb--express--cloudinary)
 6. [Run locally](#run-locally)
 7. [Demo accounts](#demo-accounts)
 8. [How verification & admin approval work](#how-verification--admin-approval-work)
 9. [PWA & offline behaviour](#pwa--offline-behaviour)
-10. [Deploying to Vercel](#deploying-to-vercel)
-11. [Deploying to Netlify](#deploying-to-netlify)
-12. [Environment variables](#environment-variables)
-13. [Security model](#security-model)
-14. [Before a real launch](#before-a-real-launch)
-15. [Troubleshooting](#troubleshooting)
+10. [Deploying the frontend (Vercel / Netlify) + API (Render / Railway)](#deploying-the-frontend-vercel--netlify--api-render--railway)
+11. [Environment variables](#environment-variables)
+12. [Security model](#security-model)
+13. [Before a real launch](#before-a-real-launch)
+14. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -47,23 +46,23 @@ One unified account lets a student post a listing, share free notes as a PDF or 
 
 | Area | What you get |
 | --- | --- |
-| **Authentication** | Email/password sign-up and sign-in via Supabase Auth, email-confirmation flow with resend, **Forgot password?** reset-link flow (choose a new password after clicking the emailed link), friendly error messages, redirect back to the page you were trying to open. |
+| **Authentication** | Email/password sign-up and sign-in through the CampusBazaar API (bcrypt + JWT bearer tokens), **Forgot password?** reset-link flow (choose a new password after clicking the emailed link), friendly error messages, redirect back to the page you were trying to open. |
 | **Onboarding** | Two-step form: Full Name, University (`NED`, `KU`, `SSUET`, `FAST`, `IBA`, `Bahria`, `Other`), Department, Semester → Pakistani WhatsApp number (`+92…`). |
-| **Verification** | `.edu.pk` emails are verified automatically at signup. Personal-email students upload a Student ID photo (JPG/PNG/WebP, max 5 MB) from their profile to the **private** `id-cards` bucket and wait for admin review. |
-| **Marketplace (`/`)** | Paid physical items & campus services only (`.in('category', MARKETPLACE_CATEGORIES)` hides tutors and notes). Debounced search, University + Category + Sort filters, listing cards with photo or category artwork, `Rs.` price, university badge, `Verified Student` badge and the `Top Contributor` badge when earned. |
+| **Verification** | `.edu.pk` emails are verified automatically at signup. Personal-email students upload a Student ID photo (JPG/PNG/WebP, max 5 MB) from their profile to **private** Cloudinary storage (`id-cards`) and wait for admin review. |
+| **Marketplace (`/`)** | Paid physical items & campus services only (`categories` filter hides tutors and notes). Debounced search, University + Category + Sort filters, listing cards with photo or category artwork, `Rs.` price, university badge, `Verified Student` badge and the `Top Contributor` badge when earned. |
 | **Tutors (`/tutors`)** | Active **Peer Tutoring** feed (1-on-1 sessions & exam crash courses), subject search, University and Session Type filters, a **Free 15-min Demo** toggle, and tutor cards showing badges and rates. CTAs deep-link to `/create?type=listing&category=Peer%20Tutoring` and `/create?type=request&kind=paid&category=Peer%20Tutoring`. |
-| **Study Vault (`/vault`)** | 100% free community study resources in a separate `resources` table. Cascading academic folder filters — **University → Department → Semester → Course** — plus debounced search, **Resource Type** pills with live counts, sort (Newest / Most downloaded), Contributor Karma panel, and folder-entry resource cards showing title, course, university/semester, type badge, uploader with Verified / Top Contributor badges, download count and a direct **Open / Download** button that increments `downloads_count` through the `increment_resource_downloads` RPC. |
-| **Free-to-Paid bridge** | Opening/downloading a resource checks for an active Peer Tutoring listing by the uploader. If found, a highlighted panel expands under the resource: “Uploaded by *Name* (*University*, Verified) — Need help understanding *Course*? **Book a 1-on-1 Session or Crash Course with *Name***” with **Book with *Name*** (tutor listing) and **Ask on WhatsApp** buttons. Results are cached per resource. |
-| **Contributor Karma** | `profiles.contributor_points` (+10 per uploaded resource through a DB trigger; −10 on delete/reassign) and a `>= 30` **Top Contributor** badge shown automatically on profiles, listings, requests and resources. The Vault shows points and how many uploads remain to unlock the badge. |
-| **Wanted Board (`/requests`)** | Open requests feed split by kind tabs — **All / Free Note Requests / Paid Item-Tutor Requests** — with search, University and Category filters. Free-note requests are always `budget = 0`, `category = 'Free Notes'` and show **I Have Notes (WhatsApp)**; paid requests use **I Can Help (WhatsApp)**. Unverified students are guided to verify instead of getting a dead contact button. |
-| **Create Post (`/create`)** | Three-option segmented selector: **(1) Sell / Offer Service** (Marketplace + Peer Tutoring listings), **(2) Share Free Resource** (PDF upload up to 10 MB to the public `study-resources` bucket **or** Google Drive / YouTube Playlist link), **(3) Post a Request** with a **Paid Item / Tutor Request** vs **Free Note Request** toggle. Live previews, drag-and-drop uploads with validation and orphan cleanup, dynamic tutoring fields for Peer Tutoring, and URL params (`?type=listing|resource|request`, `?category=…`, `?kind=free_note`). |
+| **Study Vault (`/vault`)** | 100% free community study resources in a dedicated `resources` collection. Cascading academic folder filters — **University → Department → Semester → Course** — plus debounced search, **Resource Type** pills with live counts, sort (Newest / Most downloaded), Contributor Karma panel, and folder-entry resource cards showing title, course, university/semester, type badge, uploader with Verified / Top Contributor badges, download count and a direct **Open / Download** button that atomically increments `downloads_count` through the API. |
+| **Free-to-Paid bridge** | Opening/downloading a resource checks for an active Peer Tutoring listing by the uploader (`GET /api/resources/:id/tutor`). If found, a highlighted panel expands under the resource: “Uploaded by *Name* (*University*, Verified) — Need help understanding *Course*? **Book a 1-on-1 Session or Crash Course with *Name***” with **Book with *Name*** (tutor listing) and **Ask on WhatsApp** buttons. Results are cached per resource. |
+| **Contributor Karma** | `profiles.contributor_points` (+10 per uploaded resource, −10 on delete) and a `>= 30` **Top Contributor** badge shown automatically on profiles, listings, requests and resources. The Vault shows points and how many uploads remain to unlock the badge. |
+| **Wanted Board (`/requests`)** | Open requests feed split by kind tabs — **All / Free Note Requests / Paid Item-Tutor Requests** — with search, University and Category filters. Free-note requests always have `budget = 0`, `category = 'Free Notes'` and show **I Have Notes (WhatsApp)**; paid requests use **I Can Help (WhatsApp)**. Unverified students are guided to verify instead of getting a dead contact button. |
+| **Create Post (`/create`)** | Three-option segmented selector: **(1) Sell / Offer Service** (Marketplace + Peer Tutoring listings), **(2) Share Free Resource** (PDF upload up to 10 MB to public storage **or** Google Drive / YouTube Playlist link), **(3) Post a Request** with a **Paid Item / Tutor Request** vs **Free Note Request** toggle. Live previews, drag-and-drop uploads with validation and orphan cleanup, dynamic tutoring fields for Peer Tutoring, and URL params (`?type=listing|resource|request`, `?category=…`, `?kind=free_note`). |
 | **Detail pages** | Full listing or request details, owner card (name, university, Verified + Top Contributor badges, average rating, review count) linking to the public profile, one-tap WhatsApp CTA with a pre-filled message, physical-item safety banner, free-note request styling, owner actions (mark sold / fulfilled, reopen, delete with confirmation), and a mobile sticky action bar. |
-| **Reviews** | Any signed-in student can leave one 1–5 star review with a short comment for another student. Reviews are editable (same form updates the existing review) and average/count update automatically through a Postgres trigger. |
+| **Reviews** | Any signed-in student can leave one 1–5 star review with a short comment for another student. Reviews are editable (same form updates the existing review) and the reviewer's aggregate rating/count is recomputed by the API. |
 | **Profile** | Own profile: Contributor Karma stat, Top Contributor badge, edit details, verification card with Student ID upload, account details, **My posts** tabs (Listings / Requests / Resources) with status toggle, resource Open/Download, delete with storage + Karma cleanup, and the reviews you've received. Public profile (`/students/:id`): only safe fields, active listings, shared free resources and reviews — never email, WhatsApp, ID path or admin flags. |
-| **Admin panel** (`/admin`) | Protected by `profiles.is_admin`. Stats, tabs (Pending / Verified / Rejected / All students), secure time-limited signed URLs to view private Student IDs from the `id-cards` bucket, **Approve** in one click and **Reject** with a required reason that the student sees on their profile. |
+| **Admin panel** (`/admin`) | Protected by `profiles.is_admin`. Stats, tabs (Pending / Verified / Rejected / All students), secure time-limited signed URLs to view private Student IDs, **Approve** in one click and **Reject** with a required reason that the student sees on their profile. |
 | **Mobile-first UI** | Mobile header + bottom navigation (Marketplace, Tutors, center `+ Post`, Study Vault, Requests; Profile in the mobile header), desktop top navigation (Marketplace, Tutors, Study Vault, Requests, Admin, Post, Profile), sticky headers, safe-area padding, loading skeletons, error states with retry, empty states with CTAs, accessible dialogs, and toast feedback for every action. |
 | **PWA** | Installable app with custom icons (any + maskable), standalone display, app shortcuts, offline app-shell precache, and cache-first public listing photos. Private/auth data is never cached. |
-| **Deployment** | `vercel.json` and `netlify.toml` with SPA fallback and correct service-worker / manifest headers. |
+| **Deployment** | Frontend: `vercel.json` and `netlify.toml` with SPA fallback and correct service-worker / manifest headers. Backend: `server/` is a standard Node web service for Render or Railway. |
 
 ---
 
@@ -72,7 +71,11 @@ One unified account lets a student post a listing, share free notes as a PDF or 
 - **React 19** + **Vite 8**
 - **Tailwind CSS 3** with a custom deep-green / saffron / cream design system
 - **React Router 7** (SPA routes)
-- **Supabase** (Postgres, Auth, Storage, Row Level Security, RPCs)
+- **Node.js 20+ / Express 5** REST API in [`server/`](server)
+- **MongoDB Atlas** via the official `mongodb` driver (collections: `profiles`, `listings`, `requests`, `resources`, `reviews`)
+- **JWT** auth (`jsonwebtoken`) with `bcryptjs` password hashing
+- **Cloudinary** storage for listing images, Study Vault PDFs and private Student ID cards (local-disk fallback in development)
+- **Resend** for password-reset emails (console fallback in development)
 - **lucide-react** icons
 - **vite-plugin-pwa** (Workbox service worker + web app manifest)
 - **Plus Jakarta Sans Variable** bundled locally via `@fontsource-variable/plus-jakarta-sans` (no external font requests)
@@ -84,51 +87,53 @@ One unified account lets a student post a listing, share free notes as a PDF or 
 ```text
 campusbazaar/
 ├── index.html                  # Meta tags, theme colour, fonts loaded via src/main.jsx
-├── package.json
+├── package.json                # Frontend dependencies & scripts
 ├── vite.config.js              # React + VitePWA config (manifest, Workbox)
 ├── tailwind.config.js          # Brand palette, fonts, shadows, animations
 ├── postcss.config.js
 ├── vercel.json                 # Vercel SPA rewrites + cache headers
 ├── netlify.toml                # Netlify SPA redirect + cache headers
-├── .env.example                # Copy to .env.local
+├── .env.example                # Copy to .env.local (VITE_API_URL)
+├── MONGODB_SETUP.md            # Step-by-step Atlas, Cloudinary, Resend, Render/Railway, Vercel guide
 ├── README.md
-├── public/
-│   ├── favicon.svg
-│   ├── apple-touch-icon.png
-│   ├── pwa-192x192.png
-│   ├── pwa-512x512.png
-│   ├── maskable-icon-512x512.png
-│   └── robots.txt
+├── public/                     # favicon, PWA icons, robots.txt
 ├── scripts/
 │   └── generate_icons.py       # Pillow script used to generate the PWA icons
-├── supabase/
-│   ├── schema.sql              # Full idempotent schema: tables, triggers, RPCs, RLS, buckets & policies
-│   ├── migrations/
-│   │   └── 001_free_study_vault.sql  # Incremental upgrade for existing projects (Study Vault, Karma, request kinds)
-│   └── seed.sql                # 9 demo students, 10 listings, 6 requests, 8 free resources, 10 reviews
+├── server/                     # Node + Express + MongoDB API
+│   ├── package.json            # API dependencies & scripts (dev / start / seed / make-admin / test)
+│   ├── .env.example            # Backend environment variables
+│   ├── src/
+│   │   ├── index.js            # Boots the HTTP server after connecting to MongoDB
+│   │   ├── app.js              # Express app: CORS, JSON, static uploads, routes, error handling
+│   │   ├── config.js           # Environment configuration
+│   │   ├── db.js               # MongoDB connection + indexes
+│   │   ├── storage.js          # Cloudinary + local-disk storage, signed private URLs
+│   │   ├── middleware/auth.js  # JWT sign/verify, requireAuth, requireAdmin, optionalAuth
+│   │   ├── services/
+│   │   │   ├── posts.js        # Validators & serializers for listings/requests/resources
+│   │   │   └── email.js        # Resend password-reset emails + dev fallback
+│   │   ├── routes/             # auth, profiles, listings, requests, resources, reviews, uploads, admin
+│   │   ├── utils/              # http errors, validation, serializers
+│   │   └── scripts/
+│   │       ├── seed.js         # 9 demo students, 10 listings, 6 requests, 8 resources, 10 reviews
+│   │       └── make-admin.js   # Promote/demote an account by email
+│   └── test/                   # Node test-runner + supertest + mongodb-memory-server suite
 └── src/
     ├── main.jsx                # Font/CSS imports, "Setup required" screen, <App />
     ├── App.jsx                 # Providers, routes, app shell, scroll restoration
     ├── index.css               # Tailwind layers, base styles, skeleton shimmer
     ├── context/
-    │   ├── AuthContext.jsx     # Session + profile state, refresh / reload / sign out
+    │   ├── AuthContext.jsx     # JWT session + profile state, refresh / reload / sign out
     │   └── ToastContext.jsx    # success / error / info toasts (portal)
     ├── hooks/
     │   └── useDebouncedValue.js
     ├── lib/
+    │   ├── api.js              # Fetch client for the CampusBazaar API + token storage
     │   ├── constants.js        # Taxonomies (Marketplace / Paid / Request / Resources), limits, Karma thresholds
     │   ├── categoryMeta.js     # Icon + gradient art per category and resource type
-    │   ├── helpers.js          # PKR, dates, WhatsApp builders, contributor helpers, semester labels, search, errors
-    │   ├── styles.js           # Shared Tailwind class recipes
-    │   └── supabase.js         # Supabase client + isSupabaseConfigured flag
-    ├── components/
-    │   ├── Avatar.jsx, Logo.jsx, VerifiedBadge.jsx, TopContributorBadge.jsx, UniversityBadge.jsx
-    │   ├── StarRating.jsx, CategoryArt.jsx, FilterSelect.jsx
-    │   ├── ListingCard.jsx, RequestCard.jsx, ResourceCard.jsx   # ResourceCard includes the Free-to-Paid bridge panel
-    │   ├── Navbar.jsx (desktop) + MobileHeader, BottomNav.jsx
-    │   ├── ProtectedRoute.jsx, ConfirmDialog.jsx, InstallButton.jsx
-    │   ├── ReviewSection.jsx
-    │   └── Loader.jsx, EmptyState.jsx, ErrorState.jsx, Skeletons.jsx
+    │   ├── helpers.js          # PKR, dates, WhatsApp builders, contributor helpers, semester labels, errors
+    │   └── styles.js           # Shared Tailwind class recipes
+    ├── components/             # Avatar, cards, nav, dialogs, ReviewSection, skeletons, …
     └── pages/
         ├── Auth.jsx            # /auth
         ├── Onboarding.jsx      # /onboarding
@@ -166,135 +171,57 @@ campusbazaar/
 ## Prerequisites
 
 - **Node.js 20.19+** (or 22 LTS). The project was built and tested with Node 26 / npm 11.
-- A free **[Supabase](https://supabase.com)** account.
+- A free **[MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register)** account (or a local MongoDB server).
+- A free **[Cloudinary](https://cloudinary.com)** account for production file storage (optional for local development — uploads fall back to local disk).
+- Optional: a free **[Resend](https://resend.com)** account for password-reset emails.
 - A modern browser (Chrome, Edge, Safari, Firefox) for the PWA.
 
 ---
 
-## Supabase setup (5 minutes)
+## Setup (MongoDB + Express + Cloudinary)
 
-### 1. Create the project
+The detailed walkthrough lives in **[`MONGODB_SETUP.md`](MONGODB_SETUP.md)**. In short:
 
-1. Go to [supabase.com/dashboard](https://supabase.com/dashboard) → **New project**.
-2. Pick a name (e.g. `campusbazaar`), a strong database password, and the region closest to Karachi (e.g. `ap-south-1` Mumbai or `ap-southeast-1` Singapore).
-3. Wait until the project is ready.
+1. **MongoDB Atlas** — create a free M0 cluster, add a database user, allow your IP (and `0.0.0.0/0` for Render/Railway), and copy the connection string into `MONGODB_URI`.
+2. **Cloudinary** — copy the cloud name, API key and API secret from the dashboard into `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.
+3. **Resend (optional)** — copy an API key into `RESEND_API_KEY` and set `EMAIL_FROM` to a verified sender.
+4. **Backend** — copy `server/.env.example` → `server/.env`, fill in the values (including a long random `JWT_SECRET`), run `npm install`, `npm run seed` and `npm run dev` inside `server/`.
+5. **Frontend** — copy `.env.example` → `.env.local`, set `VITE_API_URL=http://localhost:5000`, run `npm install` and `npm run dev` in the project root.
+6. **Admin** — register an account, then run `npm run make-admin -- your@email` inside `server/` (or set `is_admin: true` in Atlas).
 
-### 2. Run the schema
-
-1. Open **SQL Editor → New query**.
-2. Paste the entire contents of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
-3. This creates everything in one go:
-   - tables `profiles`, `listings`, `requests`, `resources`, `reviews` with constraints and indexes
-   - helper/trigger functions (auto-profile on signup, `.edu.pk` auto-verification, sensitive-field protection including `contributor_points`, rating refresh, review field protection, +10/−10 Contributor Karma on resource insert/delete/reassign)
-   - SECURITY DEFINER RPCs `submit_student_id`, `review_student_verification` and `increment_resource_downloads`
-   - Row Level Security policies and grants (including public read + authenticated insert + owner/admin update/delete on `resources`)
-   - storage buckets `listing-images` (public, 5 MB images), `study-resources` (public, PDF only, 10 MB) and `id-cards` (private) with their policies
-   - `notify pgrst, 'reload schema'`
-
-   It is idempotent — re-running it on the same project is safe.
-
-   ### Upgrading an existing project (Study Vault migration)
-
-   If your Supabase project was created from an earlier version of this repo, run the incremental migration **once** in **SQL Editor → New query**:
-
-   [`supabase/migrations/001_free_study_vault.sql`](supabase/migrations/001_free_study_vault.sql)
-
-   It is safe to re-run and it adds, without touching existing auth/users:
-
-   - `profiles.contributor_points` (+ check constraint) and pins it in `protect_profile_sensitive_fields`
-   - `requests.request_kind` (`paid` | `free_note`) plus `requests_kind_category_check` (free-note requests must be `category = 'Free Notes'` and `budget = 0`)
-   - updated category constraints: `Campus Services` and `Free Notes` added (legacy `Digital Notes & Past Papers` stays valid but hidden in the UI)
-   - the new `resources` table (title, description, university, department, semester 1–8, course name, resource type, file/link URL, external-link flag, download count, uploader, timestamps), indexes and updated-at trigger
-   - `handle_resource_contributor_points` trigger (+10 on insert, −10 on delete/reassign) and an idempotent backfill of `count(*) * 10`
-   - RLS policies and grants for `resources` + the `students can create their own basic profile` safeguard requiring `contributor_points = 0`
-   - the public `study-resources` storage bucket (PDF only, 10 MB) and its folder-scoped policies
-   - `notify pgrst, 'reload schema'`
-
-   You do **not** need to run `schema.sql` again on an existing project if you run the migration. After migrating, re-run [`supabase/seed.sql`](supabase/seed.sql) only if you want the updated demo data (it is idempotent and upserts by fixed UUIDs).
-
-### 3. Seed demo data
-
-Open a **new query**, paste the entire contents of [`supabase/seed.sql`](supabase/seed.sql) and click **Run**.
-
-It creates 9 demo students (all verified via `.edu.pk`), 10 active listings (Marketplace items, Campus Services and Peer Tutoring listings across NED / KU / FAST), 6 open Wanted Board requests (including two **Free Note** requests), **8 free Study Vault resources** shared by existing students, and 10 reviews. Contributor points are recomputed deterministically from resource counts, so **Bilal Ahmed** (3 resources) immediately has 30 points and the **Top Contributor** badge. Several seeded free resources are uploaded by active Peer Tutors (Hamza, Bilal, Daniyal) so the Free-to-Paid bridge works on first load.
-
-> Wait a few seconds after seeding so the trigger-maintained rating averages are visible, then refresh.
-
-### 4. Configure Auth URLs
-
-In **Authentication → URL Configuration**:
-
-| Setting | Value |
-| --- | --- |
-| **Site URL** | `http://localhost:5173` for local development (change to your production URL when you deploy) |
-| **Redirect URLs** | `http://localhost:5173/**` and `https://<your-production-domain>/**` |
-
-Also in **Authentication → Providers → Email**:
-- **Email** provider is enabled by default.
-- If **Confirm email** is enabled (default), new users must click the confirmation link before signing in. With the default **PKCE** flow the link returns to your `/auth` page and signs them in automatically.
-- If you want instant signups while testing, turn **Confirm email** off. The `.edu.pk` auto-verification still happens.
-- Seeded demo accounts already have confirmed emails, so they can sign in whether confirmation is on or off.
-
-> The client uses `flowType: 'pkce'` and sends `emailRedirectTo: ${window.location.origin}/auth`.
-
-### 5. Get your API keys
-
-**Project Settings → API** (or **Project Settings → API Keys** in newer dashboards):
-
-- **Project URL** → `VITE_SUPABASE_URL`
-- **anon / public** key → `VITE_SUPABASE_ANON_KEY`
-
-> Never put the **service_role** key in frontend environment variables or Vercel/Netlify. The app only needs the anon key; security is enforced by RLS and the RPCs.
-
-### 6. Promote your first admin (optional, for `/admin`)
-
-No admin account is seeded on purpose. Register an account in the app (any email works — `.edu.pk` is recommended so it is already verified), then run this in the SQL Editor:
-
-```sql
-update public.profiles
-set is_admin = true
-where email = 'your@email.edu.pk';
-```
-
-Sign out and back in (or refresh) as that user — an **Admin** link appears in the desktop navbar and as a shield icon in the mobile header, and `/admin` unlocks. To promote one of the demo students instead:
-
-```sql
-update public.profiles
-set is_admin = true
-where email = 'ayesha.siddiqui@neduet.edu.pk';
-```
-
-Admin rights can only be granted from the SQL Editor / service role — the profile guard trigger prevents any client-side escalation, even by admins.
+> **No database schema or SQL to run.** MongoDB collections and indexes are created automatically by the API; `npm run seed` loads the demo data.
 
 ---
 
 ## Run locally
 
+### 1. Backend API
+
 ```bash
-cd campusbazaar
+cd server
 npm install
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+notepad .env                # fill in MONGODB_URI, JWT_SECRET, etc.
+npm run seed                # demo data (password: Campus123!)
+npm run dev                 # http://localhost:5000
 ```
 
-Create your local environment file.
+- `GET http://localhost:5000/api/health` → `{"ok":true,...}`
+- Without Cloudinary credentials, uploaded files are saved to `server/.uploads/` and served at `http://localhost:5000/uploads/...`. That is perfect for development and is what the automated tests use.
 
-**PowerShell (Windows)**
+### 2. Frontend
 
-```powershell
-Copy-Item .env.example .env.local
-notepad .env.local
-```
-
-**macOS / Linux / Git Bash**
+From the project root:
 
 ```bash
-cp .env.example .env.local
+npm install
+cp .env.example .env.local  # Windows PowerShell: Copy-Item .env.example .env.local
 ```
 
-`.env.local` should contain your real values:
+`.env.local` should contain:
 
 ```dotenv
-VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
-VITE_SUPABASE_ANON_KEY=<your-anon-public-key>
+VITE_API_URL=http://localhost:5000
 ```
 
 Start the dev server:
@@ -303,7 +230,7 @@ Start the dev server:
 npm run dev
 ```
 
-Open **http://localhost:5173**. If the keys are missing you'll see a friendly **“One step before launch”** setup checklist instead of a blank page.
+Open **http://localhost:5173**. If `VITE_API_URL` is missing or invalid you'll see a friendly **“One step before launch”** setup checklist instead of a blank page.
 
 ### Production build
 
@@ -314,12 +241,17 @@ npm run preview    # serves the production build at http://localhost:4173 — us
 
 ### Other scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Vite dev server with HMR (service worker disabled in dev) |
-| `npm run build` | Production build + PWA service worker generation |
-| `npm run preview` | Preview the production build locally |
-| `npm run icons` | Regenerates PWA icons in `public/` using Python + Pillow (`pip install pillow`) |
+| Command | Where | What it does |
+| --- | --- | --- |
+| `npm run dev` | root | Vite dev server with HMR (service worker disabled in dev) |
+| `npm run build` | root | Production build + PWA service worker generation |
+| `npm run preview` | root | Preview the production build locally |
+| `npm run icons` | root | Regenerates PWA icons in `public/` using Python + Pillow (`pip install pillow`) |
+| `npm run dev` | `server/` | Express API with `node --watch` |
+| `npm start` | `server/` | Production API start command |
+| `npm run seed` | `server/` | Seeds/replaces the demo accounts, listings, requests, resources and reviews |
+| `npm run make-admin -- <email> [true\|false]` | `server/` | Promotes or demotes an account |
+| `npm test` | `server/` | Runs the API integration test suite (in-memory MongoDB) |
 
 ---
 
@@ -356,21 +288,21 @@ All demo accounts are verified via `.edu.pk` email, so they can post, see the Ve
   - **Post a Request** → toggle **Paid Item / Tutor Request** vs **Free Note Request** (category locks to Free Notes and budget to Rs. 0).
 - **Profile & Karma:** open **Profile** → see the Karma stat, Top Contributor badge (if ≥ 30), and **My posts** tabs for Listings / Requests / Resources. Delete one of your resources to see the Karma total drop by 10. Visit Bilal's public profile from a listing/request/resource to see his Top Contributor badge and shared resources.
 - **Reviews:** open another student's profile from a listing/request owner card → leave a 1–5 star review → edit it and see the average update.
-- **Forgot password:** on `/auth` → **Forgot password?** → enter your account email → **Send reset link** → open the link from your inbox *in the same browser* → you land on the **Choose a new password** card → save → you're signed in with the new password. The redirect back to `/auth` uses the deployed origin, so keep your production URL in Supabase **Authentication → URL Configuration → Redirect URLs**.
+- **Forgot password:** on `/auth` → **Forgot password?** → enter your account email → **Send reset link** → with Resend configured, open the link from your inbox; in development the API console prints the link and the card also shows it → you land on the **Choose a new password** card → save → you're signed in with the new password. The reset link uses `APP_URL`, so set it to your deployed origin in production.
 - **Verification:** sign up with a personal email (e.g. `you@gmail.com`) → skip/complete onboarding → **Profile → Student verification** → upload a Student ID image → it becomes **Pending**. As an admin, open `/admin` → view the signed image → **Approve** or **Reject** with a reason.
-- **Admin:** promote your account using the SQL above and open `/admin`.
+- **Admin:** promote your account with `npm run make-admin -- your@email` (in `server/`) and open `/admin`.
 
 ---
 
 ## How verification & admin approval work
 
-1. **Signup trigger** — `handle_new_user` creates the `profiles` row. If the email matches `^[^@\s]+@[^@\s]+\.edu\.pk$`, the profile starts as `is_verified = true`, `verification_status = 'approved'`, `verification_method = 'edu_email'`, `verified_at = now()`.
+1. **Signup** — the API creates the `profiles` document. If the email matches `^[^@\s]+@[^@\s]+\.edu\.pk$`, the profile starts as `is_verified = true`, `verification_status = 'approved'`, `verification_method = 'edu_email'`, `verified_at = now`.
 2. **Personal email** — the profile starts unverified (`none` / `none`).
-3. **Student ID upload** — on `/profile#verification` the student picks a JPG/PNG/WebP up to 5 MB. The browser uploads it to the private bucket at `<user-id>/<uuid>.<ext>`, then calls the `submit_student_id(p_storage_path)` RPC. The RPC verifies the caller owns the path and that the object exists in `id-cards`, then sets `verification_status = 'pending'`, `verification_method = 'student_id'`, stores `id_card_path` and clears any previous rejection reason.
-4. **Admin review** — `/admin` lists students. The admin fetches time-limited signed URLs for all ID paths via `supabase.storage.from('id-cards').createSignedUrls(paths, 7200)`; thumbnails open the full ID in a new tab.
-   - **Approve** calls `review_student_verification(p_user_id, true, null)` → sets verified, clears the rejection reason, stamps `verified_at`.
-   - **Reject** requires a reason and calls `review_student_verification(p_user_id, false, reason)` → sets `rejected`, stores the reason.
-5. **Student side** — the student sees **Pending**, **Approved**, or **Rejected** (with the admin's exact reason) on their verification card and can upload a replacement while not approved/verified. If a replacement is submitted, the old file is removed after the RPC succeeds.
+3. **Student ID upload** — on `/profile#verification` the student picks a JPG/PNG/WebP up to 5 MB. The browser uploads it as `multipart/form-data` to `POST /api/profiles/me/student-id`; the API stores it privately under the caller's `id-cards` folder, sets `verification_status = 'pending'`, `verification_method = 'student_id'`, saves `id_card_path` and clears any previous rejection reason.
+4. **Admin review** — `/admin` loads `GET /api/admin/profiles`, which returns every profile plus short-lived signed URLs for the Student ID paths; thumbnails open the full ID in a new tab.
+   - **Approve** calls `POST /api/admin/profiles/:id/verification` with `{ approve: true }` → sets verified, clears the rejection reason, stamps `verified_at`.
+   - **Reject** requires a reason and sends `{ approve: false, reason }` → sets `rejected`, stores the reason.
+5. **Student side** — the student sees **Pending**, **Approved**, or **Rejected** (with the admin's exact reason) on their verification card and can upload a replacement while not approved/verified.
 
 Only **I Can Help (WhatsApp)** on Wanted Board requests and the **Verified Student** badge depend on `is_verified`. Unverified students can still browse, post listings/requests, and review others.
 
@@ -381,9 +313,9 @@ Only **I Can Help (WhatsApp)** on Wanted Board requests and the **Verified Stude
 - `vite-plugin-pwa` runs in `generateSW` mode with `registerType: 'autoUpdate'`, so a new deployment activates on the next load.
 - The manifest defines name, short name, theme (`#185e43`), background (`#f8f7f2`), standalone display, portrait orientation, three icons (`192`, `512`, maskable `512`) and four shortcuts (Marketplace, Study Vault, Tutors, Post).
 - **Precached:** the app shell (HTML, JS, CSS, bundled fonts, icons, manifest/favicon).
-- **Runtime cached (CacheFirst, 200 entries / 30 days):** only public photos under Supabase's `/storage/v1/object/public/listing-images/` path.
-- **Never cached:** auth calls, Postgres REST calls, signed Student ID URLs, and anything from the private `id-cards` bucket. Offline you get the cached shell; live data and sign-in require a connection.
-- In the installed app, signed-in sessions persist via Supabase's local storage; the service worker navigations fall back to `/index.html` so deep links work offline.
+- **Runtime cached (CacheFirst, 200 entries / 30 days):** only public listing photos — Cloudinary images under a `listing-images/` folder, or the API's `/uploads/listing-images/` fallback.
+- **Never cached:** API calls, signed Student ID URLs, private ID files and Study Vault PDFs. Offline you get the cached shell; live data and sign-in require a connection.
+- In the installed app, the JWT is kept in `localStorage` (`campusbazaar.auth.token`) and restored on load through `GET /api/auth/me`; the service worker navigations fall back to `/index.html` so deep links work offline.
 
 **Testing the PWA**
 
@@ -397,37 +329,38 @@ Only **I Can Help (WhatsApp)** on Wanted Board requests and the **Verified Stude
 
 ---
 
-## Deploying to Vercel
+## Deploying the frontend (Vercel / Netlify) + API (Render / Railway)
 
-1. Push this `campusbazaar` folder to a GitHub/GitLab/Bitbucket repository (the repo root can be `campusbazaar` itself, or a monorepo with `campusbazaar` as a subfolder).
+The backend must be deployed **first** so the frontend has a public API URL to call. Full step-by-step instructions are in [`MONGODB_SETUP.md`](MONGODB_SETUP.md#7-deploy-the-backend-to-render-or-railway).
+
+### 1. Backend (Render or Railway)
+
+- Root directory: `server`
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check path: `/api/health`
+- Environment: `NODE_ENV=production`, `MONGODB_URI`, `MONGODB_DB`, `JWT_SECRET`, `CLIENT_ORIGINS`, `APP_URL`, `PUBLIC_BASE_URL`, `CLOUDINARY_*`, `RESEND_API_KEY`/`EMAIL_FROM`
+- After the first deploy, run `npm run seed` once from the host's shell if you want demo data in production.
+- Confirm `https://<api-domain>/api/health` returns `ok: true` and `storage: "cloudinary"`.
+
+### 2. Frontend on Vercel
+
+1. Push this repository to GitHub/GitLab/Bitbucket.
 2. In [Vercel](https://vercel.com/new) → **Import** the repository.
-3. Configure:
-   - **Framework preset:** Vite (auto-detected)
-   - **Root directory:** `campusbazaar` (if the repo contains other folders) — otherwise `./`
-   - **Build command:** `npm run build` (from `vercel.json`)
-   - **Output directory:** `dist`
+3. Configure **Framework preset:** Vite, **Root directory:** the folder containing `package.json`, **Build command:** `npm run build`, **Output directory:** `dist`.
 4. **Environment Variables** (Production, Preview and Development):
-   - `VITE_SUPABASE_URL` = your Project URL
-   - `VITE_SUPABASE_ANON_KEY` = your anon/public key
-5. **Deploy.** `vercel.json` already handles SPA rewrites to `/index.html` and cache headers for `/sw.js`, `/manifest.webmanifest` and `/assets/*`.
-6. Go back to Supabase → **Authentication → URL Configuration** and add `https://<your-vercel-domain>/**` to **Redirect URLs**, and set **Site URL** to your production domain.
-7. Re-test sign-in, signup confirmation links, image upload and PWA install on the deployed URL.
+   - `VITE_API_URL` = `https://<your-api-domain>` (no trailing slash)
+5. **Deploy.** `vercel.json` handles SPA rewrites to `/index.html` and cache headers for `/sw.js`, `/manifest.webmanifest` and `/assets/*`.
+6. Add the Vercel domain (e.g. `https://campusbazaar01.vercel.app`) to `CLIENT_ORIGINS` and `APP_URL` on the backend, then redeploy/restart the API.
+7. Re-test sign-in, signup, image upload and PWA install on the deployed URL.
 
----
+### 3. Frontend on Netlify
 
-## Deploying to Netlify
-
-1. Push the project to a Git repository.
-2. In [Netlify](https://app.netlify.com/start) → **Add new site → Import an existing project**.
-3. Configure:
-   - **Base directory:** `campusbazaar` (if the repo has other folders; leave empty if the repo root is this folder)
-   - **Build command:** `npm run build`
-   - **Publish directory:** `dist` (`netlify.toml` also sets these)
-4. **Site configuration → Environment variables → Add a variable** (scope: All):
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-5. **Deploy site.** `netlify.toml` defines the SPA fallback (`/* → /index.html`, 200) and long-lived cache headers for hashed assets.
-6. Add `https://<your-netlify-domain>/**` to Supabase **Redirect URLs** and update **Site URL**.
+1. [Netlify](https://app.netlify.com/start) → **Add new site → Import an existing project**.
+2. **Base directory:** folder containing `package.json`; **Build command:** `npm run build`; **Publish directory:** `dist` (`netlify.toml` also sets these).
+3. **Site configuration → Environment variables → Add a variable** (scope: All): `VITE_API_URL=https://<your-api-domain>`.
+4. **Deploy site.** `netlify.toml` defines the SPA fallback (`/* → /index.html`, 200) and long-lived cache headers for hashed assets.
+5. Add the Netlify domain to the backend's `CLIENT_ORIGINS` and `APP_URL`.
 
 > Both platforms need the SPA rewrite so deep links like `/listings/<id>` resolve to `index.html`. Both configs are already in place.
 
@@ -435,62 +368,68 @@ Only **I Can Help (WhatsApp)** on Wanted Board requests and the **Verified Stude
 
 ## Environment variables
 
-| Variable | Required | Where to find it | Notes |
-| --- | --- | --- | --- |
-| `VITE_SUPABASE_URL` | Yes | Supabase → Project Settings → API → Project URL | Example: `https://abcdefghijkl.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | Yes | Supabase → Project Settings → API → `anon` `public` key | Safe to ship in the browser; RLS protects data. Never use `service_role` here. |
+### Frontend (`.env.local`, Vercel, Netlify)
 
-Local development reads `.env.local` (git-ignored). Vercel/Netlify inject the same variables at build time. Changing them requires a restart of `npm run dev` or a redeploy.
+| Variable | Required | Example | Notes |
+| --- | --- | --- | --- |
+| `VITE_API_URL` | Yes | `http://localhost:5000` or `https://campusbazaar-api.onrender.com` | Base URL of the CampusBazaar API. Must start with `http://` or `https://`. |
+
+Local development reads `.env.local` (git-ignored). Vercel/Netlify inject the same variable at build time. Changing it requires a restart of `npm run dev` or a redeploy.
+
+### Backend (`server/.env`, Render, Railway)
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `NODE_ENV` | Yes | `development` locally, `production` on Render/Railway. |
+| `PORT` | No | Defaults to `5000`; hosting providers inject it. |
+| `MONGODB_URI` | Yes | MongoDB Atlas connection string. |
+| `MONGODB_DB` | No | Database name when the URI does not include one (default `campusbazaar`). |
+| `JWT_SECRET` | Yes | Long random string (32+ chars enforced in production). |
+| `JWT_EXPIRES_IN` | No | Token lifetime (default `7d`). |
+| `CLIENT_ORIGINS` | Yes (prod) | Comma-separated exact frontend origins allowed by CORS. |
+| `APP_URL` | Recommended | Frontend origin used in password-reset links. |
+| `PUBLIC_BASE_URL` | Yes with local storage / recommended | Public URL of the API; used for local upload links and signed private previews. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Production | Leave blank to store uploads on local disk (development only). |
+| `CLOUDINARY_FOLDER` | No | Root Cloudinary folder (default `campusbazaar`). |
+| `UPLOAD_DIR` | No | Local-disk fallback directory (default `server/.uploads`). |
+| `RESEND_API_KEY` | No | Enables real password-reset emails. |
+| `EMAIL_FROM` | No | Verified Resend sender. |
+| `EXPOSE_RESET_LINK` | No | Dev convenience; `true` only outside production. Never enable in production. |
+
+See [`server/.env.example`](server/.env.example) for a copy-paste template and [`MONGODB_SETUP.md`](MONGODB_SETUP.md#10-environment-variables) for details.
 
 ---
 
 ## Security model
 
-- **RLS everywhere.** `profiles`, `listings`, `requests`, `resources` and `reviews` have RLS enabled. `profiles`, `listings`, `requests` and `reviews` are readable only by `authenticated` users; `anon` has no table privileges on them. `resources` is **publicly readable** (`anon` + `authenticated`) because the Study Vault is 100% free, while inserts require an authenticated uploader.
+- **API-enforced authorization.** The browser never connects to MongoDB. Every Express route validates the JWT and reloads the fresh profile from the database, so role or verification changes take effect immediately. Admin routes require `is_admin` on the live profile.
 - **Owner-only writes.**
-  - Listings/requests: insert only when `user_id = auth.uid()` **and** the owner's `onboarding_completed = true`; update/delete only by the owner or an admin. Requests must satisfy `request_kind = 'free_note' → category = 'Free Notes' and budget = 0`, while `request_kind = 'paid' → category <> 'Free Notes'`.
-  - Resources: insert only when `uploaded_by = auth.uid()`; update/delete only by the uploader or an admin. Readers can never UPDATE `resources`, so the download counter is incremented exclusively through `increment_resource_downloads(uuid)`.
-  - Reviews: insert only when `reviewer_id = auth.uid()` and `reviewer_id <> reviewee_id`; update/delete only by the reviewer or an admin. The `(reviewer_id, reviewee_id)` unique constraint enforces one review per student, and the app's upsert updates the existing one. A trigger freezes `reviewer_id`, `reviewee_id` and `created_at` for non-admins.
-- **Contributor Karma is server-owned.** `handle_resource_contributor_points` is a SECURITY DEFINER trigger that awards +10 to the uploader on insert and removes 10 on delete or uploader reassignment. `protect_profile_sensitive_fields` pins `contributor_points` for every REST update (including admins), and the profile-insert fallback policy requires `contributor_points = 0`. The badge is purely derived in the UI from `contributor_points >= 30` — there is no badge flag to forge.
-- **No client-side privilege escalation.** The `protect_profile_sensitive_fields` trigger pins `is_admin`, `email`, `is_verified`, verification fields, `id_card_path`, rating stats, `contributor_points` and `created_at` for regular REST updates. Even admins cannot promote admins or award points from the client — only `is_admin` and `contributor_points` remain pinned for them. Verification changes go through the SECURITY DEFINER RPCs, which run with owner privileges.
-- **`increment_resource_downloads(p_resource_id uuid)`** is SECURITY DEFINER, revoked from `public` and granted to `anon`, `authenticated` and `service_role`. It only bumps `downloads_count` by 1 and returns the new count (or `0` if the resource does not exist).
-- **`submit_student_id(text)`** requires authentication, rejects already-verified / `.edu.pk`-auto-verified profiles, requires the path's first segment to equal `auth.uid()` and checks that the object exists in `id-cards` before moving the profile to `pending`.
-- **`review_student_verification(uuid, boolean, text)`** checks `public.is_admin(auth.uid())` (itself SECURITY DEFINER to avoid RLS recursion) and refuses to approve a profile with no Student ID unless it is already approved.
-- **Admin check helper** `public.is_admin(uuid)` is SECURITY DEFINER with `set search_path = public`, revoked from `public` and granted only to `authenticated` and `service_role`.
+  - Listings/requests: creation requires a completed onboarding profile; updates/deletes require ownership (or admin where supported by the API) and allowed-field validation.
+  - Requests must honour `request_kind = 'free_note'` → `category = 'Free Notes'` and `budget = 0`; paid requests cannot use the Free Notes category.
+  - Resources: uploads require a completed onboarding profile; delete is limited to the uploader (or admin). The public download counter is only changed through `POST /api/resources/:id/download`.
+  - Reviews: one per reviewer/reviewee pair (submitting again updates the existing review); self-reviews are rejected; the reviewer/reviewee/created_at fields are never taken from client updates.
+- **Contributor Karma is server-owned.** Resource creation awards +10 to the uploader and deletion subtracts 10 (minimum 0) inside the API. `PATCH /api/profiles/me` rejects `contributor_points`, so clients cannot set points. The badge is derived in the UI from `contributor_points >= 30` — there is no badge flag to forge.
+- **No client-side privilege escalation.** `PATCH /api/profiles/me` rejects `is_admin`, `email`, `is_verified`, verification fields, `id_card_path`, rating stats, `contributor_points` and timestamps. Admin status changes only through `npm run make-admin` or direct database access; verification changes only through the admin endpoint after a Student ID is submitted.
+- **Password hashes and tokens never leave the server.** `bcryptjs` hashes (10 rounds), reset-token hashes and session versions are stripped from every serialized profile. Password reset tokens are single-use, stored hashed, expire after 1 hour, and a successful reset invalidates all previously issued JWTs.
 - **Storage isolation.**
-  - `listing-images` is public-read. Uploads/updates/deletes are restricted to the `<auth.uid()>/…` folder. Bucket limits: 5 MB, `image/jpeg`, `image/png`, `image/webp`.
-  - `study-resources` is public-read. Uploads/updates/deletes are restricted to the `<auth.uid()>/…` folder. Bucket limits: 10 MB, `application/pdf` only. External Drive / YouTube links are stored as validated `http(s)` URLs in `resources.file_or_link_url` with `is_external_link = true` — the app never fetches or proxies them.
-  - `id-cards` is **private** (`public = false`). Objects are selectable only by their owner or an admin, and writes are owner-folder only. Reads happen through short-lived signed URLs created in the admin panel. The bucket is also limited to 5 MB and the same MIME types.
-- **No secrets in the client.** Only the anon key ships to the browser. Email addresses, WhatsApp numbers and Student ID paths are never included in public profile queries or listing cards; WhatsApp is only used to build a `wa.me` link for the post owner when a signed-in student taps contact.
-- **Safe rendering.** React escapes all user content; no `dangerouslySetInnerHTML` is used. Links to Student IDs use `rel="noopener noreferrer"`.
+  - `listing-images` — public, JPG/PNG/WebP ≤ 5 MB, uploads/deletes scoped to the caller's folder.
+  - `study-resources` — public, PDF ≤ 10 MB, uploads/deletes scoped to the caller's folder. External Drive / YouTube links are validated `http(s)` URLs stored on the resource and never fetched or proxied by the API.
+  - `id-cards` — **private**. Files are stored with private delivery (Cloudinary) or served only through HMAC-signed, expiring `/api/uploads/private` URLs (local disk); admins receive 2-hour signed URLs from `/api/admin/profiles`. Public static mounts never expose `id-cards`.
+- **Upload ownership checks.** Create routes require `image_url`/`file_path` references to live in the caller's own storage folder, preventing users from attaching another student's file to their post.
+- **No secrets in the client.** Only `VITE_API_URL` ships to the browser. Email addresses, WhatsApp numbers and Student ID paths are never included in public profile responses or listing cards; WhatsApp is only returned on detail endpoints for signed-in students to build a `wa.me` link.
+- **Safe rendering.** React escapes all user content; no `dangerouslySetInnerHTML` is used. Links to external/private previews use `rel="noopener noreferrer"`.
 
 ---
 
 ## Before a real launch
 
-- **Remove or change the demo accounts.** `supabase/seed.sql` publishes known emails and the password `Campus123!`. Before going live, delete them or change their passwords:
-  ```sql
-  -- Delete seeded demo content + accounts entirely (cascades to profiles, listings, requests, resources, reviews)
-  delete from auth.users
-  where id in (
-    '11111111-1111-4111-8111-111111111101',
-    '11111111-1111-4111-8111-111111111102',
-    '11111111-1111-4111-8111-111111111103',
-    '11111111-1111-4111-8111-111111111104',
-    '11111111-1111-4111-8111-111111111105',
-    '11111111-1111-4111-8111-111111111106',
-    '11111111-1111-4111-8111-111111111107',
-    '11111111-1111-4111-8111-111111111108',
-    '11111111-1111-4111-8111-111111111109'
-  );
-  ```
-  Or reset demo passwords in **Authentication → Users**.
-- **Rotate credentials** if the anon key or database password was ever shared. Use a fresh Supabase project for production.
-- **Confirm email settings.** Keep **Confirm email** on in production so only real inbox owners can sign in. Only `.edu.pk` domains trigger auto-verification — students at universities without a `.edu.pk` domain upload a Student ID and get admin-reviewed.
-- **Staff the admin desk.** Promote at least two trusted admins (via SQL Editor) before launch; nobody can approve Student IDs otherwise.
-- **Review the Student ID bucket.** Keep `id-cards` private, never copy IDs to public buckets or chats, and consider limiting retention of approved/rejected images according to your privacy policy.
-- **Moderate the Study Vault.** Uploaded PDFs in `study-resources` are public forever by design. Add a takedown/report process for copyrighted textbooks or personal data, and make sure external Drive/YouTube links are shared publicly rather than exposing private folders.
-- **Add rate limiting / abuse monitoring.** Supabase provides built-in auth rate limits; consider adding a CAPTCHA (Supabase Auth → Bot Protection) and reviewing unusual posting/review activity.
+- **Remove or change the demo accounts.** `server/src/scripts/seed.js` publishes known emails and the password `Campus123!`. Before going live, delete the demo profiles (and their listings, requests, resources, reviews) from MongoDB Atlas, or change their passwords.
+- **Rotate credentials** if any secret was ever shared: `JWT_SECRET`, MongoDB database password, Cloudinary API secret and Resend key. Use a fresh Atlas user/password for production.
+- **Staff the admin desk.** Promote at least two trusted admins (`npm run make-admin -- <email>`) before launch; nobody can approve Student IDs otherwise.
+- **Review the Student ID storage.** Keep `id-cards` private in Cloudinary, never copy IDs to public folders or chats, and consider limiting retention of approved/rejected images according to your privacy policy.
+- **Moderate the Study Vault.** Uploaded PDFs are public forever by design. Add a takedown/report process for copyrighted textbooks or personal data, and make sure external Drive/YouTube links are shared publicly rather than exposing private folders.
+- **Email deliverability.** Verify your sending domain in Resend, set `EMAIL_FROM` to that domain, and never set `EXPOSE_RESET_LINK` in production.
+- **Rate limiting / abuse monitoring.** Signup/login/password-reset routes are rate-limited per IP. Consider adding a WAF or CAPTCHA and reviewing unusual posting/review activity.
 - **Check legal & privacy basics.** Publish terms and a privacy note explaining that you store university emails, WhatsApp numbers and Student ID photos for verification.
 - **WhatsApp numbers** are user-entered and validated only by format (`^\+92[0-9]{10}$`). The app opens `wa.me` links; it does not send messages itself.
 
@@ -500,18 +439,22 @@ Local development reads `.env.local` (git-ignored). Vercel/Netlify inject the sa
 
 | Symptom | Fix |
 | --- | --- |
-| “One step before launch” setup screen | `.env.local` is missing or still contains placeholder values. Copy `.env.example`, paste your Supabase URL and anon key, restart `npm run dev`. |
-| Sign-in fails for demo users | Make sure `supabase/seed.sql` ran **after** `supabase/schema.sql` without errors, and the password is exactly `Campus123!`. Check **Authentication → Users** to see the accounts. |
-| Signup succeeds but you see “Check your email” | **Confirm email** is enabled. Click the link in the email (it returns to `/auth`), or disable confirmation for testing in **Authentication → Providers → Email**. Add your deployed URL to **Redirect URLs** if the link redirects to localhost. |
-| `/admin` says “Admins only” | Give your account `is_admin = true` with the SQL from step 6, then sign out and back in. |
-| Student ID previews say “unavailable” | Signing is done by an admin. Ensure the viewer is admin, the bucket is named `id-cards`, and click **Refresh queue**. Approve/Reject still work without previews. |
+| “One step before launch” setup screen | `.env.local` is missing or `VITE_API_URL` is not an `http(s)` URL. Copy `.env.example` → `.env.local`, set the API URL, restart `npm run dev` (or set it in Vercel/Netlify and redeploy). |
+| “Failed to fetch” in the browser | The API isn't running or `VITE_API_URL` points to the wrong place. Open `<VITE_API_URL>/api/health` directly. |
+| Browser console CORS error | Add the exact frontend origin to `CLIENT_ORIGINS` on the backend and restart/redeploy it. |
+| Sign-in fails for demo users | Run `npm run seed` inside `server/` against the right `MONGODB_URI`, and use the password `Campus123!`. |
+| `/admin` says “Admins only” | Run `npm run make-admin -- your@email` from `server/`, then sign out and back in. |
+| Student ID previews say “unavailable” | Signing is done server-side. Ensure the viewer is an admin, click **Refresh queue**, and check `PUBLIC_BASE_URL` (local disk) or the Cloudinary credentials. Approve/Reject still work without previews. |
 | Student ID submit says “already verified” or “verified automatically” | `.edu.pk` accounts are auto-verified and never need an ID. Only personal-email accounts can submit. |
-| Image upload fails | Use JPG, PNG or WebP under 5 MB. Confirm the schema's storage section ran successfully (buckets and policies exist in **Storage**). |
-| Errors mention `request_kind`, `contributor_points`, `resources` or `increment_resource_downloads` | Your database is on the old schema. Run [`supabase/migrations/001_free_study_vault.sql`](supabase/migrations/001_free_study_vault.sql) once in the SQL Editor, then refresh (and re-run `seed.sql` for demo resources). |
-| PDF upload to the Study Vault fails | Use a real PDF under 10 MB. Check **Storage** for the public `study-resources` bucket with `application/pdf` allowed; for links use a full `https://` Google Drive / YouTube URL with sharing set to “Anyone with the link”. |
+| Image upload fails | Use JPG, PNG or WebP under 5 MB. On production, verify Cloudinary credentials and `/api/health` showing `storage: "cloudinary"`. |
+| PDF upload to the Study Vault fails | Use a real PDF under 10 MB. For links, use a full `https://` Google Drive / YouTube URL with sharing set to “Anyone with the link”. |
+| Password reset email never arrives | In development that's expected without a Resend key — copy the link from the API console or the Forgot-password card. With Resend, verify the sending domain and use a sender on it. |
+| Uploads vanish after a backend restart (Render/Railway) | You are on local-disk storage. Configure the Cloudinary variables; hosting disks are ephemeral. |
 | Deep links 404 on refresh after deploy | Use the provided `vercel.json` or `netlify.toml` SPA rewrite; both need the project root to be the folder containing those files. |
 | Service worker doesn't update / install button doesn't appear | Service workers require HTTPS or localhost and a production build. Use `npm run build && npm run preview`; hard-refresh once after a new deploy. |
 | `npm run build` errors after changing dependencies | Delete `node_modules` and `package-lock.json`, then re-run `npm install`. |
+
+More backend-specific troubleshooting (Atlas connectivity, Render cold starts, `mongodb-memory-server` downloads, Cloudinary signed URLs): [`MONGODB_SETUP.md`](MONGODB_SETUP.md#15-troubleshooting).
 
 ---
 

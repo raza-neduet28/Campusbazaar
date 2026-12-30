@@ -36,7 +36,7 @@ import {
   labelClass,
   selectClass,
 } from '../lib/styles';
-import { supabase } from '../lib/supabase';
+import api from '../lib/api';
 
 function FieldError({ id, message }) {
   if (!message) return null;
@@ -116,19 +116,14 @@ export default function Onboarding() {
 
     setSubmitting(true);
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          full_name: form.fullName.trim(),
-          university: form.university,
-          department: form.department.trim(),
-          semester: form.semester,
-          whatsapp: toCanonicalPakPhone(form.whatsapp),
-          onboarding_completed: true,
-        })
-        .eq('id', user.id);
-
-      if (error) throw error;
+      await api.profiles.updateMe({
+        full_name: form.fullName.trim(),
+        university: form.university,
+        department: form.department.trim(),
+        semester: form.semester,
+        whatsapp: toCanonicalPakPhone(form.whatsapp),
+        onboarding_completed: true,
+      });
 
       await refreshProfile();
       toast.success(

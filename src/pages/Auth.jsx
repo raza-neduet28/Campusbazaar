@@ -19,13 +19,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import api from '../lib/api';
 import { cn, getErrorMessage } from '../lib/helpers';
-import {
-  clearPasswordRecovery,
-  isPasswordRecoveryPending,
-  subscribeToPasswordRecovery,
-  supabase,
-} from '../lib/supabase';
 import {
   btnPrimary,
   errorTextClass,
@@ -107,8 +102,13 @@ function AuthInput({ icon: Icon, rightSlot, error, ...props }) {
   );
 }
 
+function readResetTokenFromUrl() {
+  const query = new URLSearchParams(window.location.search);
+  return query.get('reset_token') || '';
+}
+
 export default function Auth() {
-  const { user } = useAuth();
+  const { user, signInWithSession } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -129,20 +129,22 @@ export default function Auth() {
   const [submitting, setSubmitting] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [resetSentTo, setResetSentTo] = useState('');
-  const [recovery, setRecovery] = useState(() => isPasswordRecoveryPending());
+  const [devResetLink, setDevResetLink] = useState('');
+  const [resetToken, setResetToken] = useState(() => readResetTokenFromUrl());
+  const [recovery, setRecovery] = useState(() => Boolean(readResetTokenFromUrl()));
   const [resending, setResending] = useState(false);
 
-  // A password-reset email link signs the student in with a recovery session;
-  // keep the page on "choose a new password" instead of redirecting to the app.
-  useEffect(
-    () =>
-      subscribeToPasswordRecovery(() => {
-        setRecovery(isPasswordRecoveryPending());
-      }),
-    [],
-  );
+  // The reset email links to /auth?reset_token=… — keep the page on "choose a
+  // new password" instead of redirecting to the app.
+  useEffect(() => {
+    const token = readResetTokenFromUrl();
+    if (token) {
+      setResetToken(token);
+      setRecovery(true);
+    }
+  }, [location.search]);
 
-  // Surface errors from expired / invalid email confirmation links.
+  // Surface errors passed back on the URL (legacy confirmation links).
   useEffect(() => {
     const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const query = new URLSearchParams(window.location.search);
@@ -175,6 +177,7 @@ export default function Auth() {
     setBanner(null);
     setPendingEmail('');
     setResetSentTo('');
+    setDevResetLink('');
   };
 
   const validate = () => {
@@ -214,46 +217,35 @@ export default function Auth() {
 
     try {
       if (recovery) {
-        const { error } = await supabase.auth.updateUser({ password: form.password });
-        if (error) throw error;
-
-        clearPasswordRecovery();
-        setRecovery(false);
-        setForm((current) => ({ ...current, password: '', confirmPassword: '' }));
-        toast.success('Password updated', 'Use your new password next time you sign in.');
-        navigate('/', { replace: true });
-      } else if (isForgot) {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth`,
-        });
-        if (error) throw error;
-        setResetSentTo(email);
-      } else if (mode === 'login') {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
+        const data = await api.auth.resetPassword({
+          token: resetToken,
           password: form.password,
         });
-        if (error) throw error;
-
+        signInWithSession(data);
+        setRecovery(false);
+        setResetToken('');
+        setForm((current) => ({ ...current, password: '', confirmPassword: '' }));
+        window.history.replaceState(null, '', window.location.pathname);
+        toast.success('Password updated', 'You are signed in with your new password.');
+        navigate(redirectTo, { replace: true });
+      } else if (isForgot) {
+        const data = await api.auth.forgotPassword(email);
+        setResetSentTo(email);
+        setDevResetLink(data?.reset_url || '');
+      } else if (mode === 'login') {
+        const data = await api.auth.login({ email, password: form.password });
+        signInWithSession(data);
         toast.success('Welcome back!', 'You are signed in to CampusBazaar.');
         navigate(redirectTo, { replace: true });
       } else {
-        const { data, error } = await supabase.auth.signUp({
+        const data = await api.auth.signup({
           email,
           password: form.password,
-          options: {
-            data: { full_name: form.fullName.trim() },
-            emailRedirectTo: `${window.location.origin}/auth`,
-          },
+          fullName: form.fullName.trim(),
         });
-        if (error) throw error;
-
-        if (data.session) {
-          toast.success('Student account created!', 'Let’s set up your university profile.');
-          navigate('/onboarding', { replace: true });
-        } else {
-          setPendingEmail(email);
-        }
+        signInWithSession(data);
+        toast.success('Student account created!', 'Let’s set up your university profile.');
+        navigate('/onboarding', { replace: true });
       }
     } catch (error) {
       const message = friendlyAuthError(getErrorMessage(error));
@@ -270,13 +262,8 @@ export default function Auth() {
     if (!pendingEmail) return;
     setResending(true);
     try {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: pendingEmail,
-        options: { emailRedirectTo: `${window.location.origin}/auth` },
-      });
-      if (error) throw error;
-      toast.success('Confirmation email sent again', `Check ${pendingEmail} and your spam folder.`);
+      await api.auth.forgotPassword(pendingEmail);
+      toast.success('Email sent again', `Check ${pendingEmail} and your spam folder.`);
     } catch (error) {
       toast.error('Could not resend the email', friendlyAuthError(getErrorMessage(error)));
     } finally {
@@ -288,10 +275,8 @@ export default function Auth() {
     if (!resetSentTo) return;
     setResending(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(resetSentTo, {
-        redirectTo: `${window.location.origin}/auth`,
-      });
-      if (error) throw error;
+      const data = await api.auth.forgotPassword(resetSentTo);
+      setDevResetLink(data?.reset_url || '');
       toast.success('Reset email sent again', `Check ${resetSentTo} and your spam folder.`);
     } catch (error) {
       toast.error('Could not resend the email', friendlyAuthError(getErrorMessage(error)));
@@ -480,6 +465,18 @@ export default function Auth() {
                   <span className="font-bold text-ink-700">Can’t find it?</span> Check spam or
                   promotions, and make sure the email address is spelled correctly.
                 </div>
+                {devResetLink ? (
+                  <div className="mt-3 rounded-2xl bg-brand-50 px-4 py-3 text-left text-xs leading-5 text-brand-900 ring-1 ring-inset ring-brand-100">
+                    <span className="font-bold">Development mode:</span> email delivery is not
+                    configured, so use this link directly.{' '}
+                    <a
+                      href={devResetLink}
+                      className="font-bold underline underline-offset-2"
+                    >
+                      Open reset link
+                    </a>
+                  </div>
+                ) : null}
                 <button
                   type="button"
                   onClick={handleResendReset}

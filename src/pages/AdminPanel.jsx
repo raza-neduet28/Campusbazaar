@@ -23,7 +23,7 @@ import { AdminListSkeleton, Skeleton } from '../components/Skeletons';
 import UniversityBadge from '../components/UniversityBadge';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { ID_CARD_BUCKET, UNIVERSITY_NAMES } from '../lib/constants';
+import { UNIVERSITY_NAMES } from '../lib/constants';
 import {
   cn,
   displayWhatsapp,
@@ -40,29 +40,7 @@ import {
   labelClass,
   textareaClass,
 } from '../lib/styles';
-import { supabase } from '../lib/supabase';
-
-const ADMIN_SELECT = `
-  id,
-  email,
-  full_name,
-  university,
-  department,
-  semester,
-  whatsapp,
-  is_verified,
-  verification_status,
-  verification_method,
-  id_card_path,
-  verification_rejection_reason,
-  verified_at,
-  is_admin,
-  onboarding_completed,
-  rating_average,
-  rating_count,
-  created_at,
-  updated_at
-`;
+import api from '../lib/api';
 
 const TABS = [
   { id: 'pending', label: 'Pending' },
@@ -512,32 +490,6 @@ export default function AdminPanel() {
   const [rejectTarget, setRejectTarget] = useState(null);
   const requestRef = useRef(0);
 
-  const signIdCards = useCallback(async (rows) => {
-    const paths = [...new Set(rows.map((row) => row.id_card_path).filter(Boolean))];
-    if (paths.length === 0) return { urls: {}, error: null };
-
-    const { data, error: signFailure } = await supabase.storage
-      .from(ID_CARD_BUCKET)
-      .createSignedUrls(paths, 60 * 60 * 2);
-
-    if (signFailure) {
-      console.warn('Student ID signing failed:', signFailure);
-      return {
-        urls: {},
-        error: getErrorMessage(
-          signFailure,
-          'Could not create secure preview links for Student IDs.',
-        ),
-      };
-    }
-
-    const urls = {};
-    (data || []).forEach((item) => {
-      if (item?.path && item?.signedUrl) urls[item.path] = item.signedUrl;
-    });
-    return { urls, error: null };
-  }, []);
-
   const loadProfiles = useCallback(
     async ({ silent = false } = {}) => {
       const requestId = requestRef.current + 1;
@@ -550,11 +502,13 @@ export default function AdminPanel() {
         setError(null);
       }
 
-      const { data, error: fetchError } = await supabase
-        .from('profiles')
-        .select(ADMIN_SELECT)
-        .order('created_at', { ascending: false })
-        .limit(500);
+      let data;
+      let fetchError = null;
+      try {
+        data = await api.admin.profiles();
+      } catch (error) {
+        fetchError = error;
+      }
 
       if (requestRef.current !== requestId) return;
 
@@ -572,17 +526,19 @@ export default function AdminPanel() {
         return;
       }
 
-      const rows = data || [];
-      const { urls, error: signingProblem } = await signIdCards(rows);
-      if (requestRef.current !== requestId) return;
+      const rows = Array.isArray(data?.profiles) ? data.profiles : [];
+      const urls = data?.signedUrls && typeof data.signedUrls === 'object' ? data.signedUrls : {};
+      const missingLinks = rows.some((row) => row.id_card_path && !urls[row.id_card_path]);
 
       setProfiles(rows);
       setSignedUrls(urls);
-      setSignError(signingProblem);
+      setSignError(
+        missingLinks ? 'Could not create secure preview links for some Student IDs.' : null,
+      );
       setLoading(false);
       setRefreshing(false);
     },
-    [signIdCards, toast],
+    [toast],
   );
 
   useEffect(() => {
@@ -632,11 +588,12 @@ export default function AdminPanel() {
     if (busy || !student?.id_card_path) return;
     setBusy({ id: student.id, action: 'approve' });
 
-    const { error: rpcError } = await supabase.rpc('review_student_verification', {
-      p_user_id: student.id,
-      p_approve: true,
-      p_reason: null,
-    });
+    let rpcError = null;
+    try {
+      await api.admin.reviewVerification(student.id, { approve: true, reason: null });
+    } catch (error) {
+      rpcError = error;
+    }
 
     if (rpcError) {
       console.error('Student verification approval failed:', rpcError);
@@ -661,11 +618,12 @@ export default function AdminPanel() {
     if (!rejectTarget) return { ok: false, message: 'No student selected.' };
     const student = rejectTarget;
 
-    const { error: rpcError } = await supabase.rpc('review_student_verification', {
-      p_user_id: student.id,
-      p_approve: false,
-      p_reason: reason,
-    });
+    let rpcError = null;
+    try {
+      await api.admin.reviewVerification(student.id, { approve: false, reason });
+    } catch (error) {
+      rpcError = error;
+    }
 
     if (rpcError) {
       console.error('Student verification rejection failed:', rpcError);

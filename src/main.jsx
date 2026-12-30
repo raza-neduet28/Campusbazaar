@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/plus-jakarta-sans';
 import './index.css';
 import App from './App';
-import { isSupabaseConfigured } from './lib/supabase';
+import { isApiConfigured } from './lib/api';
 
 function Code({ children }) {
   return (
@@ -14,8 +14,8 @@ function Code({ children }) {
 }
 
 /**
- * Friendly setup screen shown when the Supabase environment variables are
- * missing, so the project never boots into a broken white page.
+ * Friendly setup screen shown when the API URL is missing, so the project
+ * never boots into a broken white page.
  */
 function SetupRequired() {
   return (
@@ -36,8 +36,9 @@ function SetupRequired() {
         </div>
 
         <p className="mt-4 text-sm leading-6 text-ink-500">
-          CampusBazaar is ready, but it needs your Supabase project keys to sign students in
-          and load listings. Add them once and the whole app comes online.
+          CampusBazaar is ready, but it needs the URL of its CampusBazaar API (Node + Express +
+          MongoDB) to sign students in and load listings. Add it once and the whole app comes
+          online.
         </p>
 
         <ol className="mt-5 space-y-3 text-sm leading-6 text-ink-700">
@@ -55,9 +56,9 @@ function SetupRequired() {
               2
             </span>
             <span>
-              In your Supabase dashboard open <strong>Project Settings → API</strong> and
-              paste the <Code>Project URL</Code> and <Code>anon public</Code> key into{' '}
-              <Code>VITE_SUPABASE_URL</Code> and <Code>VITE_SUPABASE_ANON_KEY</Code>.
+              Set <Code>VITE_API_URL</Code> to your deployed API URL (for example{' '}
+              <Code>https://campusbazaar-api.onrender.com</Code>), or{' '}
+              <Code>http://localhost:5000</Code> while developing locally.
             </span>
           </li>
           <li className="flex gap-3">
@@ -65,15 +66,16 @@ function SetupRequired() {
               3
             </span>
             <span>
-              Run <Code>supabase/schema.sql</Code> and then <Code>supabase/seed.sql</Code> in
-              the Supabase SQL editor, restart <Code>npm run dev</Code>, and refresh this page.
+              Start the backend from the <Code>server/</Code> folder with{' '}
+              <Code>npm run dev</Code>, restart <Code>npm run dev</Code> for the frontend, and
+              refresh this page.
             </span>
           </li>
         </ol>
 
         <p className="mt-6 rounded-2xl bg-cream-100 px-4 py-3 text-xs leading-5 text-ink-500">
-          Full step-by-step instructions — including demo accounts and deploying to Vercel or
-          Netlify — are in <Code>README.md</Code>.
+          Full step-by-step instructions — including MongoDB Atlas, Cloudinary, Render/Railway
+          and Vercel — are in <Code>MONGODB_SETUP.md</Code>.
         </p>
       </div>
     </div>
@@ -82,6 +84,6 @@ function SetupRequired() {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {isSupabaseConfigured ? <App /> : <SetupRequired />}
+    {isApiConfigured ? <App /> : <SetupRequired />}
   </StrictMode>,
 );
