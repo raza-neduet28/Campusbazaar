@@ -472,7 +472,7 @@ function VerificationCard({ profile }) {
                 <p className="text-sm font-extrabold text-ink-900">{meta.title}</p>
                 <span
                   className={cn(
-                    'rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide',
+                    'rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em]',
                     meta.pill,
                   )}
                 >
@@ -1045,19 +1045,17 @@ function ResourceListItem({
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ring-1 ring-inset',
+                'inline-flex items-center rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
                 meta.chip,
               )}
             >
-              <TypeIcon className="h-3 w-3" aria-hidden="true" />
               {resource.resource_type}
             </span>
             <span className="font-bold text-ink-700">{resource.course_name}</span>
             <span className="font-semibold text-ink-500">
               {resource.university} · {semesterLabel(resource.semester)}
             </span>
-            <span className="inline-flex items-center gap-1 font-semibold text-ink-500">
-              <Download className="h-3 w-3" aria-hidden="true" />
+            <span className="font-semibold text-ink-500">
               {Number(resource.downloads_count || 0)} download
               {Number(resource.downloads_count) === 1 ? '' : 's'}
             </span>
@@ -1324,7 +1322,7 @@ function MyPostsCard({
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
                           <span
                             className={cn(
-                              'rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ring-1 ring-inset',
+                              'rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
                               isClosed
                                 ? 'bg-ink-100 text-ink-600 ring-ink-200'
                                 : isListing

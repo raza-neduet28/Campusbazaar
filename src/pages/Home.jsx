@@ -1,16 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  BadgeCheck,
-  Megaphone,
-  Plus,
-  RotateCcw,
-  Search,
-  SearchX,
-  SlidersHorizontal,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import FilterSelect from '../components/FilterSelect';
@@ -28,7 +18,6 @@ import {
   buildSearchFilter,
   cn,
   getErrorMessage,
-  getFirstName,
 } from '../lib/helpers';
 import {
   btnPrimary,
@@ -190,25 +179,27 @@ export default function Home() {
 
           <div className="grid grid-cols-1 items-end gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-10">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-saffron-200 backdrop-blur">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Karachi’s paid student marketplace
+              <span className="inline-flex items-center rounded-md border-l-2 border-saffron-400 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-saffron-200 backdrop-blur">
+                Karachi’s student marketplace
               </span>
 
-              <h1 className="mt-4 max-w-2xl text-[2rem] font-extrabold leading-[1.08] tracking-[-0.04em] sm:text-[2.6rem] lg:text-[2.85rem]">
-                {profile?.full_name
-                  ? `Salam, ${getFirstName(profile.full_name)}.`
-                  : 'Salam, Karachi students.'}{' '}
-                <span className="text-saffron-300">Find your next campus win.</span>
+              <h1 className="mt-4 max-w-2xl text-[2.35rem] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[3.1rem] lg:text-[3.4rem]">
+                {profile?.full_name ? (
+                  <>
+                    Salam, {profile.full_name.trim().split(/\s+/)[0]}.
+                    <br />
+                  </>
+                ) : null}
+                Your campus.{' '}
+                <span className="text-saffron-300">Your marketplace.</span>
               </h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-white/70 sm:text-[15px] sm:leading-7">
-                Textbooks, lab kits, tech, hostel space, short-term rentals and campus services —
-                buy, sell or rent from verified students across your campus.
+              <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 sm:text-[15px] sm:leading-7">
+                Textbooks, lab kits, tech, hostel space and campus services — buy, sell or rent
+                directly with verified students across Karachi. No middleman, no delivery wait.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-2">
-                <span className="mr-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-white/45">
-                  <BadgeCheck className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
+                <span className="mr-1 inline-flex items-center text-[11px] font-extrabold uppercase tracking-[0.12em] text-white/45">
                   Jump to campus
                 </span>
                 {UNIVERSITIES.filter((item) => item !== 'Other').map((item) => {
@@ -220,9 +211,9 @@ export default function Home() {
                       onClick={() => toggleUniversity(item)}
                       aria-pressed={selected}
                       className={cn(
-                        'rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300',
+                        'rounded-md px-2.5 py-1.5 text-[11px] font-extrabold tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300',
                         selected
-                          ? 'bg-saffron-400 text-ink-950 shadow-sm'
+                          ? 'bg-saffron-400 text-ink-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_4px_rgba(0,0,0,0.25)]'
                           : 'border border-white/10 bg-white/[0.08] text-white/80 hover:bg-white/15 hover:text-white',
                       )}
                     >
@@ -235,25 +226,24 @@ export default function Home() {
 
             <div className="hidden rounded-3xl border border-white/15 bg-white/[0.09] p-5 backdrop-blur-md lg:block">
               <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-saffron-400 text-ink-950">
-                  <Megaphone className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-                </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/70">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-saffron-200">
                   Wanted board
                 </span>
+                <span className="rounded-md border border-white/15 bg-white/[0.07] px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-white/60">
+                  Free to post
+                </span>
               </div>
-              <p className="mt-4 text-base font-extrabold leading-snug tracking-tight text-white">
-                Looking for something specific?
+              <p className="mt-3 text-lg font-extrabold leading-snug tracking-tight text-white">
+                Can’t find it? Ask for it.
               </p>
               <p className="mt-1.5 text-[13px] leading-5 text-white/60">
                 Post what you need and let verified students from your campus reach out.
               </p>
               <Link
                 to="/create?type=request"
-                className="mt-4 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-brand-900 transition hover:bg-saffron-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-800"
+                className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-white to-saffron-50 px-4 py-2.5 text-sm font-extrabold text-brand-900 shadow-[inset_0_1px_0_#ffffff,0_2px_4px_rgba(0,0,0,0.22),0_8px_16px_-8px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/60 transition-all duration-150 hover:-translate-y-px hover:from-white hover:to-saffron-100 active:translate-y-px active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-800"
               >
                 Post a request
-                <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -296,11 +286,10 @@ export default function Home() {
       <section className="mx-auto mt-5 w-full max-w-7xl px-4 sm:mt-6 sm:px-6 lg:px-8">
         <div className={cn(cardClass, 'p-3 sm:p-4')}>
           <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-3">
-            <div className="flex items-center gap-2 text-xs font-extrabold text-ink-700">
-              <SlidersHorizontal className="h-4 w-4 text-brand-600" strokeWidth={2.2} aria-hidden="true" />
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.08em] text-ink-700">
               Refine your search
               {activeFilterCount > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-extrabold text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-brand-600 px-1.5 text-[10px] font-extrabold text-white">
                   {activeFilterCount}
                 </span>
               ) : null}
@@ -311,7 +300,6 @@ export default function Home() {
                 onClick={resetFilters}
                 className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-bold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                 Reset all
               </button>
             ) : null}
@@ -370,7 +358,6 @@ export default function Home() {
             </p>
           </div>
           <Link to="/create" className={cn(btnSecondary, 'hidden min-h-[40px] px-3.5 py-2 text-xs sm:inline-flex')}>
-            <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
             Sell / Offer Service
           </Link>
         </div>
@@ -386,7 +373,6 @@ export default function Home() {
         ) : listings.length === 0 ? (
           <div>
             <EmptyState
-              icon={SearchX}
               title="No results found — Post a Request instead!"
               description={
                 hasFilters
@@ -397,12 +383,10 @@ export default function Home() {
                 <>
                   {hasFilters ? (
                     <button type="button" onClick={resetFilters} className={btnSecondary}>
-                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       Clear filters
                     </button>
                   ) : null}
                   <Link to="/create?type=request" className={btnPrimary}>
-                    <Megaphone className="h-4 w-4" aria-hidden="true" />
                     Post a Request instead
                   </Link>
                 </>
@@ -425,9 +409,8 @@ export default function Home() {
             </p>
             <Link
               to="/create?type=request"
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-brand-50 px-3.5 py-2 text-xs font-extrabold text-brand-800 ring-1 ring-inset ring-brand-200/70 transition hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className={cn(btnPrimary, 'min-h-[40px] shrink-0 px-3.5 py-2 text-xs')}
             >
-              <Megaphone className="h-4 w-4" aria-hidden="true" />
               Post a request
             </Link>
           </div>

@@ -3,18 +3,14 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
-  BadgeCheck,
   Check,
   Eye,
   EyeOff,
-  GraduationCap,
   KeyRound,
   LockKeyhole,
   Mail,
   MailCheck,
-  MessageCircle,
   ShieldCheck,
-  Sparkles,
   UserRound,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -70,17 +66,14 @@ function friendlyAuthError(message) {
 
 const HIGHLIGHTS = [
   {
-    icon: BadgeCheck,
     title: 'Verified student trust',
     text: 'Instant verification with a .edu.pk email, or a quick Student ID check.',
   },
   {
-    icon: MessageCircle,
     title: 'Direct WhatsApp connect',
     text: 'Message buyers, sellers and tutors with a ready-to-send campus intro.',
   },
   {
-    icon: GraduationCap,
     title: 'Try before you book',
     text: 'Peer tutors offer a free 15-minute demo so you can find the right fit.',
   },
@@ -363,8 +356,7 @@ export default function Auth() {
         </div>
 
         <div className="relative z-10 my-auto max-w-xl py-12">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-saffron-200 backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="inline-flex items-center rounded-md border-l-2 border-saffron-400 bg-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-saffron-200 backdrop-blur">
             Karachi’s student-only network
           </span>
           <h1 className="mt-6 text-[2.65rem] font-extrabold leading-[1.08] tracking-[-0.04em] text-white xl:text-[3.1rem]">
@@ -378,10 +370,10 @@ export default function Auth() {
           </p>
 
           <div className="mt-9 space-y-4">
-            {HIGHLIGHTS.map((item) => (
+            {HIGHLIGHTS.map((item, index) => (
               <div key={item.title} className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-saffron-200">
-                  <item.icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-[11px] font-extrabold tracking-tight text-saffron-200">
+                  0{index + 1}
                 </span>
                 <div>
                   <p className="text-sm font-extrabold text-white">{item.title}</p>
@@ -393,28 +385,28 @@ export default function Auth() {
 
           <div className="mt-10 rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-sm">
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/80">
-                <GraduationCap className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
+              <span className="inline-flex items-center rounded-md bg-white/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-white/80">
                 Peer tutoring
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-saffron-400 px-2.5 py-1 text-[10px] font-extrabold text-ink-950">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <span className="inline-flex items-center rounded-md bg-saffron-400 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-950">
                 Free 15-min Demo
               </span>
             </div>
             <p className="mt-3 text-sm font-extrabold tracking-tight text-white">
-              Calculus II & Linear Algebra — KU Library / Online
+              Calculus II &amp; Linear Algebra — KU Library / Online
             </p>
             <div className="mt-2 flex items-center justify-between">
               <p className="text-lg font-extrabold text-white">
                 Rs. 1,200 <span className="text-xs font-semibold text-white/55">/ hour</span>
               </p>
               <div className="flex items-center gap-1.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-saffron-400 text-[9px] font-extrabold text-ink-950">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-saffron-400 text-[9px] font-extrabold text-ink-950">
                   BA
                 </span>
                 <span className="text-[11px] font-semibold text-white/70">Bilal · KU</span>
-                <BadgeCheck className="h-4 w-4 text-saffron-300" aria-hidden="true" />
+                <span className="rounded-md bg-brand-400/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.08em] text-saffron-200">
+                  Verified
+                </span>
               </div>
             </div>
           </div>

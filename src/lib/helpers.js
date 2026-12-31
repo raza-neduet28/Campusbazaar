@@ -1,5 +1,6 @@
 import {
   FREE_NOTE_REQUEST_CATEGORY,
+  MODES,
   PHYSICAL_CATEGORIES,
   RATE_TYPES,
   SEMESTERS,
@@ -76,6 +77,10 @@ export function splitSubjects(value) {
 
 export function getRateTypeLabel(value) {
   return RATE_TYPES.find((option) => option.value === value)?.label || '';
+}
+
+export function getModeLabel(value) {
+  return MODES.find((option) => option.value === value)?.label || '';
 }
 
 export function getRateSuffix(rateType) {

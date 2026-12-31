@@ -2,17 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  BadgeCheck,
   CheckCircle2,
-  Clock3,
   FileQuestion,
-  GraduationCap,
-  LockKeyhole,
-  MessageCircle,
   RotateCcw,
   ShieldAlert,
-  Sparkles,
-  Star,
   Trash2,
 } from 'lucide-react';
 import Avatar from '../components/Avatar';
@@ -181,8 +174,9 @@ export default function ListingDetail({ kind = 'listing' }) {
   const isClosed = Boolean(post && post.status !== config.activeStatus);
   const category = post?.category || '';
   const meta = getCategoryMeta(category);
-  const CategoryIcon = meta.icon;
   const isTutoring = category === TUTORING_CATEGORY;
+  // Tutor listings never show an image panel; requests only if an old photo exists.
+  const showMedia = Boolean(post) && !isTutoring && (isRequest ? Boolean(post.image_url) : true);
   const isPhysical = isPhysicalCategory(category);
   const freeNote = isRequest && isFreeNoteRequest(post);
   const subjects = isTutoring ? splitSubjects(post?.subjects_taught) : [];
@@ -332,7 +326,6 @@ export default function ListingDetail({ kind = 'listing' }) {
     if (isRequest && needsVerification) {
       return (
         <Link to="/profile#verification" className={cn(btnSecondary, 'w-full')}>
-          <LockKeyhole className="h-4 w-4" aria-hidden="true" />
           Verify to Help
         </Link>
       );
@@ -346,7 +339,6 @@ export default function ListingDetail({ kind = 'listing' }) {
           rel="noopener noreferrer"
           className={cn(btnWhatsApp, 'w-full')}
         >
-          <MessageCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           {contactLabel}
         </a>
       );
@@ -354,7 +346,6 @@ export default function ListingDetail({ kind = 'listing' }) {
 
     return (
       <button type="button" disabled className={cn(btnWhatsApp, 'w-full')}>
-        <MessageCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
         WhatsApp unavailable
       </button>
     );
@@ -365,11 +356,7 @@ export default function ListingDetail({ kind = 'listing' }) {
 
     if (isRequest && needsVerification) {
       return (
-        <Link
-          to="/profile#verification"
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-ink-200 bg-white px-3.5 text-xs font-extrabold text-ink-700 shadow-sm"
-        >
-          <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+        <Link to="/profile#verification" className={cn(btnSecondary, 'min-h-[44px] px-3.5 py-2 text-xs')}>
           Verify to Help
         </Link>
       );
@@ -381,9 +368,8 @@ export default function ListingDetail({ kind = 'listing' }) {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#1d9e57] px-3.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#17864a] active:scale-[0.98]"
+          className={cn(btnWhatsApp, 'min-h-[44px] px-3.5 py-2 text-xs')}
         >
-          <MessageCircle className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
           {contactLabel}
         </a>
       );
@@ -413,54 +399,81 @@ export default function ListingDetail({ kind = 'listing' }) {
       <div className="mt-4 grid grid-cols-1 gap-6 sm:mt-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
         {/* Top-left: media + title + price */}
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-          <div
-            className={cn(
-              'relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-card sm:aspect-[16/10]',
-              isClosed && 'ring-4 ring-ink-900/5',
-            )}
-          >
-            <PostImage
-              src={post.image_url}
-              alt={post.title}
-              category={post.category}
-              iconClassName="h-16 w-16 sm:h-20 sm:w-20"
-            />
+          {showMedia ? (
+            <div
+              className={cn(
+                'relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-card sm:aspect-[16/10]',
+                isClosed && 'ring-4 ring-ink-900/5',
+              )}
+            >
+              <PostImage src={post.image_url} alt={post.title} category={post.category} />
 
-            <div className="absolute left-3 top-3 flex flex-wrap gap-2 sm:left-4 sm:top-4">
-              {isTutoring && !isRequest && post.offers_free_demo ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-saffron-400 px-3 py-1.5 text-[11px] font-extrabold text-ink-950 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.5)]">
-                  <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
-                  Free 15-min Demo
-                </span>
-              ) : null}
               {isClosed ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-950 px-3 py-1.5 text-[11px] font-extrabold text-white shadow-sm">
+                <span className="absolute left-3 top-3 inline-flex items-center rounded-md bg-ink-950 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-white shadow-sm sm:left-4 sm:top-4">
                   {isRequest ? 'Fulfilled' : 'Sold'}
                 </span>
               ) : null}
             </div>
+          ) : isTutoring ? (
+            <div className="relative overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-saffron-50/70 p-5 shadow-card sm:p-6">
+              <div className="flex flex-wrap items-center gap-4">
+                <Avatar
+                  name={owner.full_name}
+                  seed={owner.id}
+                  size="xl"
+                  className="shadow-card ring-4 ring-white"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
+                    Peer tutor
+                  </p>
+                  <p className="mt-1 text-xl font-extrabold tracking-tight text-ink-900">
+                    {owner.full_name || 'CampusBazaar tutor'}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold text-ink-500">
+                    {ownerMeta || `${post.university} student`}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                    <StarRating value={ratingAverage} size="md" showValue={ratingCount > 0} />
+                    <span className="text-[11px] font-medium text-ink-400">
+                      {ratingCount > 0
+                        ? `(${ratingCount} review${ratingCount === 1 ? '' : 's'})`
+                        : 'No reviews yet'}
+                    </span>
+                    {owner.is_verified ? (
+                      <span className="inline-flex items-center rounded-md bg-brand-100 px-1.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.08em] text-brand-800">
+                        Verified student
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+              {post.offers_free_demo ? (
+                <div className="mt-4 flex items-center gap-2 rounded-lg border border-saffron-300/70 bg-white/70 px-3 py-2">
+                  <span className="h-2 w-2 shrink-0 rounded-[2px] bg-saffron-500" aria-hidden="true" />
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-saffron-900">
+                    Free 15-min demo available
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
-            <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-ink-700 shadow-sm backdrop-blur sm:bottom-4 sm:left-4">
-              {category || 'Campus post'}
-            </span>
-          </div>
-
-          <div className="mt-5">
+          <div className={cn(showMedia || isTutoring ? 'mt-5' : 'mt-0')}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn(chipClass, meta.chip, 'px-3 py-1.5 text-[11px]')}>
-                <CategoryIcon className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+              <span className={cn(chipClass, meta.chip, 'px-2.5 py-1.5 text-[10px]')}>
                 {category || 'Campus post'}
               </span>
-              <UniversityBadge university={post.university} className="px-2.5 py-1.5 text-[11px]" />
+              <UniversityBadge university={post.university} className="px-2.5 py-1.5 text-[10px]" />
               {owner.is_verified ? (
-                <VerifiedBadge verified className="px-2.5 py-1.5 text-[11px]" />
+                <VerifiedBadge verified className="px-2.5 py-1.5 text-[10px]" />
               ) : null}
               <TopContributorBadge
                 contributorPoints={owner.contributor_points}
                 className="px-2.5 py-1.5 text-[10px]"
               />
               {isClosed ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-900 px-2.5 py-1.5 text-[10px] font-bold leading-none text-white">
+                <span className="inline-flex items-center rounded-md bg-ink-900 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] leading-none text-white">
                   {config.closedLabel}
                 </span>
               ) : null}
@@ -472,8 +485,7 @@ export default function ListingDetail({ kind = 'listing' }) {
 
             <div className="mt-3.5 flex flex-wrap items-end gap-x-3.5 gap-y-2">
               {freeNote ? (
-                <span className="inline-flex items-center gap-2 rounded-2xl bg-brand-50 px-3.5 py-2 text-sm font-extrabold text-brand-800 ring-1 ring-inset ring-brand-200/70">
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 rounded-lg bg-brand-50 px-3.5 py-2 text-sm font-extrabold text-brand-800 ring-1 ring-inset ring-brand-200/70">
                   100% Free · Free Note Request
                 </span>
               ) : (
@@ -492,7 +504,6 @@ export default function ListingDetail({ kind = 'listing' }) {
                 </div>
               )}
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-400">
-                <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
                 Posted {formatRelativeTime(post.created_at)}
               </span>
             </div>
@@ -547,23 +558,19 @@ export default function ListingDetail({ kind = 'listing' }) {
                     className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-extrabold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                   >
                     View profile
-                    <Star className="h-3 w-3" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
 
               <div className="p-5">
                 {isOwner ? (
-                  <div className="rounded-2xl bg-cream-100/80 p-4">
-                    <div className="flex items-start gap-2.5">
-                      <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-                      <p className="text-xs leading-5 text-ink-600">
-                        <span className="font-extrabold text-ink-800">This is your post.</span>{' '}
-                        Other students see this contact card with your WhatsApp button. Use the
-                        manage panel below to mark it {isRequest ? 'fulfilled' : 'sold'} or delete
-                        it.
-                      </p>
-                    </div>
+                  <div className="rounded-2xl border-l-2 border-brand-500 bg-cream-100/80 p-4">
+                    <p className="text-xs leading-5 text-ink-600">
+                      <span className="font-extrabold text-ink-800">This is your post.</span>{' '}
+                      Other students see this contact card with your WhatsApp button. Use the
+                      manage panel below to mark it {isRequest ? 'fulfilled' : 'sold'} or delete
+                      it.
+                    </p>
                   </div>
                 ) : (
                   <>
@@ -591,13 +598,13 @@ export default function ListingDetail({ kind = 'listing' }) {
 
                 <ul className="mt-4 space-y-2 border-t border-ink-50 pt-4 text-[11px] leading-5 text-ink-500">
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" aria-hidden="true" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[2px] bg-brand-500" aria-hidden="true" />
                     {isRequest
                       ? 'Verified students reply directly — no middleman or commission.'
                       : 'Message directly on WhatsApp with the title and price pre-filled.'}
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" aria-hidden="true" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[2px] bg-brand-500" aria-hidden="true" />
                     {isPhysical
                       ? 'Inspect the item in person at a safe campus spot before paying.'
                       : 'Agree on the scope, schedule and payment terms before starting.'}
@@ -667,7 +674,7 @@ export default function ListingDetail({ kind = 'listing' }) {
                 </div>
                 <span
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wide',
+                    'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em]',
                     isClosed
                       ? 'bg-ink-100 text-ink-600'
                       : 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/70',
@@ -729,18 +736,13 @@ export default function ListingDetail({ kind = 'listing' }) {
 
           {isTutoring ? (
             <div className="overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-saffron-50/50 shadow-card">
-              <div className="flex items-center gap-3 border-b border-brand-100/70 px-5 py-4 sm:px-6">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-                  <GraduationCap className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
-                    Peer Tutoring
-                  </p>
-                  <h2 className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900">
-                    {isRequest ? 'Tutor preferences' : 'Tutoring details'}
-                  </h2>
-                </div>
+              <div className="border-b border-brand-100/70 px-5 py-4 sm:px-6">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
+                  Peer Tutoring
+                </p>
+                <h2 className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900">
+                  {isRequest ? 'Tutor preferences' : 'Tutoring details'}
+                </h2>
               </div>
 
               <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:p-6">
@@ -796,8 +798,7 @@ export default function ListingDetail({ kind = 'listing' }) {
                         </p>
                       </div>
                       {post.offers_free_demo ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-saffron-400 px-3 py-1.5 text-[11px] font-extrabold text-ink-950">
-                          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="inline-flex items-center rounded-md bg-saffron-400 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink-950">
                           Demo available
                         </span>
                       ) : null}

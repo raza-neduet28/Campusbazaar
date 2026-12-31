@@ -16,7 +16,7 @@ export default function PageLoader({ label = 'Loading CampusBazaar…' }) {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-5 bg-cream-100 px-6">
       <Logo />
-      <div className="flex items-center gap-2 rounded-full border border-ink-100 bg-white px-4 py-2 text-xs font-semibold text-ink-500 shadow-card">
+      <div className="flex items-center gap-2 rounded-lg border border-ink-100 bg-white px-4 py-2 text-xs font-semibold text-ink-500 shadow-card">
         <Spinner className="text-brand-600" />
         {label}
       </div>

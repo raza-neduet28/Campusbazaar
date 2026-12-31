@@ -194,10 +194,9 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
             </h2>
           </div>
           {loading ? (
-            <Skeleton className="h-6 w-24 rounded-full" />
+            <Skeleton className="h-6 w-24 rounded-md" />
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-1.5 text-xs font-bold text-ink-700">
-              <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-cream-100 px-3 py-1.5 text-xs font-extrabold text-ink-700">
               {totalCount} review{totalCount === 1 ? '' : 's'}
             </span>
           )}
@@ -252,7 +251,7 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
               </p>
             </div>
             {existingReview && dirty ? (
-              <span className="rounded-full bg-saffron-100 px-2.5 py-1 text-[10px] font-bold text-saffron-800">
+              <span className="rounded-md bg-saffron-100 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.06em] text-saffron-800">
                 Unsaved changes
               </span>
             ) : null}
@@ -444,7 +443,7 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
                         className="px-1.5 py-1"
                       />
                       {review.reviewer_id === user?.id ? (
-                        <span className="rounded-full bg-ink-100 px-2 py-1 text-[10px] font-bold leading-none text-ink-600">
+                        <span className="rounded-md bg-ink-100 px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.06em] text-ink-600">
                           You
                         </span>
                       ) : null}

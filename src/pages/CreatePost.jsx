@@ -111,6 +111,7 @@ const FIELD_IDS = {
   resourceType: 'post-resource-type',
   resourceLink: 'post-resource-link',
   resourceFile: 'post-resource-file',
+  image: 'post-image-section',
 };
 
 function FieldError({ id, message }) {
@@ -165,16 +166,16 @@ function ResourcePreviewCard({ resource }) {
           <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide ring-1 ring-inset',
+                'inline-flex items-center rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
                 meta.chip,
               )}
             >
               {resource.resource_type}
             </span>
-            <span className="inline-flex items-center rounded-full bg-ink-50 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-ink-700 ring-1 ring-inset ring-ink-200/70">
+            <span className="inline-flex items-center rounded-md bg-ink-50 px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-ink-700 ring-1 ring-inset ring-ink-200/70">
               {resource.university}
             </span>
-            <span className="inline-flex items-center rounded-full bg-cream-100 px-2 py-1 text-[10px] font-bold text-ink-600">
+            <span className="inline-flex items-center rounded-md bg-cream-100 px-2 py-1 text-[10px] font-bold leading-none text-ink-600">
               {semesterLabel(resource.semester)}
             </span>
           </div>
@@ -336,6 +337,9 @@ export default function CreatePost() {
   const requiresPrice = isListing || (isRequest && !isFreeNote);
   const tutoringAllowed = isListing || (isRequest && requestKind === 'paid');
   const isTutoring = tutoringAllowed && isTutoringCategory(form.category);
+  // Only marketplace listings show (and require) a photo. Tutor listings use an
+  // identity-first card with no image, and requests never display photos.
+  const isMarketplaceListing = isListing && !isTutoring;
   const demoDisabled = !isListing || !isTutoring;
   const offersDemo = form.offersDemo && !demoDisabled;
   const descriptionLimit = isResource ? 2000 : 1500;
@@ -569,6 +573,10 @@ export default function CreatePost() {
       }
     }
 
+    if (isMarketplaceListing && !imageFile) {
+      nextErrors.image = 'Add a photo of your item — Marketplace listings can’t be published without one.';
+    }
+
     if (description.length < 15) {
       nextErrors.description = 'Add a little more detail (at least 15 characters).';
     } else if (description.length > 1500) {
@@ -684,7 +692,7 @@ export default function CreatePost() {
       }
 
       let imageUrl = null;
-      if (imageFile) {
+      if (isMarketplaceListing && imageFile) {
         const ext =
           imageFile.type === 'image/png'
             ? 'png'
@@ -805,14 +813,18 @@ export default function CreatePost() {
   const titlePlaceholder = isResource
     ? 'e.g. Calculus I — Limits, Derivatives & Integrals (Handwritten Notes)'
     : isListing
-      ? 'e.g. Hibbeler Statics 14th Edition — barely used'
+      ? isTutoring
+        ? 'e.g. Calculus II Crash Course — Midterms & Finals prep'
+        : 'e.g. Hibbeler Statics 14th Edition — barely used'
       : isFreeNote
         ? 'e.g. Looking for Calculus II solved past papers'
         : 'e.g. Need a Calculus 2 tutor before midterms';
   const descriptionPlaceholder = isResource
     ? 'What does this cover? Mention chapters, topics, the semester outline or how it helped you…'
     : isListing
-      ? 'Describe the condition, what’s included, pick-up spot or how sessions work…'
+      ? isTutoring
+        ? 'Which topics do you cover, your teaching style, availability and how sessions work…'
+        : 'Describe the condition, what’s included, pick-up spot or how sessions work…'
       : isFreeNote
         ? 'Name the course, university, semester and topics you need notes for, plus how classmates can share them…'
         : 'Explain what you need, your deadline, preferred timing and any details that help helpers respond…';
@@ -825,7 +837,7 @@ export default function CreatePost() {
       category: form.category || '',
       university: form.university || profile?.university || 'NED',
       price: form.price ? Number(form.price) : 0,
-      image_url: imagePreview || null,
+      image_url: isMarketplaceListing ? imagePreview || null : null,
       subjects_taught: form.subjects,
       rate_type: form.rateType,
       mode: form.mode,
@@ -840,7 +852,7 @@ export default function CreatePost() {
         contributor_points: profile?.contributor_points || 0,
       },
     }),
-    [form, imagePreview, offersDemo, profile, user?.id],
+    [form, imagePreview, isMarketplaceListing, offersDemo, profile, user?.id],
   );
 
   const previewRequest = useMemo(
@@ -919,8 +931,7 @@ export default function CreatePost() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-8 pt-4 sm:px-6 sm:pt-6 lg:px-8">
       <div className="max-w-3xl">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.15em] text-brand-700 ring-1 ring-inset ring-brand-200/70">
-          <Plus className="h-3.5 w-3.5" strokeWidth={2.8} aria-hidden="true" />
+        <span className="inline-flex items-center rounded-md border-l-2 border-brand-500 bg-brand-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.15em] text-brand-700">
           Create a post
         </span>
         <h1 className="mt-3 text-[1.8rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-ink-900 sm:text-[2.15rem]">
@@ -1572,8 +1583,7 @@ export default function CreatePost() {
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-center gap-2 text-[13px] font-extrabold text-ink-900">
                         Offers 15-min Free Demo
-                        <span className="inline-flex items-center gap-1 rounded-full bg-saffron-100 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-saffron-800">
-                          <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
+                        <span className="inline-flex items-center rounded-md bg-saffron-100 px-2 py-1 text-[9px] font-extrabold uppercase leading-none tracking-[0.08em] text-saffron-800">
                           Stand out
                         </span>
                       </span>
@@ -1807,7 +1817,7 @@ export default function CreatePost() {
               </span>
               <div>
                 <h2 className="text-sm font-extrabold tracking-tight text-ink-900">
-                  {isResource ? 'Description & details' : 'Description & photo'}
+                  {isMarketplaceListing ? 'Description & photo' : 'Description & details'}
                 </h2>
                 <p className="text-[11px] text-ink-400">
                   {isResource
@@ -1858,9 +1868,16 @@ export default function CreatePost() {
                     Contributor badge across your profile, listings and resources.
                   </p>
                 </div>
-              ) : (
-                <div>
-                  <p className={labelClass}>Photo (optional)</p>
+              ) : isMarketplaceListing ? (
+                <div id="post-image-section" tabIndex={-1} className="scroll-mt-24 outline-none">
+                  <div className="mb-1.5 flex items-center justify-between gap-3">
+                    <p className={cn(labelClass, 'mb-0')}>
+                      Photo <span className="text-rose-600">*</span>
+                    </p>
+                    <span className="inline-flex items-center rounded-md bg-rose-50 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-rose-700 ring-1 ring-inset ring-rose-200">
+                      Required
+                    </span>
+                  </div>
                   <input
                     ref={fileInputRef}
                     id="post-image"
@@ -1868,6 +1885,7 @@ export default function CreatePost() {
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleFileChange}
                     disabled={submitting}
+                    aria-describedby={errors.image ? 'post-image-error' : undefined}
                     className="sr-only"
                   />
 
@@ -1879,7 +1897,7 @@ export default function CreatePost() {
                           alt="Selected post preview"
                           className="h-full w-full object-cover"
                         />
-                        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-ink-700 shadow-sm">
+                        <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-brand-800 shadow-sm">
                           Photo ready
                         </span>
                       </div>
@@ -1900,8 +1918,7 @@ export default function CreatePost() {
                               'min-h-[38px] cursor-pointer px-3 py-1.5 text-xs',
                             )}
                           >
-                            <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                            Change
+                            Change photo
                           </label>
                           <button
                             type="button"
@@ -1912,7 +1929,6 @@ export default function CreatePost() {
                               'min-h-[38px] px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700',
                             )}
                           >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Remove
                           </button>
                         </div>
@@ -1938,24 +1954,33 @@ export default function CreatePost() {
                         'flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-7 text-center transition focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2',
                         dragging
                           ? 'border-brand-500 bg-brand-50'
-                          : 'border-ink-200 bg-cream-50/70 hover:border-brand-300 hover:bg-brand-50/40',
+                          : errors.image
+                            ? 'border-rose-300 bg-rose-50/40 hover:border-rose-400'
+                            : 'border-ink-200 bg-cream-50/70 hover:border-brand-300 hover:bg-brand-50/40',
                       )}
                     >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-sm ring-1 ring-ink-100">
-                        <UploadCloud className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                      <span
+                        className={cn(
+                          'flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-sm ring-1',
+                          errors.image
+                            ? 'text-rose-600 ring-rose-200'
+                            : 'text-brand-700 ring-ink-100',
+                        )}
+                      >
+                        <ImagePlus className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                       </span>
                       <span className="mt-3 text-sm font-extrabold text-ink-800">
                         {dragging ? 'Drop the photo here' : 'Click to upload or drag a photo'}
                       </span>
                       <span className="mt-1 text-[11px] leading-5 text-ink-400">
-                        JPG, PNG or WebP · up to 5 MB. No photo? We’ll show a clean category
-                        illustration instead.
+                        Required for Marketplace listings. JPG, PNG or WebP · up to 5 MB. Clear,
+                        well-lit photos sell faster.
                       </span>
                     </label>
                   )}
                   <FieldError id="post-image-error" message={errors.image} />
                 </div>
-              )}
+              ) : null}
             </div>
           </div>
 

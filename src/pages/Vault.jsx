@@ -1,20 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Award,
-  BookOpen,
-  Download,
-  FolderOpen,
-  FolderTree,
-  LibraryBig,
-  Plus,
-  RotateCcw,
-  Search,
-  SearchX,
-  Sparkles,
-  UploadCloud,
-  X,
-} from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import FilterSelect from '../components/FilterSelect';
@@ -434,8 +420,7 @@ export default function Vault() {
 
           <div className="grid grid-cols-1 items-end gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-10">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-saffron-200 backdrop-blur">
-                <LibraryBig className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center rounded-md border-l-2 border-saffron-400 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-saffron-200 backdrop-blur">
                 100% Free Community Study Resources
               </span>
 
@@ -450,16 +435,13 @@ export default function Vault() {
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] font-bold text-white/75">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5">
-                  <FolderOpen className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
+                <span className="inline-flex items-center rounded-md border border-white/10 bg-white/[0.08] px-3 py-1.5">
                   {formatNumber(resources.length)} resource{resources.length === 1 ? '' : 's'}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5">
-                  <Download className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
+                <span className="inline-flex items-center rounded-md border border-white/10 bg-white/[0.08] px-3 py-1.5">
                   {formatNumber(stats.totalDownloads)} download{stats.totalDownloads === 1 ? '' : 's'}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5">
-                  <Award className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
+                <span className="inline-flex items-center rounded-md border border-white/10 bg-white/[0.08] px-3 py-1.5">
                   {formatNumber(stats.contributors)} contributor{stats.contributors === 1 ? '' : 's'}
                 </span>
               </div>
@@ -467,14 +449,14 @@ export default function Vault() {
 
             <div className="hidden rounded-3xl border border-white/15 bg-white/[0.09] p-5 backdrop-blur-md lg:block">
               <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-saffron-400 text-ink-950">
-                  <Award className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-                </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/70">
+                <span className="inline-flex items-center rounded-md border-l-2 border-saffron-400 bg-white/10 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-saffron-200">
                   Contributor Karma
                 </span>
+                <span className="rounded-md border border-white/15 bg-white/[0.07] px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-white/60">
+                  Free forever
+                </span>
               </div>
-              <p className="mt-4 text-base font-extrabold leading-snug tracking-tight text-white">
+              <p className="mt-3 text-lg font-extrabold leading-snug tracking-tight text-white">
                 Share notes. Earn the Top Contributor badge.
               </p>
               <ul className="mt-2.5 space-y-1.5 text-[12px] leading-5 text-white/65">
@@ -486,9 +468,8 @@ export default function Vault() {
               </ul>
               <Link
                 to="/create?type=resource"
-                className="mt-4 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-brand-900 transition hover:bg-saffron-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-800"
+                className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-white to-saffron-50 px-4 py-2.5 text-sm font-extrabold text-brand-900 shadow-[inset_0_1px_0_#ffffff,0_2px_4px_rgba(0,0,0,0.22),0_8px_16px_-8px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/60 transition-all duration-150 hover:-translate-y-px hover:from-white hover:to-saffron-100 active:translate-y-px active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-800"
               >
-                <UploadCloud className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
                 Share a Free Resource
               </Link>
             </div>
@@ -534,11 +515,10 @@ export default function Vault() {
           {/* Folder filter rail */}
           <aside className={cn(cardClass, 'p-3 sm:p-4 lg:sticky lg:top-24')}>
             <div className="flex items-center justify-between gap-2 px-1 pb-3">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-ink-700">
-                <FolderTree className="h-4 w-4 text-brand-600" strokeWidth={2.2} aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.08em] text-ink-700">
                 Vault folders
                 {activeFilterCount > 0 ? (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-extrabold text-white">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-brand-600 px-1.5 text-[10px] font-extrabold text-white">
                     {activeFilterCount}
                   </span>
                 ) : null}
@@ -549,7 +529,6 @@ export default function Vault() {
                   onClick={resetFilters}
                   className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-bold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                   Reset
                 </button>
               ) : null}
@@ -609,8 +588,7 @@ export default function Vault() {
               </FilterSelect>
             </div>
 
-            <div className="mt-3 flex items-start gap-2 rounded-xl bg-brand-50/70 px-3 py-2.5 text-[11px] leading-5 text-brand-900 ring-1 ring-inset ring-brand-100">
-              <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" strokeWidth={2.2} aria-hidden="true" />
+            <div className="mt-3 flex items-start gap-2 rounded-xl border-l-2 border-brand-400 bg-brand-50/70 px-3 py-2.5 text-[11px] leading-5 text-brand-900">
               <span>
                 Pick a university, then narrow down by department, semester and course. Every
                 file here is free.
@@ -621,7 +599,6 @@ export default function Vault() {
               to="/create?type=resource"
               className={cn(btnSecondary, 'mt-3 hidden w-full text-[13px] lg:inline-flex')}
             >
-              <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
               Share a Free Resource
             </Link>
           </aside>
@@ -631,8 +608,7 @@ export default function Vault() {
             <div className={cn(cardClass, 'p-3 sm:p-4')}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-400">
-                    <FolderOpen className="h-3.5 w-3.5 text-saffron-500" strokeWidth={2.2} aria-hidden="true" />
+                  <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink-400">
                     Folder
                   </div>
                   <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] font-extrabold text-ink-800">
@@ -677,16 +653,16 @@ export default function Vault() {
                   onClick={() => setResourceType('All')}
                   aria-pressed={resourceType === 'All'}
                   className={cn(
-                    'inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                    'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
                     resourceType === 'All'
-                      ? 'bg-brand-600 text-white shadow-sm'
+                      ? 'bg-brand-700 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_4px_rgba(9,35,26,0.25)]'
                       : 'bg-white text-ink-600 ring-1 ring-inset ring-ink-200 hover:bg-cream-100 hover:text-ink-900',
                   )}
                 >
                   All types
                   <span
                     className={cn(
-                      'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none',
+                      'rounded px-1.5 py-0.5 text-[10px] font-extrabold leading-none',
                       resourceType === 'All'
                         ? 'bg-white/20 text-white'
                         : 'bg-ink-50 text-ink-500',
@@ -705,16 +681,16 @@ export default function Vault() {
                       onClick={() => setResourceType(type)}
                       aria-pressed={selected}
                       className={cn(
-                        'inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                        'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
                         selected
-                          ? 'bg-brand-600 text-white shadow-sm'
+                          ? 'bg-brand-700 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_4px_rgba(9,35,26,0.25)]'
                           : 'bg-white text-ink-600 ring-1 ring-inset ring-ink-200 hover:bg-cream-100 hover:text-ink-900',
                       )}
                     >
                       {TYPE_PILL_LABELS[type] || type}
                       <span
                         className={cn(
-                          'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none',
+                          'rounded px-1.5 py-0.5 text-[10px] font-extrabold leading-none',
                           selected
                             ? 'bg-white/20 text-white'
                             : 'bg-ink-50 text-ink-500',
@@ -743,7 +719,6 @@ export default function Vault() {
                 to="/create?type=resource"
                 className={cn(btnPrimary, 'min-h-[40px] px-3.5 py-2 text-xs lg:hidden')}
               >
-                <UploadCloud className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
                 Share a resource
               </Link>
             </div>
@@ -758,29 +733,24 @@ export default function Vault() {
               />
             ) : resources.length === 0 ? (
               <EmptyState
-                icon={LibraryBig}
                 title="The Study Vault is empty — be the first to share"
                 description="Upload your notes, past papers, slides or a useful YouTube playlist and earn +10 Contributor Karma. Three uploads unlock the Top Contributor badge."
                 action={
                   <Link to="/create?type=resource" className={btnPrimary}>
-                    <UploadCloud className="h-4 w-4" aria-hidden="true" />
                     Share a Free Resource
                   </Link>
                 }
               />
             ) : visibleResources.length === 0 ? (
               <EmptyState
-                icon={SearchX}
                 title="No resources in this folder match"
                 description="Try clearing a filter or searching for another course. If you have notes for this course, be the first to share them with your campus."
                 action={
                   <>
                     <button type="button" onClick={resetFilters} className={btnSecondary}>
-                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       Clear filters
                     </button>
                     <Link to="/create?type=resource" className={btnPrimary}>
-                      <UploadCloud className="h-4 w-4" aria-hidden="true" />
                       Share a Free Resource
                     </Link>
                   </>

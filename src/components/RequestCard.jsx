@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Clock3, LockKeyhole, MessageCircle, Sparkles } from 'lucide-react';
 import { getCategoryMeta } from '../lib/categoryMeta';
 import {
   buildRequestHelpMessage,
@@ -23,11 +22,20 @@ import TopContributorBadge from './TopContributorBadge';
 import UniversityBadge from './UniversityBadge';
 import VerifiedBadge from './VerifiedBadge';
 
+function categoryMonogram(category) {
+  const words = String(category || 'Request')
+    .replace(/&/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'CB';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0]}${words[1][0]}`.toUpperCase();
+}
+
 export default function RequestCard({ request, currentProfile, preview = false }) {
   const owner = request.owner || {};
   const meta = getCategoryMeta(request.category);
   const categoryLabel = request.category || 'Category';
-  const Icon = meta.icon;
   const tutoring = isTutoringCategory(request.category);
   const freeNote = isFreeNoteRequest(request);
   const helpLabel = freeNote ? 'I Have Notes (WhatsApp)' : 'I Can Help (WhatsApp)';
@@ -45,7 +53,6 @@ export default function RequestCard({ request, currentProfile, preview = false }
   if (preview) {
     action = (
       <span className={cn(btnWhatsAppSoft, 'w-full sm:w-auto')}>
-        <MessageCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
         {helpLabel}
       </span>
     );
@@ -53,7 +60,6 @@ export default function RequestCard({ request, currentProfile, preview = false }
     action = (
       <Link to={`/requests/${request.id}`} className={cn(btnSecondary, 'w-full sm:w-auto')}>
         View request
-        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     );
   } else if (canHelp && whatsappUrl) {
@@ -64,21 +70,18 @@ export default function RequestCard({ request, currentProfile, preview = false }
         rel="noopener noreferrer"
         className={cn(btnWhatsApp, 'w-full sm:w-auto')}
       >
-        <MessageCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
         {helpLabel}
       </a>
     );
   } else if (needsVerification) {
     action = (
       <Link to="/profile#verification" className={cn(btnSecondary, 'w-full sm:w-auto')}>
-        <LockKeyhole className="h-4 w-4" aria-hidden="true" />
         Verify to Help
       </Link>
     );
   } else {
     action = (
       <button type="button" disabled className={cn(btnWhatsApp, 'w-full sm:w-auto')}>
-        <MessageCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
         {isOpen ? 'WhatsApp unavailable' : 'Request closed'}
       </button>
     );
@@ -95,13 +98,12 @@ export default function RequestCard({ request, currentProfile, preview = false }
       <div className="flex items-start gap-3.5">
         <div
           className={cn(
-            'relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br text-white shadow-sm',
+            'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-extrabold tracking-tight text-white shadow-sm',
             meta.art,
           )}
           aria-hidden="true"
         >
-          <span className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-white/15" />
-          <Icon className="relative h-5 w-5" strokeWidth={2} />
+          {categoryMonogram(categoryLabel)}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -109,7 +111,7 @@ export default function RequestCard({ request, currentProfile, preview = false }
             <span className={cn(chipClass, meta.chip)}>{categoryLabel}</span>
             <UniversityBadge university={request.university} />
             {!isOpen && !preview ? (
-              <span className="inline-flex items-center rounded-full bg-ink-100 px-2.5 py-1 text-[10px] font-bold leading-none text-ink-600">
+              <span className="inline-flex items-center rounded-md bg-ink-100 px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-ink-600">
                 Fulfilled
               </span>
             ) : null}
@@ -130,12 +132,11 @@ export default function RequestCard({ request, currentProfile, preview = false }
 
           <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
             {freeNote ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-800 ring-1 ring-inset ring-brand-200/70">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <span className="inline-flex items-center rounded-md border-l-2 border-brand-500 bg-brand-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-brand-800">
                 Free note request
               </span>
             ) : (
-              <span className="inline-flex items-baseline gap-1.5 rounded-lg bg-saffron-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-saffron-800 ring-1 ring-inset ring-saffron-200/70">
+              <span className="inline-flex items-baseline gap-1.5 rounded-md border-l-2 border-saffron-500 bg-saffron-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-saffron-800">
                 Budget
                 <span className="text-sm font-extrabold normal-case tracking-tight text-saffron-900">
                   {formatPKR(request.budget)}
@@ -147,8 +148,7 @@ export default function RequestCard({ request, currentProfile, preview = false }
                 {getRateTypeLabel(request.rate_type)}
               </span>
             ) : null}
-            <span className="inline-flex items-center gap-1 text-[11px] text-ink-400">
-              <Clock3 className="h-3 w-3" aria-hidden="true" />
+            <span className="text-[11px] font-medium text-ink-400">
               {formatRelativeTime(request.created_at) || 'Just now'}
             </span>
           </div>
@@ -164,7 +164,7 @@ export default function RequestCard({ request, currentProfile, preview = false }
           {subjects.map((subject) => (
             <span
               key={subject}
-              className="inline-flex items-center rounded-lg bg-brand-50 px-2 py-1 text-[11px] font-semibold text-brand-800"
+              className="inline-flex items-center rounded-md border border-brand-100 bg-brand-50/70 px-2 py-1 text-[11px] font-bold text-brand-800"
             >
               {subject}
             </span>
@@ -173,8 +173,7 @@ export default function RequestCard({ request, currentProfile, preview = false }
       ) : null}
 
       {needsVerification ? (
-        <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-5 text-ink-400">
-          <LockKeyhole className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+        <p className="mt-3 border-l-2 border-ink-200 pl-2.5 text-[11px] leading-5 text-ink-400">
           Only verified students can send a WhatsApp reply. Verify your Student ID to help.
         </p>
       ) : null}
@@ -188,7 +187,7 @@ export default function RequestCard({ request, currentProfile, preview = false }
                 <span className="truncate text-xs font-bold text-ink-800">
                   {owner.full_name || 'CampusBazaar student'}
                 </span>
-                <VerifiedBadge verified={owner.is_verified} compact className="shrink-0 px-1.5 py-1" />
+                <VerifiedBadge verified={owner.is_verified} compact className="shrink-0" />
                 <TopContributorBadge contributorPoints={owner.contributor_points} compact className="shrink-0" />
               </div>
               <p className="mt-0.5 text-[11px] text-ink-400">

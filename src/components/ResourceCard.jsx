@@ -1,13 +1,5 @@
 import { Link } from 'react-router-dom';
-import {
-  ArrowUpRight,
-  BookOpen,
-  Download,
-  ExternalLink,
-  MessageCircle,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { getResourceTypeMeta } from '../lib/categoryMeta';
 import {
   buildResourceTutorMessage,
@@ -19,7 +11,7 @@ import {
   getRateTypeLabel,
   semesterLabel,
 } from '../lib/helpers';
-import { btnPrimary, btnWhatsApp, cardClass } from '../lib/styles';
+import { btnPrimary, btnWhatsApp, cardClass, chipClass } from '../lib/styles';
 import Avatar from './Avatar';
 import { Spinner } from './Loader';
 import TopContributorBadge from './TopContributorBadge';
@@ -40,7 +32,6 @@ export default function ResourceCard({
 }) {
   const uploader = resource.uploader || {};
   const typeMeta = getResourceTypeMeta(resource.resource_type);
-  const TypeIcon = typeMeta.icon;
   const uploaderName = uploader.full_name || 'CampusBazaar student';
   const uploaderFirstName = getFirstName(uploaderName);
   const verifiedLabel = uploader.is_verified ? ', Verified' : '';
@@ -75,22 +66,14 @@ export default function ResourceCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ring-1 ring-inset',
-                typeMeta.chip,
-              )}
-            >
-              <TypeIcon className="h-3 w-3" aria-hidden="true" />
-              {resource.resource_type}
-            </span>
-            <span className="inline-flex items-center rounded-full bg-ink-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-ink-700 ring-1 ring-inset ring-ink-200/70">
+            <span className={cn(chipClass, typeMeta.chip)}>{resource.resource_type}</span>
+            <span className={cn(chipClass, 'bg-ink-50 text-ink-700 ring-ink-200/70')}>
               {resource.university}
             </span>
-            <span className="inline-flex items-center rounded-full bg-cream-100 px-2.5 py-1 text-[10px] font-bold text-ink-600">
+            <span className="inline-flex items-center rounded-md bg-cream-100 px-2 py-1 text-[10px] font-bold leading-none text-ink-600">
               {semesterLabel(resource.semester)}
             </span>
-            <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-800 ring-1 ring-inset ring-brand-200/70">
+            <span className={cn(chipClass, 'bg-brand-50 text-brand-800 ring-brand-200/70')}>
               100% Free
             </span>
           </div>
@@ -100,8 +83,7 @@ export default function ResourceCard({
           </h3>
 
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-ink-600">
-            <span className="inline-flex items-center gap-1.5">
-              <BookOpen className="h-3.5 w-3.5 text-brand-600" strokeWidth={2.2} aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-brand-800">
               {resource.course_name}
             </span>
             <span className="text-ink-300" aria-hidden="true">
@@ -137,7 +119,6 @@ export default function ResourceCard({
               className="shrink-0"
             />
             <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-ink-400">
-              <Download className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
               {formatNumber(resource.downloads_count)} download
               {Number(resource.downloads_count) === 1 ? '' : 's'}
             </span>
@@ -150,11 +131,6 @@ export default function ResourceCard({
             onClick={() => onOpen?.(resource)}
             className={cn(btnPrimary, 'w-full px-3.5 text-[13px]')}
           >
-            {resource.is_external_link ? (
-              <ExternalLink className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
-            ) : (
-              <Download className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
-            )}
             Open / Download
           </button>
           <span className="text-center text-[10px] font-semibold text-ink-400 sm:text-right">
@@ -183,8 +159,7 @@ export default function ResourceCard({
             </div>
           ) : (
             <div className="pr-8">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-saffron-800 ring-1 ring-inset ring-saffron-300/70">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <span className="inline-flex items-center rounded-md border-l-2 border-saffron-500 bg-white/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-saffron-800 ring-1 ring-inset ring-saffron-300/70">
                 Need a little extra help?
               </span>
 
@@ -204,12 +179,8 @@ export default function ResourceCard({
               </p>
 
               <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                <Link
-                  to={`/listings/${bridge.id}`}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
-                >
+                <Link to={`/listings/${bridge.id}`} className={btnPrimary}>
                   Book with {uploaderFirstName}
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                 </Link>
                 {whatsappUrl ? (
                   <a
@@ -218,7 +189,6 @@ export default function ResourceCard({
                     rel="noopener noreferrer"
                     className={btnWhatsApp}
                   >
-                    <MessageCircle className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
                     Ask on WhatsApp
                   </a>
                 ) : null}
@@ -232,8 +202,7 @@ export default function ResourceCard({
                   <span>· {getRateTypeLabel(bridge.rate_type)}</span>
                 ) : null}
                 {bridge.offers_free_demo ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-saffron-400 px-2 py-0.5 text-[10px] font-extrabold text-ink-950">
-                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  <span className="inline-flex items-center rounded-md bg-saffron-400 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-950">
                     Free 15-min Demo
                   </span>
                 ) : null}

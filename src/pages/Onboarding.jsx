@@ -161,8 +161,7 @@ export default function Onboarding() {
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between px-4 sm:h-[72px] sm:px-6">
           <Logo />
           <div className="flex items-center gap-1.5">
-            <span className="hidden items-center gap-1.5 rounded-full border border-ink-100 bg-white px-3 py-1.5 text-[11px] font-bold text-ink-500 sm:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+            <span className="hidden items-center rounded-md border-l-2 border-brand-500 bg-white px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink-500 sm:inline-flex">
               Profile setup
             </span>
             <button

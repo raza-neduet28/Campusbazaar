@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Sparkles, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { getCategoryMeta } from '../lib/categoryMeta';
 import {
   cn,
@@ -10,6 +10,7 @@ import {
 import Avatar from './Avatar';
 import { PostImage } from './CategoryArt';
 import TopContributorBadge from './TopContributorBadge';
+import TutorCard from './TutorCard';
 import UniversityBadge from './UniversityBadge';
 import VerifiedBadge from './VerifiedBadge';
 
@@ -23,6 +24,11 @@ export default function ListingCard({ listing, preview = false }) {
   const rating = Number(owner.rating_average || 0);
   const ratingCount = Number(owner.rating_count || 0);
 
+  // Tutor cards have no photo panel at all — identity and subjects lead.
+  if (tutoring) {
+    return <TutorCard listing={listing} preview={preview} />;
+  }
+
   const content = (
     <>
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-100">
@@ -31,15 +37,14 @@ export default function ListingCard({ listing, preview = false }) {
           alt={listing.title}
           category={listing.category}
           className="transition-transform duration-500 group-hover:scale-[1.04]"
-          iconClassName="h-9 w-9"
         />
         {showDemo ? (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-saffron-400 px-2.5 py-1.5 text-[10px] font-extrabold leading-none text-ink-950 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)]">
-            <Sparkles className="h-3 w-3" strokeWidth={2.6} aria-hidden="true" />
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-saffron-400 px-2.5 py-1.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-ink-950 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)]">
             Free 15-min Demo
           </span>
         ) : null}
-        <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold leading-none text-ink-700 shadow-sm backdrop-blur">
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2.5 py-1.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-ink-700 shadow-sm backdrop-blur">
+          <span className={cn('h-1.5 w-1.5 shrink-0 rounded-[2px]', meta.dot)} />
           {categoryLabel}
         </span>
       </div>
@@ -47,7 +52,7 @@ export default function ListingCard({ listing, preview = false }) {
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-bold text-ink-500">
-            <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', meta.dot)} />
+            <span className={cn('h-1.5 w-1.5 shrink-0 rounded-[2px]', meta.dot)} />
             <span className="truncate">{listing.university} campus</span>
           </span>
           <UniversityBadge university={listing.university} />
@@ -72,23 +77,23 @@ export default function ListingCard({ listing, preview = false }) {
           </div>
           {ratingCount > 0 ? (
             <span
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-cream-100 px-2 py-1 text-[11px] font-bold text-ink-700"
+              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-saffron-200 bg-saffron-50 px-2 py-1 text-[11px] font-extrabold text-ink-800"
               title={`${rating.toFixed(1)} average from ${ratingCount} review${ratingCount === 1 ? '' : 's'}`}
             >
-              <Star className="h-3 w-3 fill-saffron-400 text-saffron-400" aria-hidden="true" />
+              <Star className="h-3 w-3 fill-saffron-500 text-saffron-500" aria-hidden="true" />
               {rating.toFixed(1)}
             </span>
           ) : null}
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-ink-50 pt-3">
-          <Avatar name={owner.full_name} seed={owner.id || owner.full_name} size="xs" />
+          <Avatar name={owner.full_name} seed={owner.id || owner.full_name} size="xs" className="ring-0 shadow-sm" />
           <span className="min-w-0 flex-1 truncate text-xs font-bold text-ink-700">
             {owner.full_name || 'CampusBazaar student'}
           </span>
           <span className="flex shrink-0 flex-wrap items-center justify-end gap-1">
             <TopContributorBadge contributorPoints={owner.contributor_points} compact />
-            <VerifiedBadge verified={owner.is_verified} className="shrink-0 px-2 py-1" />
+            <VerifiedBadge verified={owner.is_verified} />
           </span>
         </div>
       </div>

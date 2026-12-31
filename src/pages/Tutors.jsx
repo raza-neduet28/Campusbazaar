@@ -1,16 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  BadgeCheck,
-  GraduationCap,
-  Plus,
-  RotateCcw,
-  Search,
-  SearchX,
-  SlidersHorizontal,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import FilterSelect from '../components/FilterSelect';
@@ -32,7 +22,6 @@ const TUTOR_SELECT = `
   category,
   university,
   price,
-  image_url,
   subjects_taught,
   rate_type,
   mode,
@@ -180,51 +169,47 @@ export default function Tutors() {
 
           <div className="grid grid-cols-1 items-end gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-10">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-saffron-200 backdrop-blur">
-                <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center rounded-md border-l-2 border-saffron-400 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-saffron-200 backdrop-blur">
                 Peer Tutoring &amp; Exam Crash Courses
               </span>
 
-              <h1 className="mt-4 max-w-2xl text-[2rem] font-extrabold leading-[1.08] tracking-[-0.04em] sm:text-[2.6rem] lg:text-[2.8rem]">
-                Learn from students who{' '}
-                <span className="text-saffron-300">just aced it.</span>
+              <h1 className="mt-4 max-w-2xl text-[2.2rem] font-extrabold leading-[1.02] tracking-[-0.045em] sm:text-[2.9rem] lg:text-[3.2rem]">
+                Stuck on a subject?{' '}
+                <span className="text-saffron-300">Hire the student who aced it.</span>
               </h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-white/70 sm:text-[15px] sm:leading-7">
-                Book one-on-one peer tutoring or a focused exam crash course from verified
-                students at your university. Try a free 15-minute demo before you commit.
+              <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 sm:text-[15px] sm:leading-7">
+                One-on-one peer tutoring and focused exam crash courses from verified students at
+                your university. Try a free 15-minute demo before you book.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-saffron-400 px-3 py-1.5 text-[11px] font-extrabold text-ink-950">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="inline-flex items-center rounded-md bg-saffron-400 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_4px_rgba(0,0,0,0.25)]">
                   Free 15-min Demo
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[11px] font-bold text-white/80">
-                  <BadgeCheck className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
+                <span className="inline-flex items-center rounded-md border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[11px] font-bold text-white/80">
                   Verified student tutors
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[11px] font-bold text-white/80">
+                <span className="inline-flex items-center rounded-md border border-white/10 bg-white/[0.08] px-3 py-1.5 text-[11px] font-bold text-white/80">
                   1-on-1 &amp; crash courses
                 </span>
               </div>
             </div>
 
             <div className="hidden rounded-3xl border border-white/15 bg-white/[0.09] p-5 backdrop-blur-md lg:block">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-saffron-400 text-ink-950">
-                <GraduationCap className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
+              <span className="inline-flex items-center rounded-md border border-white/15 bg-white/[0.07] px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-saffron-200">
+                For tutors
               </span>
-              <p className="mt-4 text-base font-extrabold leading-snug tracking-tight text-white">
-                Aced a course last semester?
+              <p className="mt-3 text-lg font-extrabold leading-snug tracking-tight text-white">
+                Aced a course? Teach it.
               </p>
               <p className="mt-1.5 text-[13px] leading-5 text-white/60">
                 Offer peer tutoring or an exam crash course and earn from what you already know.
               </p>
               <Link
                 to="/create?type=listing&category=Peer%20Tutoring"
-                className="mt-4 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-brand-900 transition hover:bg-saffron-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-800"
+                className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-white to-saffron-50 px-4 py-2.5 text-sm font-extrabold text-brand-900 shadow-[inset_0_1px_0_#ffffff,0_2px_4px_rgba(0,0,0,0.22),0_8px_16px_-8px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/60 transition-all duration-150 hover:-translate-y-px hover:from-white hover:to-saffron-100 active:translate-y-px active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-800"
               >
                 Offer tutoring
-                <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -267,11 +252,10 @@ export default function Tutors() {
       <section className="mx-auto mt-5 w-full max-w-7xl px-4 sm:mt-6 sm:px-6 lg:px-8">
         <div className={cn(cardClass, 'p-3 sm:p-4')}>
           <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-3">
-            <div className="flex items-center gap-2 text-xs font-extrabold text-ink-700">
-              <SlidersHorizontal className="h-4 w-4 text-brand-600" strokeWidth={2.2} aria-hidden="true" />
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.08em] text-ink-700">
               Find your tutor
               {activeFilterCount > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-extrabold text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-brand-600 px-1.5 text-[10px] font-extrabold text-white">
                   {activeFilterCount}
                 </span>
               ) : null}
@@ -282,13 +266,12 @@ export default function Tutors() {
                 onClick={() => setDemoOnly((current) => !current)}
                 aria-pressed={demoOnly}
                 className={cn(
-                  'inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                  'inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
                   demoOnly
                     ? 'bg-saffron-100 text-saffron-900 ring-1 ring-inset ring-saffron-300'
                     : 'bg-white text-ink-500 ring-1 ring-inset ring-ink-200 hover:bg-cream-100 hover:text-ink-800',
                 )}
               >
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                 Free 15-min Demo only
               </button>
               {hasFilters ? (
@@ -297,7 +280,6 @@ export default function Tutors() {
                   onClick={resetFilters}
                   className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-bold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                   Reset all
                 </button>
               ) : null}
@@ -347,13 +329,12 @@ export default function Tutors() {
             to="/create?type=listing&category=Peer%20Tutoring"
             className={cn(btnSecondary, 'hidden min-h-[40px] px-3.5 py-2 text-xs sm:inline-flex')}
           >
-            <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
             Offer tutoring
           </Link>
         </div>
 
         {loading ? (
-          <ListingGridSkeleton count={6} />
+          <ListingGridSkeleton count={6} columnsClass="sm:grid-cols-2 xl:grid-cols-3" />
         ) : error ? (
           <ErrorState
             title="Tutors are taking a little break"
@@ -362,7 +343,6 @@ export default function Tutors() {
           />
         ) : listings.length === 0 ? (
           <EmptyState
-            icon={SearchX}
             title={
               hasFilters
                 ? 'No tutors match those filters'
@@ -377,13 +357,11 @@ export default function Tutors() {
               <>
                 {hasFilters ? (
                   <button type="button" onClick={resetFilters} className={btnSecondary}>
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     Clear filters
                   </button>
                 ) : null}
                 {hasFilters ? (
                   <Link to="/create?type=request&kind=paid&category=Peer%20Tutoring" className={btnPrimary}>
-                    <GraduationCap className="h-4 w-4" aria-hidden="true" />
                     Request a tutor
                   </Link>
                 ) : (
@@ -391,7 +369,6 @@ export default function Tutors() {
                     to="/create?type=listing&category=Peer%20Tutoring"
                     className={btnPrimary}
                   >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
                     Offer tutoring
                   </Link>
                 )}
@@ -399,7 +376,7 @@ export default function Tutors() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}
@@ -415,9 +392,8 @@ export default function Tutors() {
             </p>
             <Link
               to="/create?type=request&kind=paid&category=Peer%20Tutoring"
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-brand-50 px-3.5 py-2 text-xs font-extrabold text-brand-800 ring-1 ring-inset ring-brand-200/70 transition hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className={cn(btnPrimary, 'min-h-[40px] shrink-0 px-3.5 py-2 text-xs')}
             >
-              <GraduationCap className="h-4 w-4" aria-hidden="true" />
               Post a tutor request
             </Link>
           </div>

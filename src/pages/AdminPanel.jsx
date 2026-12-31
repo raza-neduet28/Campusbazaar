@@ -371,22 +371,21 @@ function StudentCard({
             {student.full_name || 'Unnamed student'}
           </h3>
           {isSelf ? (
-            <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+            <span className="rounded-md bg-brand-600 px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-white">
               You
             </span>
           ) : null}
           {student.is_admin && !isSelf ? (
-            <span className="rounded-full bg-ink-900 px-2 py-0.5 text-[10px] font-extrabold text-white">
+            <span className="rounded-md bg-ink-900 px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-white">
               Admin
             </span>
           ) : null}
           <span
             className={cn(
-              'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold',
+              'inline-flex items-center rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em]',
               statusMeta.pill,
             )}
           >
-            <StatusIcon className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
             {statusMeta.label}
           </span>
         </div>
@@ -743,8 +742,7 @@ export default function AdminPanel() {
 
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-saffron-200">
-              <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.3} aria-hidden="true" />
+            <span className="inline-flex items-center rounded-md border-l-2 border-saffron-400 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-saffron-200">
               Admin verification desk
             </span>
             <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.04em] sm:text-[2.4rem]">
@@ -758,8 +756,7 @@ export default function AdminPanel() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.07] px-3 py-2 text-[11px] font-bold text-white/65 sm:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
+            <span className="hidden items-center rounded-md border border-white/10 bg-white/[0.07] px-3 py-2 text-[11px] font-bold text-white/65 sm:inline-flex">
               Admin · {getFirstName(adminProfile?.full_name)}
             </span>
             <button

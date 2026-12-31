@@ -29,9 +29,12 @@ export function ListingCardSkeleton() {
   );
 }
 
-export function ListingGridSkeleton({ count = 6 }) {
+export function ListingGridSkeleton({
+  count = 6,
+  columnsClass = 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+}) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className={cn('grid grid-cols-1 gap-4', columnsClass)}>
       {Array.from({ length: count }).map((_, index) => (
         <ListingCardSkeleton key={index} />
       ))}

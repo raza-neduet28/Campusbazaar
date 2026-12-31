@@ -1,8 +1,6 @@
-import { Inbox } from 'lucide-react';
 import { cn } from '../lib/helpers';
 
 export default function EmptyState({
-  icon: Icon = Inbox,
   title,
   description,
   action,
@@ -23,12 +21,16 @@ export default function EmptyState({
     >
       <div
         className={cn(
-          'relative flex h-16 w-16 items-center justify-center rounded-2xl ring-1 ring-inset',
+          'flex h-12 w-12 items-center justify-center rounded-xl text-base font-extrabold tracking-tight ring-1 ring-inset',
           toneClass,
         )}
+        aria-hidden="true"
       >
-        <span className="absolute -right-1.5 -top-1.5 h-3.5 w-3.5 rounded-full bg-saffron-400 ring-4 ring-white" />
-        <Icon className="h-7 w-7" strokeWidth={1.8} aria-hidden="true" />
+        <span className="flex items-end gap-1">
+          <span className="h-2 w-1 rounded-[1px] bg-current opacity-40" />
+          <span className="h-4 w-1 rounded-[1px] bg-current opacity-70" />
+          <span className="h-3 w-1 rounded-[1px] bg-current" />
+        </span>
       </div>
       <h3 className="mt-5 max-w-md text-base font-extrabold tracking-tight text-ink-900 sm:text-lg">
         {title}

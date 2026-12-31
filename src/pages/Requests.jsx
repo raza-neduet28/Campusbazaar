@@ -1,16 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  BadgeCheck,
-  Megaphone,
-  Plus,
-  RotateCcw,
-  Search,
-  SearchX,
-  SlidersHorizontal,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import FilterSelect from '../components/FilterSelect';
@@ -176,8 +166,7 @@ export default function Requests() {
 
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-saffron-200">
-                <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center rounded-md border-l-2 border-saffron-400 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-saffron-200">
                 The Wanted Board
               </span>
               <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.04em] sm:text-[2.5rem]">
@@ -188,12 +177,10 @@ export default function Requests() {
                 free notes and past papers. Verified peers can reach out on WhatsApp in one tap.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-semibold text-white/60">
-                <span className="inline-flex items-center gap-1.5">
-                  <BadgeCheck className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
+                <span className="border-l-2 border-saffron-400 pl-2">
                   Verified students reply directly
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
+                <span className="border-l-2 border-saffron-400 pl-2">
                   No middleman, no commission
                 </span>
               </div>
@@ -201,9 +188,8 @@ export default function Requests() {
 
             <Link
               to="/create?type=request"
-              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-saffron-400 px-5 py-3 text-sm font-extrabold text-ink-950 shadow-[0_14px_28px_-14px_rgba(0,0,0,0.7)] transition hover:bg-saffron-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900 active:scale-[0.98]"
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-saffron-300 to-saffron-500 px-5 py-3 text-sm font-extrabold text-ink-950 ring-1 ring-inset ring-saffron-600/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_2px_4px_rgba(0,0,0,0.25),0_10px_20px_-8px_rgba(0,0,0,0.55)] transition-all duration-150 hover:-translate-y-px hover:from-saffron-300 hover:to-saffron-400 active:translate-y-px active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900"
             >
-              <Plus className="h-4 w-4" strokeWidth={2.8} aria-hidden="true" />
               Post a Request
             </Link>
           </div>
@@ -213,11 +199,10 @@ export default function Requests() {
       <section className="mx-auto mt-5 w-full max-w-7xl px-4 sm:mt-6 sm:px-6 lg:px-8">
         <div className={cn(cardClass, 'p-3 sm:p-4')}>
           <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-3">
-            <div className="flex items-center gap-2 text-xs font-extrabold text-ink-700">
-              <SlidersHorizontal className="h-4 w-4 text-brand-600" strokeWidth={2.2} aria-hidden="true" />
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.08em] text-ink-700">
               Filter the board
               {activeFilterCount > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-extrabold text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-brand-600 px-1.5 text-[10px] font-extrabold text-white">
                   {activeFilterCount}
                 </span>
               ) : null}
@@ -228,7 +213,6 @@ export default function Requests() {
                 onClick={resetFilters}
                 className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-bold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                 Reset all
               </button>
             ) : null}
@@ -340,7 +324,6 @@ export default function Requests() {
               to="/profile#verification"
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-saffron-50 px-3 py-1.5 text-[11px] font-bold text-saffron-900 ring-1 ring-inset ring-saffron-200/80 transition hover:bg-saffron-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500"
             >
-              <BadgeCheck className="h-4 w-4" aria-hidden="true" />
               Verify your student ID to reply
             </Link>
           ) : null}
@@ -356,7 +339,6 @@ export default function Requests() {
           />
         ) : requests.length === 0 ? (
           <EmptyState
-            icon={SearchX}
             title={
               hasFilters
                 ? 'No requests match those filters'
@@ -371,12 +353,10 @@ export default function Requests() {
               <>
                 {hasFilters ? (
                   <button type="button" onClick={resetFilters} className={btnSecondary}>
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     Clear filters
                   </button>
                 ) : null}
                 <Link to="/create?type=request" className={btnPrimary}>
-                  <Megaphone className="h-4 w-4" aria-hidden="true" />
                   Post a Request
                 </Link>
               </>
