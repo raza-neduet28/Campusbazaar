@@ -797,18 +797,35 @@ export default function CreatePost() {
       ? 'Post Request'
       : 'Share Free Resource';
   const submitBusyLabel = isListing ? 'Publishing…' : isRequest ? 'Posting…' : 'Sharing…';
-  const pageTitle = isListing
-    ? 'Pass it on. Post a listing.'
-    : isResource
-      ? 'Share notes. Help your campus.'
-      : 'Ask your campus. Post a request.';
-  const pageSubtitle = isListing
-    ? 'Sell a book, rent out a room, offer a campus service or list peer tutoring. Add the details once and let verified students reach you directly on WhatsApp.'
-    : isResource
-      ? 'Upload a PDF or paste a Google Drive / YouTube Playlist link. Everything in the Study Vault is 100% free — and every upload earns +10 Contributor Karma.'
-      : isFreeNote
-        ? 'Looking for free notes, past papers, slides or lab manuals? Tell the Wanted Board which course you need help with and classmates can reach out on WhatsApp.'
-        : 'Looking for a tutor, a textbook, a lab kit or a campus service? Tell students what you need and your budget — verified peers can reply in one tap.';
+  // Every post mode renders its heading/subtitle in the same stacked grid cell
+  // so switching tabs never changes the header height and the tab row stays put.
+  const activeMode = isListing ? 'listing' : isResource ? 'resource' : isFreeNote ? 'free_note' : 'request';
+  const headerVariants = [
+    {
+      key: 'listing',
+      title: 'Pass it on. Post a listing.',
+      subtitle:
+        'Sell a book, rent out a room, offer a campus service or list peer tutoring. Add the details once and let verified students reach you directly on WhatsApp.',
+    },
+    {
+      key: 'resource',
+      title: 'Share notes. Help your campus.',
+      subtitle:
+        'Upload a PDF or paste a Google Drive / YouTube Playlist link. Everything in the Study Vault is 100% free — and every upload earns +10 Contributor Karma.',
+    },
+    {
+      key: 'request',
+      title: 'Ask your campus. Post a request.',
+      subtitle:
+        'Looking for a tutor, a textbook, a lab kit or a campus service? Tell students what you need and your budget — verified peers can reply in one tap.',
+    },
+    {
+      key: 'free_note',
+      title: 'Ask your campus. Post a request.',
+      subtitle:
+        'Looking for free notes, past papers, slides or lab manuals? Tell the Wanted Board which course you need help with and classmates can reach out on WhatsApp.',
+    },
+  ];
   const cancelTo = isResource ? '/vault' : isRequest ? '/requests' : '/';
   const titlePlaceholder = isResource
     ? 'e.g. Calculus I — Limits, Derivatives & Integrals (Handwritten Notes)'
@@ -934,10 +951,40 @@ export default function CreatePost() {
         <span className="inline-flex items-center rounded-md border-l-2 border-brand-500 bg-brand-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.15em] text-brand-700">
           Create a post
         </span>
-        <h1 className="mt-3 text-[1.8rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-ink-900 sm:text-[2.15rem]">
-          {pageTitle}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-500">{pageSubtitle}</p>
+        <div className="mt-3 grid">
+          {headerVariants.map((variant) => {
+            const active = variant.key === activeMode;
+            return (
+              <h1
+                key={variant.key}
+                aria-hidden={active ? undefined : 'true'}
+                className={cn(
+                  'col-start-1 row-start-1 text-[1.8rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-ink-900 sm:text-[2.15rem]',
+                  active ? 'visible' : 'invisible',
+                )}
+              >
+                {variant.title}
+              </h1>
+            );
+          })}
+        </div>
+        <div className="mt-2 grid">
+          {headerVariants.map((variant) => {
+            const active = variant.key === activeMode;
+            return (
+              <p
+                key={variant.key}
+                aria-hidden={active ? undefined : 'true'}
+                className={cn(
+                  'col-start-1 row-start-1 max-w-2xl text-sm leading-6 text-ink-500',
+                  active ? 'visible' : 'invisible',
+                )}
+              >
+                {variant.subtitle}
+              </p>
+            );
+          })}
+        </div>
       </div>
 
       {/* 3-option post type selector */}
