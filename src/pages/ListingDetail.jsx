@@ -3,10 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   CheckCircle2,
+  Clock3,
   FileQuestion,
   RotateCcw,
   ShieldAlert,
   Trash2,
+  XCircle,
 } from 'lucide-react';
 import Avatar from '../components/Avatar';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -37,6 +39,8 @@ import {
   formatPKR,
   formatRelativeTime,
   getErrorMessage,
+  getModerationMeta,
+  getModerationStatus,
   getRateTypeLabel,
   isFreeNoteRequest,
   isPhysicalCategory,
@@ -73,7 +77,8 @@ const DETAIL_CONFIG = {
     table: 'listings',
     select: `
       id, user_id, title, description, category, university, price, image_url,
-      subjects_taught, rate_type, mode, offers_free_demo, status, created_at, updated_at,
+      subjects_taught, rate_type, mode, offers_free_demo, status,
+      moderation_status, moderation_note, moderated_at, created_at, updated_at,
       owner:profiles!listings_user_id_fkey (${OWNER_FIELDS})
     `,
     amountField: 'price',
@@ -89,7 +94,8 @@ const DETAIL_CONFIG = {
     table: 'requests',
     select: `
       id, user_id, title, description, category, university, budget, image_url,
-      subjects_taught, rate_type, mode, request_kind, status, created_at, updated_at,
+      subjects_taught, rate_type, mode, request_kind, status,
+      moderation_status, moderation_note, moderated_at, created_at, updated_at,
       owner:profiles!requests_user_id_fkey (${OWNER_FIELDS})
     `,
     amountField: 'budget',
@@ -172,6 +178,11 @@ export default function ListingDetail({ kind = 'listing' }) {
 
   const isOwner = Boolean(post && user && post.user_id === user.id);
   const isClosed = Boolean(post && post.status !== config.activeStatus);
+  const moderationStatus = getModerationStatus(post);
+  const moderationMeta = getModerationMeta(post);
+  const isApproved = moderationStatus === 'approved';
+  const isRejected = moderationStatus === 'rejected';
+  const postNoun = isRequest ? 'request' : 'listing';
   const category = post?.category || '';
   const meta = getCategoryMeta(category);
   const isTutoring = category === TUTORING_CATEGORY;
@@ -193,7 +204,7 @@ export default function ListingDetail({ kind = 'listing' }) {
       )
     : null;
 
-  const canContact = Boolean(!isOwner && !isClosed);
+  const canContact = Boolean(!isOwner && !isClosed && isApproved);
   const canHelp = Boolean(canContact && isRequest && profile?.is_verified && whatsappUrl);
   const needsVerification = Boolean(canContact && isRequest && !profile?.is_verified);
 
@@ -315,6 +326,14 @@ export default function ListingDetail({ kind = 'listing' }) {
   const primaryCta = (() => {
     if (isOwner) return null;
 
+    if (!isApproved) {
+      return (
+        <button type="button" disabled className={cn(btnSecondary, 'w-full')}>
+          {isRejected ? 'Not approved by admin' : 'Awaiting admin approval'}
+        </button>
+      );
+    }
+
     if (isClosed) {
       return (
         <button type="button" disabled className={cn(btnSecondary, 'w-full')}>
@@ -352,7 +371,7 @@ export default function ListingDetail({ kind = 'listing' }) {
   })();
 
   const stickyCta = (() => {
-    if (isOwner || isClosed) return null;
+    if (isOwner || isClosed || !isApproved) return null;
 
     if (isRequest && needsVerification) {
       return (
@@ -395,6 +414,62 @@ export default function ListingDetail({ kind = 'listing' }) {
         <ArrowLeft className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
         {config.backLabel}
       </Link>
+
+      {!isApproved ? (
+        <div
+          role="status"
+          className={cn(
+            'mt-4 flex items-start gap-3 rounded-2xl border p-4 sm:p-5',
+            isRejected ? 'border-rose-200 bg-rose-50' : 'border-saffron-200/80 bg-saffron-50',
+          )}
+        >
+          <span
+            className={cn(
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
+              isRejected ? 'bg-rose-100 text-rose-700' : 'bg-saffron-100 text-saffron-800',
+            )}
+          >
+            {isRejected ? (
+              <XCircle className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
+            ) : (
+              <Clock3 className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
+            )}
+          </span>
+          <div className="min-w-0">
+            <p
+              className={cn(
+                'text-[13px] font-extrabold leading-6',
+                isRejected ? 'text-rose-900' : 'text-saffron-900',
+              )}
+            >
+              {isRejected ? `This ${postNoun} was not approved` : 'Waiting for admin approval'}
+            </p>
+            <p
+              className={cn(
+                'mt-0.5 text-xs leading-5',
+                isRejected ? 'text-rose-800/80' : 'text-saffron-800/80',
+              )}
+            >
+              {isRejected
+                ? `An admin reviewed this ${postNoun} and chose not to publish it. It is hidden from other students.`
+                : `Your ${postNoun} is visible only to you and admins right now. It will appear on ${
+                    isRequest ? 'the Wanted Board' : 'the Marketplace'
+                  } as soon as an admin approves it.`}
+            </p>
+            {isRejected && post.moderation_note ? (
+              <p className="mt-2 rounded-xl bg-white/80 px-3 py-2 text-xs font-semibold leading-5 text-rose-900 ring-1 ring-inset ring-rose-100">
+                Admin note: “{post.moderation_note}”
+              </p>
+            ) : null}
+            {isRejected ? (
+              <p className="mt-2 text-[11px] leading-5 text-rose-800/80">
+                Delete this {postNoun} and submit a new one with the changes if you’d like to try
+                again.
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       <div className="mt-4 grid grid-cols-1 gap-6 sm:mt-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
         {/* Top-left: media + title + price */}
@@ -461,6 +536,20 @@ export default function ListingDetail({ kind = 'listing' }) {
 
           <div className={cn(showMedia || isTutoring ? 'mt-5' : 'mt-0')}>
             <div className="flex flex-wrap items-center gap-2">
+              {!isApproved ? (
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
+                    moderationMeta.tone,
+                  )}
+                >
+                  <span
+                    className={cn('h-1.5 w-1.5 rounded-full', moderationMeta.dot)}
+                    aria-hidden="true"
+                  />
+                  {moderationMeta.label}
+                </span>
+              ) : null}
               <span className={cn(chipClass, meta.chip, 'px-2.5 py-1.5 text-[10px]')}>
                 {category || 'Campus post'}
               </span>
@@ -567,9 +656,13 @@ export default function ListingDetail({ kind = 'listing' }) {
                   <div className="rounded-2xl border-l-2 border-brand-500 bg-cream-100/80 p-4">
                     <p className="text-xs leading-5 text-ink-600">
                       <span className="font-extrabold text-ink-800">This is your post.</span>{' '}
-                      Other students see this contact card with your WhatsApp button. Use the
-                      manage panel below to mark it {isRequest ? 'fulfilled' : 'sold'} or delete
-                      it.
+                      {isApproved
+                        ? `Other students see this contact card with your WhatsApp button. Use the manage panel below to mark it ${
+                            isRequest ? 'fulfilled' : 'sold'
+                          } or delete it.`
+                        : isRejected
+                          ? 'It is hidden from other students after an admin review. Delete it and submit a new one if you want to try again.'
+                          : 'It is not public yet — only you and admins can see it. Once an admin approves it, other students will see this contact card and be able to reach you.'}
                     </p>
                   </div>
                 ) : (
@@ -585,6 +678,10 @@ export default function ListingDetail({ kind = 'listing' }) {
                         {isRequest
                           ? 'The student has marked this request as fulfilled.'
                           : 'The seller has marked this item as sold.'}
+                      </p>
+                    ) : !isApproved ? (
+                      <p className="mt-2.5 text-[11px] leading-5 text-ink-400">
+                        Only the owner and admins can see this {postNoun} until it is approved.
                       </p>
                     ) : (
                       <p className="mt-2.5 text-[11px] leading-5 text-ink-400">
@@ -663,55 +760,76 @@ export default function ListingDetail({ kind = 'listing' }) {
                     Manage your {isRequest ? 'request' : 'listing'}
                   </h2>
                   <p className="mt-1 max-w-lg text-xs leading-5 text-ink-500">
-                    {isClosed
-                      ? isRequest
-                        ? 'This request is fulfilled and hidden from the public Wanted Board. Reopen it if you still need help.'
-                        : 'This listing is marked as sold and hidden from the public Marketplace. Reopen it if the deal falls through.'
-                      : isRequest
-                        ? 'Once you’ve found help, mark it as fulfilled so it leaves the Wanted Board.'
-                        : 'Once you’ve handed it over, mark it as sold so it leaves the Marketplace feed.'}
+                    {!isApproved
+                      ? isRejected
+                        ? `This ${postNoun} was rejected by an admin and is hidden from other students. Delete it and submit a new one with the changes.`
+                        : `This ${postNoun} is waiting for admin approval and is hidden from other students. You can delete it any time before or after review.`
+                      : isClosed
+                        ? isRequest
+                          ? 'This request is fulfilled and hidden from the public Wanted Board. Reopen it if you still need help.'
+                          : 'This listing is marked as sold and hidden from the public Marketplace. Reopen it if the deal falls through.'
+                        : isRequest
+                          ? 'Once you’ve found help, mark it as fulfilled so it leaves the Wanted Board.'
+                          : 'Once you’ve handed it over, mark it as sold so it leaves the Marketplace feed.'}
                   </p>
                 </div>
-                <span
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em]',
-                    isClosed
-                      ? 'bg-ink-100 text-ink-600'
-                      : 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/70',
-                  )}
-                >
+                {!isApproved ? (
                   <span
-                    className={cn('h-1.5 w-1.5 rounded-full', isClosed ? 'bg-ink-400' : 'bg-brand-500')}
-                    aria-hidden="true"
-                  />
-                  {isClosed ? config.closedLabel : config.openLabel}
-                </span>
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
+                      moderationMeta.tone,
+                    )}
+                  >
+                    <span
+                      className={cn('h-1.5 w-1.5 rounded-full', moderationMeta.dot)}
+                      aria-hidden="true"
+                    />
+                    {moderationMeta.label}
+                  </span>
+                ) : (
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em]',
+                      isClosed
+                        ? 'bg-ink-100 text-ink-600'
+                        : 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/70',
+                    )}
+                  >
+                    <span
+                      className={cn('h-1.5 w-1.5 rounded-full', isClosed ? 'bg-ink-400' : 'bg-brand-500')}
+                      aria-hidden="true"
+                    />
+                    {isClosed ? config.closedLabel : config.openLabel}
+                  </span>
+                )}
               </div>
 
               <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-                <button
-                  type="button"
-                  onClick={handleStatusToggle}
-                  disabled={Boolean(actionLoading)}
-                  className={cn(isClosed ? btnPrimary : btnSecondary, 'sm:w-auto')}
-                >
-                  {actionLoading === 'status' ? (
-                    <Spinner />
-                  ) : isClosed ? (
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  {actionLoading === 'status'
-                    ? 'Updating…'
-                    : isClosed
-                      ? isRequest
-                        ? 'Reopen request'
-                        : 'Reopen listing'
-                      : isRequest
-                        ? 'Mark as Fulfilled'
-                        : 'Mark as Sold'}
-                </button>
+                {isApproved ? (
+                  <button
+                    type="button"
+                    onClick={handleStatusToggle}
+                    disabled={Boolean(actionLoading)}
+                    className={cn(isClosed ? btnPrimary : btnSecondary, 'sm:w-auto')}
+                  >
+                    {actionLoading === 'status' ? (
+                      <Spinner />
+                    ) : isClosed ? (
+                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {actionLoading === 'status'
+                      ? 'Updating…'
+                      : isClosed
+                        ? isRequest
+                          ? 'Reopen request'
+                          : 'Reopen listing'
+                        : isRequest
+                          ? 'Mark as Fulfilled'
+                          : 'Mark as Sold'}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => setConfirmOpen(true)}

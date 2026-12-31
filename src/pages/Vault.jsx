@@ -138,6 +138,7 @@ export default function Vault() {
       const { data, error: fetchError } = await supabase
         .from('resources')
         .select(RESOURCE_SELECT)
+        .eq('moderation_status', 'approved')
         .order('created_at', { ascending: false })
         .limit(300);
 
@@ -340,6 +341,7 @@ export default function Vault() {
       .eq('user_id', resource.uploaded_by)
       .eq('category', 'Peer Tutoring')
       .eq('status', 'active')
+      .eq('moderation_status', 'approved')
       .order('created_at', { ascending: false })
       .limit(1);
 

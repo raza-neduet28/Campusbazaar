@@ -76,7 +76,8 @@ export default function Requests() {
       let query = supabase
         .from('requests')
         .select(REQUEST_SELECT, { count: 'exact' })
-        .eq('status', 'open');
+        .eq('status', 'open')
+        .eq('moderation_status', 'approved');
 
       if (university !== 'All') query = query.eq('university', university);
       if (category !== 'All') query = query.eq('category', category);

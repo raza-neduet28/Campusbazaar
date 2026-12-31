@@ -162,7 +162,8 @@ $$;
 -- ----------------------------------------------------------------------------
 insert into public.listings (
   id, user_id, title, description, image_url, category, university, price,
-  subjects_taught, rate_type, mode, offers_free_demo, status, created_at, updated_at
+  subjects_taught, rate_type, mode, offers_free_demo, status, moderation_status,
+  created_at, updated_at
 )
 values
   (
@@ -172,7 +173,7 @@ values
     'Original Hibbeler Engineering Mechanics: Statics (14th edition) in great condition — no missing pages, only light highlighting in chapters 1–4. Includes the physical textbook only. Meet at NED Canteen or the Main Library entrance.',
     '/demo/hibbeler-statics.webp',
     'Used Books', 'NED', 1400,
-    null, null, null, false, 'active', now() - interval '2 days', now() - interval '2 days'
+    null, null, null, false, 'active', 'approved', now() - interval '2 days', now() - interval '2 days'
   ),
   (
     '22222222-2222-4222-8222-222222222202'::uuid,
@@ -181,7 +182,7 @@ values
     'Four hands-on sessions covering AutoCAD 2D drafting and SolidWorks part modelling. Bring your own laptop with the software installed. We will build a complete drawing sheet and a 3D bracket assembly together. Try a free 15-minute demo before you book.',
     null,
     'Peer Tutoring', 'NED', 4500,
-    'AutoCAD, SolidWorks, Engineering Drawing', 'crash_course', 'on_campus', true, 'active', now() - interval '3 days', now() - interval '3 days'
+    'AutoCAD, SolidWorks, Engineering Drawing', 'crash_course', 'on_campus', true, 'active', 'approved', now() - interval '3 days', now() - interval '3 days'
   ),
   (
     '22222222-2222-4222-8222-222222222203'::uuid,
@@ -190,7 +191,7 @@ values
     'Complete drawing board with a mini drafter, set square and carrying bag. Used for one semester only; the clip and protractor are intact. Ideal for first-year engineering drawing labs.',
     '/demo/drawing-board-kit.webp',
     'Lab & Engineering Kits', 'NED', 1800,
-    null, null, null, false, 'active', now() - interval '5 days', now() - interval '5 days'
+    null, null, null, false, 'active', 'approved', now() - interval '5 days', now() - interval '5 days'
   ),
   (
     '22222222-2222-4222-8222-222222222204'::uuid,
@@ -199,7 +200,7 @@ values
     'Need clean, submission-ready lab reports? I format Chemistry and Physics lab reports, plot graphs in Origin or Excel with proper error bars, and typeset references. Turnaround is 24–48 hours — meet at KU or share your rough data on WhatsApp.',
     '/demo/lab-report-service.webp',
     'Campus Services', 'KU', 500,
-    null, null, null, false, 'active', now() - interval '1 day', now() - interval '1 day'
+    null, null, null, false, 'active', 'approved', now() - interval '1 day', now() - interval '1 day'
   ),
   (
     '22222222-2222-4222-8222-222222222205'::uuid,
@@ -208,7 +209,7 @@ values
     'One-to-one Calculus II, Linear Algebra and Data Structures coaching for KU and other Karachi university students. We focus on past-paper questions, integration techniques, sequences and series, matrices and core DSA problems. Sessions can be at the KU Library or over Zoom. Try a free 15-minute demo first.',
     null,
     'Peer Tutoring', 'KU', 1200,
-    'Calculus II, Linear Algebra, Data Structures, Differential Equations', 'per_hour', 'both', true, 'active', now() - interval '6 hours', now() - interval '6 hours'
+    'Calculus II, Linear Algebra, Data Structures, Differential Equations', 'per_hour', 'both', true, 'active', 'approved', now() - interval '6 hours', now() - interval '6 hours'
   ),
   (
     '22222222-2222-4222-8222-222222222206'::uuid,
@@ -217,7 +218,7 @@ values
     'Clean bed space in a furnished boys'' hostel about a 5-minute walk from KU Gate. The room has two beds, study desks, ceiling fan, backup power, Wi-Fi and filtered water. Rs. 8,500 per month with a refundable Rs. 5,000 security deposit. Ideal for a six-month or summer sublet. Visit before confirming.',
     '/demo/hostel-bed-space.webp',
     'Short-Term Rent', 'KU', 8500,
-    null, null, null, false, 'active', now() - interval '4 days', now() - interval '4 days'
+    null, null, null, false, 'active', 'approved', now() - interval '4 days', now() - interval '4 days'
   ),
   (
     '22222222-2222-4222-8222-222222222207'::uuid,
@@ -226,7 +227,7 @@ values
     'Final-year Software Engineering student at SSUET helping with SRS documents, UML use-case/class/sequence diagrams and IEEE-style report formatting. Every chapter is reviewed with you line by line, and sample chapters are shared before you commit.',
     '/demo/fyp-documentation-service.webp',
     'Campus Services', 'SSUET', 1200,
-    null, null, null, false, 'active', now() - interval '2 days', now() - interval '2 days'
+    null, null, null, false, 'active', 'approved', now() - interval '2 days', now() - interval '2 days'
   ),
   (
     '22222222-2222-4222-8222-222222222208'::uuid,
@@ -235,7 +236,7 @@ values
     'Genuine Arduino Uno R3-compatible board with USB cable, breadboard, jumper wires, LEDs, resistors, buzzer, servo, ultrasonic sensor and a 16x2 LCD. Everything works and is neatly packed in a storage box. Perfect for Embedded Systems or Microprocessor lab projects.',
     '/demo/arduino-starter-kit.webp',
     'Tech & Hostel', 'SSUET', 2900,
-    null, null, null, false, 'active', now() - interval '8 hours', now() - interval '8 hours'
+    null, null, null, false, 'active', 'approved', now() - interval '8 hours', now() - interval '8 hours'
   ),
   (
     '22222222-2222-4222-8222-222222222209'::uuid,
@@ -244,7 +245,7 @@ values
     'Kenneth Rosen''s Discrete Mathematics and Its Applications, 8th edition, international paperback. Clean copy with no torn pages; a few pencil notes in the logic and proofs chapters. Great for FAST''s Discrete Structures course.',
     '/demo/rosen-discrete-math.webp',
     'Used Books', 'FAST', 1600,
-    null, null, null, false, 'active', now() - interval '3 days', now() - interval '3 days'
+    null, null, null, false, 'active', 'approved', now() - interval '3 days', now() - interval '3 days'
   ),
   (
     '22222222-2222-4222-8222-222222222210'::uuid,
@@ -253,7 +254,7 @@ values
     'Six-session online crash course for FAST Programming Fundamentals (C++). We cover control flow, functions, arrays, pointers, file handling and past midterm questions, with a timed mock quiz in the final session. Small group or one-to-one. Free 15-minute demo lesson available.',
     null,
     'Peer Tutoring', 'FAST', 5000,
-    'Programming Fundamentals, C++, OOP Basics', 'crash_course', 'online', true, 'active', now() - interval '12 hours', now() - interval '12 hours'
+    'Programming Fundamentals, C++, OOP Basics', 'crash_course', 'online', true, 'active', 'approved', now() - interval '12 hours', now() - interval '12 hours'
   )
 on conflict (id) do update
 set
@@ -269,6 +270,7 @@ set
   mode = excluded.mode,
   offers_free_demo = excluded.offers_free_demo,
   status = excluded.status,
+  moderation_status = excluded.moderation_status,
   created_at = excluded.created_at,
   updated_at = now();
 
@@ -278,7 +280,7 @@ set
 -- ----------------------------------------------------------------------------
 insert into public.requests (
   id, user_id, title, description, category, university, budget, request_kind,
-  subjects_taught, rate_type, mode, status, created_at, updated_at
+  subjects_taught, rate_type, mode, status, moderation_status, created_at, updated_at
 )
 values
   (
@@ -287,7 +289,7 @@ values
     'Need Calculus 2 tutor before midterms — SSUET / Online',
     'Midterms are in two weeks and I am struggling with integration techniques, sequences and series. Looking for a patient tutor for two or three sessions a week. I can do evenings on SSUET campus or Zoom. Budget is flexible for a great tutor.',
     'Peer Tutoring', 'SSUET', 1500, 'paid',
-    'Calculus II', 'per_hour', 'both', 'open', now() - interval '5 hours', now() - interval '5 hours'
+    'Calculus II', 'per_hour', 'both', 'open', 'approved', now() - interval '5 hours', now() - interval '5 hours'
   ),
   (
     '33333333-3333-4333-8333-333333333302'::uuid,
@@ -295,7 +297,7 @@ values
     'Wanted: Engineering Drawing Kit (used is fine)',
     'First-year Mechanical student at NED. Need a complete engineering drawing kit — drawing board, mini drafter and set squares. Slightly used is perfectly fine as long as the drafter clip works. Can pick up from campus.',
     'Lab & Engineering Kits', 'NED', 1500, 'paid',
-    null, null, null, 'open', now() - interval '1 day', now() - interval '1 day'
+    null, null, null, 'open', 'approved', now() - interval '1 day', now() - interval '1 day'
   ),
   (
     '33333333-3333-4333-8333-333333333303'::uuid,
@@ -303,7 +305,7 @@ values
     'Looking for free Organic Chemistry II solved notes & past papers',
     'Second-year Chemistry student looking for free, solved Organic Chemistry II notes and past papers — especially reaction mechanisms and spectroscopy questions. A clear PDF or readable photos of handwritten notes would be perfect. I will happily share my own notes in return.',
     'Free Notes', 'KU', 0, 'free_note',
-    null, null, null, 'open', now() - interval '2 days', now() - interval '2 days'
+    null, null, null, 'open', 'approved', now() - interval '2 days', now() - interval '2 days'
   ),
   (
     '33333333-3333-4333-8333-333333333304'::uuid,
@@ -311,7 +313,7 @@ values
     'Need a Discrete Math tutor for midterm prep (online)',
     'Preparing for the Discrete Structures midterm at FAST and need someone to explain propositional logic, proofs, sets, relations and graph basics with practice questions. Prefer two online sessions before the exam.',
     'Peer Tutoring', 'FAST', 1800, 'paid',
-    'Discrete Mathematics, Discrete Structures', 'per_session', 'online', 'open', now() - interval '3 days', now() - interval '3 days'
+    'Discrete Mathematics, Discrete Structures', 'per_session', 'online', 'open', 'approved', now() - interval '3 days', now() - interval '3 days'
   ),
   (
     '33333333-3333-4333-8333-333333333305'::uuid,
@@ -319,7 +321,7 @@ values
     'Need Financial Accounting tutor for weekly quizzes — IBA',
     'IBA student looking for a tutor for Principles of Accounting and Financial Accounting. Need help with journal entries, ledgers, trial balance and past quiz questions. Two sessions a week, on campus or online.',
     'Peer Tutoring', 'IBA', 2000, 'paid',
-    'Financial Accounting, Principles of Accounting', 'per_hour', 'both', 'open', now() - interval '7 hours', now() - interval '7 hours'
+    'Financial Accounting, Principles of Accounting', 'per_hour', 'both', 'open', 'approved', now() - interval '7 hours', now() - interval '7 hours'
   ),
   (
     '33333333-3333-4333-8333-333333333306'::uuid,
@@ -327,7 +329,7 @@ values
     'Need SSUET Digital Logic Design past papers & lab manuals',
     'Third-year Electrical Engineering student at SSUET looking for free Digital Logic Design past papers and lab manuals covering combinational circuits, flip-flops, counters and Verilog labs. Anyone willing to share a PDF or Drive link — thank you!',
     'Free Notes', 'SSUET', 0, 'free_note',
-    null, null, null, 'open', now() - interval '4 hours', now() - interval '4 hours'
+    null, null, null, 'open', 'approved', now() - interval '4 hours', now() - interval '4 hours'
   )
 on conflict (id) do update
 set
@@ -342,6 +344,7 @@ set
   rate_type = excluded.rate_type,
   mode = excluded.mode,
   status = excluded.status,
+  moderation_status = excluded.moderation_status,
   created_at = excluded.created_at,
   updated_at = now();
 
@@ -355,7 +358,7 @@ set
 insert into public.resources (
   id, uploaded_by, title, description, university, department, semester,
   course_name, resource_type, file_or_link_url, is_external_link,
-  downloads_count, created_at, updated_at
+  downloads_count, moderation_status, created_at, updated_at
 )
 values
   (
@@ -365,7 +368,7 @@ values
     'Clear, exam-focused notes covering limits, differentiation rules, integration techniques and worked examples. A solid companion for NED first-semester Calculus and analytical geometry.',
     'NED', 'Computer Science', 1, 'Calculus', 'Note',
     'https://tutorial.math.lamar.edu/classes/calci/calci.aspx', true,
-    128, now() - interval '9 days', now() - interval '9 days'
+    128, 'approved', now() - interval '9 days', now() - interval '9 days'
   ),
   (
     '55555555-5555-4555-8555-555555555502'::uuid,
@@ -374,7 +377,7 @@ values
     'Step-by-step ER modelling, normalization walkthroughs with examples, and a compact SQL joins and aggregates cheat sheet for midterms and finals.',
     'NED', 'Computer Science', 4, 'Database Systems', 'Note',
     'https://www.geeksforgeeks.org/normal-forms-in-dbms/', true,
-    64, now() - interval '6 days', now() - interval '6 days'
+    64, 'approved', now() - interval '6 days', now() - interval '6 days'
   ),
   (
     '55555555-5555-4555-8555-555555555503'::uuid,
@@ -383,7 +386,7 @@ values
     'Build real intuition for vectors, matrices, determinants, eigenvalues and linear transformations with this beautifully animated series. Watch it before your Linear Algebra quizzes.',
     'KU', 'Computer Science', 3, 'Linear Algebra', 'YouTube Playlist',
     'https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab', true,
-    104, now() - interval '8 days', now() - interval '8 days'
+    104, 'approved', now() - interval '8 days', now() - interval '8 days'
   ),
   (
     '55555555-5555-4555-8555-555555555504'::uuid,
@@ -392,7 +395,7 @@ values
     'Integration by parts, trigonometric substitution, partial fractions, improper integrals, sequences and series tests — with practice sets matched to the KU Calculus II outline.',
     'KU', 'Computer Science', 4, 'Calculus II', 'Lecture Slides',
     'https://tutorial.math.lamar.edu/classes/calcII/calcII.aspx', true,
-    71, now() - interval '3 days', now() - interval '3 days'
+    71, 'approved', now() - interval '3 days', now() - interval '3 days'
   ),
   (
     '55555555-5555-4555-8555-555555555505'::uuid,
@@ -401,7 +404,7 @@ values
     'Hands-on C++ lab practice: arrays, linked lists, stacks, queues, trees, heaps, graphs and hashing. Work through the implementations before your DSA lab viva.',
     'KU', 'Computer Science', 5, 'Data Structures', 'Lab Manual',
     'https://github.com/TheAlgorithms/C-Plus-Plus', true,
-    77, now() - interval '2 days', now() - interval '2 days'
+    77, 'approved', now() - interval '2 days', now() - interval '2 days'
   ),
   (
     '55555555-5555-4555-8555-555555555506'::uuid,
@@ -410,7 +413,7 @@ values
     'Worked statics problems on free-body diagrams, trusses, frames, friction and centroids. A great companion to Hibbeler Engineering Mechanics: Statics for NED Mechanical students.',
     'NED', 'Mechanical Engineering', 4, 'Engineering Mechanics (Statics)', 'Note',
     'https://openstax.org/books/university-physics-volume-1/pages/1-introduction', true,
-    52, now() - interval '6 days', now() - interval '6 days'
+    52, 'approved', now() - interval '6 days', now() - interval '6 days'
   ),
   (
     '55555555-5555-4555-8555-555555555507'::uuid,
@@ -419,7 +422,7 @@ values
     'Beginner-friendly video lessons covering variables, control flow, functions, arrays, pointers and file handling in C++. Pairs with FAST Programming Fundamentals.',
     'FAST', 'Computer Science', 2, 'Programming Fundamentals (C++)', 'YouTube Playlist',
     'https://www.youtube.com/results?search_query=c%2B%2B+programming+fundamentals+full+course', true,
-    58, now() - interval '1 day', now() - interval '1 day'
+    58, 'approved', now() - interval '1 day', now() - interval '1 day'
   ),
   (
     '55555555-5555-4555-8555-555555555508'::uuid,
@@ -428,7 +431,7 @@ values
     'Topic-by-topic walkthrough of SSUET Digital Logic Design past papers: number systems, Boolean algebra, K-maps, combinational circuits, flip-flops and counters.',
     'SSUET', 'Electrical Engineering', 3, 'Digital Logic Design', 'Past Paper',
     'https://www.geeksforgeeks.org/digital-logic-tutorial/', true,
-    43, now() - interval '5 days', now() - interval '5 days'
+    43, 'approved', now() - interval '5 days', now() - interval '5 days'
   )
 on conflict (id) do update
 set
@@ -442,12 +445,18 @@ set
   resource_type = excluded.resource_type,
   file_or_link_url = excluded.file_or_link_url,
   is_external_link = excluded.is_external_link,
+  moderation_status = excluded.moderation_status,
   updated_at = now();
 
 -- Keep contributor points deterministic after seeding (10 points per resource).
 update public.profiles p
 set contributor_points = coalesce(
-  (select count(*)::integer * 10 from public.resources r where r.uploaded_by = p.id),
+  (
+    select count(*)::integer * 10
+    from public.resources r
+    where r.uploaded_by = p.id
+      and r.moderation_status = 'approved'
+  ),
   0
 );
 

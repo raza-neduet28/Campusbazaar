@@ -263,3 +263,49 @@ export function getErrorMessage(error, fallback = 'Something went wrong. Please 
   if (typeof error === 'string') return error;
   return error.message || fallback;
 }
+
+/* --------------------------- Content moderation --------------------------- */
+
+/**
+ * Every listing, request and Study Vault resource is reviewed by an admin
+ * before it goes live. Rows created before moderation existed (or preview
+ * objects) have no value and are treated as approved.
+ */
+export const MODERATION_META = {
+  pending: {
+    label: 'Pending approval',
+    shortLabel: 'Pending approval',
+    tone: 'bg-saffron-100 text-saffron-800 ring-saffron-200/80',
+    dot: 'bg-saffron-500',
+    description: 'Only you and admins can see this until it is approved.',
+  },
+  approved: {
+    label: 'Approved',
+    shortLabel: 'Live',
+    tone: 'bg-brand-50 text-brand-700 ring-brand-200/80',
+    dot: 'bg-brand-500',
+    description: 'Visible to students on CampusBazaar.',
+  },
+  rejected: {
+    label: 'Rejected',
+    shortLabel: 'Not approved',
+    tone: 'bg-rose-100 text-rose-700 ring-rose-200/80',
+    dot: 'bg-rose-500',
+    description: 'Hidden from students. Check the admin note for what to fix.',
+  },
+};
+
+export function getModerationStatus(entity) {
+  const status = entity?.moderation_status;
+  return status === 'pending' || status === 'rejected' || status === 'approved'
+    ? status
+    : 'approved';
+}
+
+export function isApprovedContent(entity) {
+  return getModerationStatus(entity) === 'approved';
+}
+
+export function getModerationMeta(entity) {
+  return MODERATION_META[getModerationStatus(entity)] || MODERATION_META.approved;
+}

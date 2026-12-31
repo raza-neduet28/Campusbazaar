@@ -74,9 +74,18 @@ create table if not exists public.listings (
   offers_free_demo boolean not null default false,
 
   status text not null default 'active',
+
+  -- Admin approval: new posts stay hidden until an admin approves them.
+  moderation_status text not null default 'pending',
+  moderation_note text,
+  moderated_at timestamptz,
+  moderated_by uuid references public.profiles (id) on delete set null,
+
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
 
+  constraint listings_moderation_status_check
+    check (moderation_status in ('pending', 'approved', 'rejected')),
   constraint listings_title_check
     check (char_length(btrim(title)) between 3 and 100),
   constraint listings_description_check
@@ -141,9 +150,18 @@ create table if not exists public.requests (
   request_kind text not null default 'paid',
 
   status text not null default 'open',
+
+  -- Admin approval: new posts stay hidden until an admin approves them.
+  moderation_status text not null default 'pending',
+  moderation_note text,
+  moderated_at timestamptz,
+  moderated_by uuid references public.profiles (id) on delete set null,
+
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
 
+  constraint requests_moderation_status_check
+    check (moderation_status in ('pending', 'approved', 'rejected')),
   constraint requests_title_check
     check (char_length(btrim(title)) between 3 and 100),
   constraint requests_description_check
@@ -209,9 +227,18 @@ create table if not exists public.resources (
   is_external_link boolean not null default false,
   downloads_count integer not null default 0,
   uploaded_by uuid not null,
+
+  -- Admin approval: new resources stay hidden until an admin approves them.
+  moderation_status text not null default 'pending',
+  moderation_note text,
+  moderated_at timestamptz,
+  moderated_by uuid references public.profiles (id) on delete set null,
+
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
 
+  constraint resources_moderation_status_check
+    check (moderation_status in ('pending', 'approved', 'rejected')),
   constraint resources_uploaded_by_fkey
     foreign key (uploaded_by) references public.profiles (id) on delete cascade,
   constraint resources_title_check
@@ -276,6 +303,52 @@ alter table public.requests
     or (request_kind = 'paid' and category <> 'Free Notes')
   );
 
+-- Admin approval upgrade for databases created before moderation existed.
+-- Fresh installs already have the columns above, so every statement below is
+-- a harmless no-op there. Existing rows are treated as already approved so
+-- the live site is never emptied by this upgrade.
+alter table public.listings add column if not exists moderation_status text;
+alter table public.listings add column if not exists moderation_note text;
+alter table public.listings add column if not exists moderated_at timestamptz;
+alter table public.listings add column if not exists moderated_by uuid references public.profiles (id) on delete set null;
+
+alter table public.requests add column if not exists moderation_status text;
+alter table public.requests add column if not exists moderation_note text;
+alter table public.requests add column if not exists moderated_at timestamptz;
+alter table public.requests add column if not exists moderated_by uuid references public.profiles (id) on delete set null;
+
+alter table public.resources add column if not exists moderation_status text;
+alter table public.resources add column if not exists moderation_note text;
+alter table public.resources add column if not exists moderated_at timestamptz;
+alter table public.resources add column if not exists moderated_by uuid references public.profiles (id) on delete set null;
+
+update public.listings set moderation_status = 'approved' where moderation_status is null;
+update public.requests set moderation_status = 'approved' where moderation_status is null;
+update public.resources set moderation_status = 'approved' where moderation_status is null;
+
+alter table public.listings
+  alter column moderation_status set default 'pending',
+  alter column moderation_status set not null;
+alter table public.requests
+  alter column moderation_status set default 'pending',
+  alter column moderation_status set not null;
+alter table public.resources
+  alter column moderation_status set default 'pending',
+  alter column moderation_status set not null;
+
+alter table public.listings drop constraint if exists listings_moderation_status_check;
+alter table public.listings
+  add constraint listings_moderation_status_check
+  check (moderation_status in ('pending', 'approved', 'rejected'));
+alter table public.requests drop constraint if exists requests_moderation_status_check;
+alter table public.requests
+  add constraint requests_moderation_status_check
+  check (moderation_status in ('pending', 'approved', 'rejected'));
+alter table public.resources drop constraint if exists resources_moderation_status_check;
+alter table public.resources
+  add constraint resources_moderation_status_check
+  check (moderation_status in ('pending', 'approved', 'rejected'));
+
 create table if not exists public.reviews (
   id uuid primary key default gen_random_uuid(),
   reviewer_id uuid not null references public.profiles (id) on delete cascade,
@@ -318,6 +391,10 @@ create index if not exists reviews_reviewer_idx on public.reviews (reviewer_id);
 
 create index if not exists profiles_verification_status_idx on public.profiles (verification_status);
 create index if not exists profiles_university_idx on public.profiles (university);
+
+create index if not exists listings_moderation_idx on public.listings (moderation_status, created_at desc);
+create index if not exists requests_moderation_idx on public.requests (moderation_status, created_at desc);
+create index if not exists resources_moderation_idx on public.resources (moderation_status, created_at desc);
 
 -- ----------------------------------------------------------------------------
 -- 3. HELPER FUNCTIONS
@@ -495,9 +572,88 @@ begin
 end;
 $$;
 
--- A resource upload earns its contributor +10 points; removing it takes them
--- back. 30 points (3 live uploads) automatically earns the Top Contributor
--- badge in the app. SECURITY DEFINER so it can update profiles despite RLS.
+-- Content moderation guard: regular students can never set their own
+-- moderation fields. New posts start as 'pending', and editing the public
+-- content of an approved/rejected post sends it back for review. Status-only
+-- changes (marking sold / fulfilled) keep the current approval. Admins and the
+-- SQL editor / service role bypass this guard.
+create or replace function public.enforce_post_moderation()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+declare
+  v_content_changed boolean := false;
+begin
+  if current_user not in ('authenticated', 'anon') then
+    return new;
+  end if;
+
+  if public.is_admin(auth.uid()) then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    new.moderation_status := 'pending';
+    new.moderation_note := null;
+    new.moderated_at := null;
+    new.moderated_by := null;
+    return new;
+  end if;
+
+  -- Regular owner update: never let moderation metadata be changed directly.
+  new.moderation_status := old.moderation_status;
+  new.moderation_note := old.moderation_note;
+  new.moderated_at := old.moderated_at;
+  new.moderated_by := old.moderated_by;
+
+  if tg_table_name = 'listings' then
+    v_content_changed := (
+      new.title, new.description, new.category, new.university, new.price,
+      new.image_url, new.subjects_taught, new.rate_type, new.mode,
+      new.offers_free_demo
+    ) is distinct from (
+      old.title, old.description, old.category, old.university, old.price,
+      old.image_url, old.subjects_taught, old.rate_type, old.mode,
+      old.offers_free_demo
+    );
+  elsif tg_table_name = 'requests' then
+    v_content_changed := (
+      new.title, new.description, new.category, new.university, new.budget,
+      new.image_url, new.subjects_taught, new.rate_type, new.mode,
+      new.request_kind
+    ) is distinct from (
+      old.title, old.description, old.category, old.university, old.budget,
+      old.image_url, old.subjects_taught, old.rate_type, old.mode,
+      old.request_kind
+    );
+  elsif tg_table_name = 'resources' then
+    v_content_changed := (
+      new.title, new.description, new.university, new.department,
+      new.semester, new.course_name, new.resource_type,
+      new.file_or_link_url, new.is_external_link
+    ) is distinct from (
+      old.title, old.description, old.university, old.department,
+      old.semester, old.course_name, old.resource_type,
+      old.file_or_link_url, old.is_external_link
+    );
+  end if;
+
+  if v_content_changed then
+    new.moderation_status := 'pending';
+    new.moderation_note := null;
+    new.moderated_at := null;
+    new.moderated_by := null;
+  end if;
+
+  return new;
+end;
+$$;
+
+-- An approved Study Vault resource earns its uploader +10 Contributor Karma;
+-- pending or rejected resources earn nothing, and losing approval takes the
+-- points back. 30 points (3 approved uploads) earns the Top Contributor badge.
+-- SECURITY DEFINER so it can update profiles despite RLS.
 create or replace function public.handle_resource_contributor_points()
 returns trigger
 language plpgsql
@@ -506,37 +662,63 @@ set search_path = public
 as $$
 begin
   if tg_op = 'INSERT' then
-    update public.profiles
-    set contributor_points = contributor_points + 10
-    where id = new.uploaded_by;
+    if new.moderation_status = 'approved' then
+      update public.profiles
+      set contributor_points = contributor_points + 10
+      where id = new.uploaded_by;
+    end if;
     return new;
   end if;
 
   if tg_op = 'DELETE' then
-    update public.profiles
-    set contributor_points = greatest(contributor_points - 10, 0)
-    where id = old.uploaded_by;
+    if old.moderation_status = 'approved' then
+      update public.profiles
+      set contributor_points = greatest(contributor_points - 10, 0)
+      where id = old.uploaded_by;
+    end if;
     return old;
   end if;
 
-  if tg_op = 'UPDATE' and new.uploaded_by is distinct from old.uploaded_by then
-    update public.profiles
-    set contributor_points = greatest(contributor_points - 10, 0)
-    where id = old.uploaded_by;
-    update public.profiles
-    set contributor_points = contributor_points + 10
-    where id = new.uploaded_by;
+  if tg_op = 'UPDATE' then
+    if new.uploaded_by is distinct from old.uploaded_by then
+      if old.moderation_status = 'approved' then
+        update public.profiles
+        set contributor_points = greatest(contributor_points - 10, 0)
+        where id = old.uploaded_by;
+      end if;
+      if new.moderation_status = 'approved' then
+        update public.profiles
+        set contributor_points = contributor_points + 10
+        where id = new.uploaded_by;
+      end if;
+    elsif old.moderation_status is distinct from new.moderation_status then
+      if new.moderation_status = 'approved' then
+        update public.profiles
+        set contributor_points = contributor_points + 10
+        where id = new.uploaded_by;
+      else
+        update public.profiles
+        set contributor_points = greatest(contributor_points - 10, 0)
+        where id = new.uploaded_by;
+      end if;
+    end if;
+    return new;
   end if;
 
   return new;
 end;
 $$;
 
--- Backfill contributor points for any resources that already exist (safe on
--- fresh installs where the table is empty).
+-- Backfill contributor points deterministically: 10 per approved resource
+-- (safe on fresh installs where the table is empty).
 update public.profiles p
 set contributor_points = coalesce(
-  (select count(*)::integer * 10 from public.resources r where r.uploaded_by = p.id),
+  (
+    select count(*)::integer * 10
+    from public.resources r
+    where r.uploaded_by = p.id
+      and r.moderation_status = 'approved'
+  ),
   0
 );
 
@@ -568,11 +750,23 @@ create trigger listings_set_updated_at
   for each row
   execute function public.set_updated_at();
 
+drop trigger if exists listings_enforce_moderation on public.listings;
+create trigger listings_enforce_moderation
+  before insert or update on public.listings
+  for each row
+  execute function public.enforce_post_moderation();
+
 drop trigger if exists requests_set_updated_at on public.requests;
 create trigger requests_set_updated_at
   before update on public.requests
   for each row
   execute function public.set_updated_at();
+
+drop trigger if exists requests_enforce_moderation on public.requests;
+create trigger requests_enforce_moderation
+  before insert or update on public.requests
+  for each row
+  execute function public.enforce_post_moderation();
 
 drop trigger if exists reviews_set_updated_at on public.reviews;
 create trigger reviews_set_updated_at
@@ -597,6 +791,12 @@ create trigger resources_set_updated_at
   before update on public.resources
   for each row
   execute function public.set_updated_at();
+
+drop trigger if exists resources_enforce_moderation on public.resources;
+create trigger resources_enforce_moderation
+  before insert or update on public.resources
+  for each row
+  execute function public.enforce_post_moderation();
 
 drop trigger if exists resources_contributor_points on public.resources;
 create trigger resources_contributor_points
@@ -750,6 +950,7 @@ begin
   update public.resources
   set downloads_count = downloads_count + 1
   where id = p_resource_id
+    and moderation_status = 'approved'
   returning downloads_count into v_count;
 
   return coalesce(v_count, 0);
@@ -828,7 +1029,11 @@ drop policy if exists "Listings are viewable by signed-in students" on public.li
 create policy "Listings are viewable by signed-in students"
   on public.listings for select
   to authenticated
-  using (true);
+  using (
+    moderation_status = 'approved'
+    or user_id = (select auth.uid())
+    or public.is_admin((select auth.uid()))
+  );
 
 drop policy if exists "Onboarded students can create listings" on public.listings;
 create policy "Onboarded students can create listings"
@@ -836,6 +1041,7 @@ create policy "Onboarded students can create listings"
   to authenticated
   with check (
     user_id = (select auth.uid())
+    and (moderation_status = 'pending' or public.is_admin((select auth.uid())))
     and exists (
       select 1 from public.profiles p
       where p.id = (select auth.uid()) and p.onboarding_completed = true
@@ -870,7 +1076,11 @@ drop policy if exists "Requests are viewable by signed-in students" on public.re
 create policy "Requests are viewable by signed-in students"
   on public.requests for select
   to authenticated
-  using (true);
+  using (
+    moderation_status = 'approved'
+    or user_id = (select auth.uid())
+    or public.is_admin((select auth.uid()))
+  );
 
 drop policy if exists "Onboarded students can create requests" on public.requests;
 create policy "Onboarded students can create requests"
@@ -878,6 +1088,7 @@ create policy "Onboarded students can create requests"
   to authenticated
   with check (
     user_id = (select auth.uid())
+    and (moderation_status = 'pending' or public.is_admin((select auth.uid())))
     and exists (
       select 1 from public.profiles p
       where p.id = (select auth.uid()) and p.onboarding_completed = true
@@ -948,11 +1159,24 @@ create policy "Reviewers and admins can delete reviews"
 -- ------------------------------- resources ---------------------------------
 -- Free Study Vault: public read, authenticated insert, owner/admin manage.
 
+-- Split into two policies: anon has no EXECUTE on is_admin(), so the public
+-- policy never calls it, while signed-in uploaders/admins get a second OR branch.
 drop policy if exists "Resources are publicly readable" on public.resources;
-create policy "Resources are publicly readable"
+drop policy if exists "Approved resources are publicly readable" on public.resources;
+drop policy if exists "Uploaders and admins can view pending resources" on public.resources;
+
+create policy "Approved resources are publicly readable"
   on public.resources for select
   to anon, authenticated
-  using (true);
+  using (moderation_status = 'approved');
+
+create policy "Uploaders and admins can view pending resources"
+  on public.resources for select
+  to authenticated
+  using (
+    uploaded_by = (select auth.uid())
+    or public.is_admin((select auth.uid()))
+  );
 
 drop policy if exists "Authenticated students can share resources" on public.resources;
 create policy "Authenticated students can share resources"
@@ -960,6 +1184,7 @@ create policy "Authenticated students can share resources"
   to authenticated
   with check (
     uploaded_by = (select auth.uid())
+    and (moderation_status = 'pending' or public.is_admin((select auth.uid())))
   );
 
 drop policy if exists "Uploaders and admins can update resources" on public.resources;
@@ -1018,6 +1243,7 @@ revoke all on function public.set_updated_at() from public;
 revoke all on function public.protect_profile_sensitive_fields() from public;
 revoke all on function public.refresh_profile_rating() from public;
 revoke all on function public.protect_review_fields() from public;
+revoke all on function public.enforce_post_moderation() from public;
 revoke all on function public.handle_resource_contributor_points() from public;
 
 -- ----------------------------------------------------------------------------

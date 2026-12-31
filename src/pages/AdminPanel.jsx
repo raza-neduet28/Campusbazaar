@@ -22,6 +22,7 @@ import { Spinner } from '../components/Loader';
 import { AdminListSkeleton, Skeleton } from '../components/Skeletons';
 import UniversityBadge from '../components/UniversityBadge';
 import { useAuth } from '../context/AuthContext';
+import AdminContentApprovals from './AdminContentApprovals';
 import { useToast } from '../context/ToastContext';
 import { ID_CARD_BUCKET, UNIVERSITY_NAMES } from '../lib/constants';
 import {
@@ -509,6 +510,8 @@ export default function AdminPanel() {
   const [tab, setTab] = useState('pending');
   const [busy, setBusy] = useState(null);
   const [rejectTarget, setRejectTarget] = useState(null);
+  const [section, setSection] = useState('content');
+  const [contentPending, setContentPending] = useState(null);
   const requestRef = useRef(0);
 
   const signIdCards = useCallback(async (rows) => {
@@ -743,15 +746,15 @@ export default function AdminPanel() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <span className="inline-flex items-center rounded-md border-l-2 border-saffron-400 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-saffron-200">
-              Admin verification desk
+              Admin moderation desk
             </span>
             <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.04em] sm:text-[2.4rem]">
               Keep CampusBazaar <span className="text-saffron-300">trusted.</span>
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/70">
-              Review Student ID uploads from students using personal email addresses. Approve
-              real students to unlock their Verified Student badge, or reject unclear uploads
-              with a reason they can fix.
+              Approve new listings, requests and Study Vault resources before they go live, and
+              verify Student IDs from students using personal email addresses. Approve genuine
+              posts and students, or reject anything unclear with a reason they can fix.
             </p>
           </div>
 
@@ -759,24 +762,96 @@ export default function AdminPanel() {
             <span className="hidden items-center rounded-md border border-white/10 bg-white/[0.07] px-3 py-2 text-[11px] font-bold text-white/65 sm:inline-flex">
               Admin · {getFirstName(adminProfile?.full_name)}
             </span>
-            <button
-              type="button"
-              onClick={() => loadProfiles({ silent: true })}
-              disabled={loading || refreshing}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <RefreshCw
-                className={cn('h-4 w-4', refreshing && 'animate-spin')}
-                strokeWidth={2.3}
-                aria-hidden="true"
-              />
-              {refreshing ? 'Refreshing…' : 'Refresh queue'}
-            </button>
+            {section === 'students' ? (
+              <button
+                type="button"
+                onClick={() => loadProfiles({ silent: true })}
+                disabled={loading || refreshing}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={cn('h-4 w-4', refreshing && 'animate-spin')}
+                  strokeWidth={2.3}
+                  aria-hidden="true"
+                />
+                {refreshing ? 'Refreshing…' : 'Refresh queue'}
+              </button>
+            ) : null}
           </div>
         </div>
       </section>
 
-      {loading ? (
+      {/* Section switch: content approvals vs. Student ID verification */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 sm:mt-6">
+        <div
+          role="tablist"
+          aria-label="Admin sections"
+          className="inline-flex max-w-full overflow-x-auto rounded-2xl border border-ink-100 bg-white p-1 shadow-card"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={section === 'content'}
+            onClick={() => setSection('content')}
+            className={cn(
+              'inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+              section === 'content'
+                ? 'bg-ink-900 text-white shadow-sm'
+                : 'text-ink-500 hover:bg-cream-100 hover:text-ink-900',
+            )}
+          >
+            <FileText className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+            Content approvals
+            <span
+              className={cn(
+                'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold tabular-nums',
+                section === 'content'
+                  ? 'bg-saffron-400 text-ink-950'
+                  : 'bg-saffron-100 text-saffron-800',
+              )}
+            >
+              {contentPending == null ? '…' : contentPending}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={section === 'students'}
+            onClick={() => setSection('students')}
+            className={cn(
+              'inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+              section === 'students'
+                ? 'bg-ink-900 text-white shadow-sm'
+                : 'text-ink-500 hover:bg-cream-100 hover:text-ink-900',
+            )}
+          >
+            <GraduationCap className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+            Student verification
+            <span
+              className={cn(
+                'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold tabular-nums',
+                section === 'students'
+                  ? 'bg-saffron-400 text-ink-950'
+                  : 'bg-saffron-100 text-saffron-800',
+              )}
+            >
+              {loading ? '…' : counts.pending}
+            </span>
+          </button>
+        </div>
+        <p className="text-xs font-medium text-ink-400">
+          {section === 'content'
+            ? 'Approve or reject new posts before students can see them.'
+            : 'Verify Student IDs so students can reply on the Wanted Board.'}
+        </p>
+      </div>
+
+      {section === 'content' ? (
+        <AdminContentApprovals
+          adminProfile={adminProfile}
+          onPendingChange={setContentPending}
+        />
+      ) : loading ? (
         <div className="mt-5 space-y-5 sm:mt-6">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[0, 1, 2, 3].map((item) => (
@@ -956,7 +1031,7 @@ export default function AdminPanel() {
         </>
       )}
 
-      {rejectTarget ? (
+      {section === 'students' && rejectTarget ? (
         <RejectDialog
           student={rejectTarget}
           onClose={closeRejectDialog}

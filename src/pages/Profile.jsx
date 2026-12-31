@@ -64,6 +64,8 @@ import {
   getContributorPoints,
   getErrorMessage,
   getFirstName,
+  getModerationMeta,
+  getModerationStatus,
   isValidPakMobile,
   pointsToNextBadge,
   semesterLabel,
@@ -87,13 +89,13 @@ const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const OWN_LISTING_FIELDS =
-  'id, user_id, title, category, university, price, image_url, rate_type, status, created_at';
+  'id, user_id, title, category, university, price, image_url, rate_type, status, moderation_status, moderation_note, moderated_at, created_at';
 const OWN_REQUEST_FIELDS =
-  'id, user_id, title, category, university, budget, image_url, rate_type, request_kind, status, created_at';
+  'id, user_id, title, category, university, budget, image_url, rate_type, request_kind, status, moderation_status, moderation_note, moderated_at, created_at';
 const PUBLIC_LISTING_FIELDS =
   'id, user_id, title, category, university, price, image_url, rate_type, offers_free_demo, status, created_at';
 const RESOURCE_FIELDS =
-  'id, title, description, university, department, semester, course_name, resource_type, file_or_link_url, is_external_link, downloads_count, uploaded_by, created_at';
+  'id, title, description, university, department, semester, course_name, resource_type, file_or_link_url, is_external_link, downloads_count, uploaded_by, moderation_status, moderation_note, moderated_at, created_at';
 const OWN_RESOURCE_FIELDS = RESOURCE_FIELDS;
 const PUBLIC_RESOURCE_FIELDS = RESOURCE_FIELDS;
 // Deliberately excludes email, WhatsApp, Student ID path and admin flags.
@@ -1012,9 +1014,12 @@ function ResourceListItem({
   const meta = getResourceTypeMeta(resource.resource_type);
   const TypeIcon = meta.icon;
   const [opening, setOpening] = useState(false);
+  const moderationStatus = getModerationStatus(resource);
+  const moderationMeta = getModerationMeta(resource);
+  const isApproved = moderationStatus === 'approved';
 
   const handleOpen = async () => {
-    if (opening) return;
+    if (opening || !isApproved) return;
     setOpening(true);
     try {
       await onOpen?.(resource);
@@ -1043,6 +1048,20 @@ function ResourceListItem({
             {resource.title}
           </Link>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
+            {!isApproved ? (
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
+                  moderationMeta.tone,
+                )}
+              >
+                <span
+                  className={cn('h-1.5 w-1.5 rounded-full', moderationMeta.dot)}
+                  aria-hidden="true"
+                />
+                {moderationMeta.label}
+              </span>
+            ) : null}
             <span
               className={cn(
                 'inline-flex items-center rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
@@ -1062,25 +1081,49 @@ function ResourceListItem({
             <span className="font-bold text-brand-700">100% Free</span>
             <span className="text-ink-400">{formatRelativeTime(resource.created_at)}</span>
           </div>
+          {!isApproved ? (
+            <p
+              className={cn(
+                'mt-1.5 text-[11px] leading-5',
+                moderationStatus === 'rejected' ? 'text-rose-700' : 'text-ink-500',
+              )}
+            >
+              {moderationStatus === 'rejected' ? (
+                <>
+                  <span className="font-extrabold">Admin note:</span>{' '}
+                  {resource.moderation_note ||
+                    'This resource was not approved. Delete it and submit a new one with the changes.'}
+                </>
+              ) : (
+                'Only you and admins can see this until it is approved.'
+              )}
+            </p>
+          ) : null}
         </div>
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 pl-[3.25rem] sm:justify-end sm:pl-0">
-        <button
-          type="button"
-          onClick={handleOpen}
-          disabled={opening || anyAction}
-          className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {opening ? (
-            <Spinner className="h-3.5 w-3.5" />
-          ) : resource.is_external_link ? (
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          Open / Download
-        </button>
+        {isApproved ? (
+          <button
+            type="button"
+            onClick={handleOpen}
+            disabled={opening || anyAction}
+            className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {opening ? (
+              <Spinner className="h-3.5 w-3.5" />
+            ) : resource.is_external_link ? (
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            Open / Download
+          </button>
+        ) : (
+          <span className="inline-flex min-h-[36px] items-center rounded-lg bg-cream-100 px-2.5 py-1.5 text-[11px] font-bold text-ink-500">
+            {moderationStatus === 'rejected' ? 'Not approved' : 'Awaiting approval'}
+          </span>
+        )}
 
         {onDelete ? (
           <button
@@ -1234,7 +1277,7 @@ function MyPostsCard({
                   ? 'Have a textbook, lab kit or campus service to offer? Put it on the Marketplace and let your campus find it.'
                   : isRequestTab
                     ? 'Looking for a tutor or a hard-to-find item? Post it on the Wanted Board and let verified students reach out to you.'
-                    : `Share notes, past papers, slides or lab manuals in the Study Vault — every upload earns +${CONTRIBUTOR_POINTS_PER_UPLOAD} Contributor Karma.`
+                    : `Share notes, past papers, slides or lab manuals in the Study Vault — every approved upload earns +${CONTRIBUTOR_POINTS_PER_UPLOAD} Contributor Karma.`
               }
               action={
                 <Link
@@ -1286,6 +1329,9 @@ function MyPostsCard({
                 const isClosed = isListing
                   ? post.status === 'sold'
                   : post.status === 'fulfilled';
+                const moderationStatus = getModerationStatus(post);
+                const moderationMeta = getModerationMeta(post);
+                const isApproved = moderationStatus === 'approved';
                 const meta = getCategoryMeta(post.category);
                 const CategoryIcon = meta.icon;
                 const key = `${activeTab}:${post.id}`;
@@ -1320,24 +1366,39 @@ function MyPostsCard({
                           {post.title}
                         </Link>
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
-                          <span
-                            className={cn(
-                              'rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
-                              isClosed
-                                ? 'bg-ink-100 text-ink-600 ring-ink-200'
+                          {!isApproved ? (
+                            <span
+                              className={cn(
+                                'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
+                                moderationMeta.tone,
+                              )}
+                            >
+                              <span
+                                className={cn('h-1.5 w-1.5 rounded-full', moderationMeta.dot)}
+                                aria-hidden="true"
+                              />
+                              {moderationMeta.label}
+                            </span>
+                          ) : (
+                            <span
+                              className={cn(
+                                'rounded-md px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] ring-1 ring-inset',
+                                isClosed
+                                  ? 'bg-ink-100 text-ink-600 ring-ink-200'
+                                  : isListing
+                                    ? 'bg-brand-50 text-brand-700 ring-brand-200/80'
+                                    : 'bg-saffron-50 text-saffron-800 ring-saffron-200/80',
+                              )}
+                            >
+                              {isClosed
+                                ? isListing
+                                  ? 'Sold'
+                                  : 'Fulfilled'
                                 : isListing
-                                  ? 'bg-brand-50 text-brand-700 ring-brand-200/80'
-                                  : 'bg-saffron-50 text-saffron-800 ring-saffron-200/80',
-                            )}
-                          >
-                            {isClosed
-                              ? isListing
-                                ? 'Sold'
-                                : 'Fulfilled'
-                              : isListing
-                                ? 'Active'
-                                : 'Open'}
-                          </span>
+                                  ? 'Active'
+                                  : 'Open'}
+                            </span>
+                          )}
                           <span
                             className={cn(
                               'font-bold',
@@ -1351,6 +1412,24 @@ function MyPostsCard({
                             {formatRelativeTime(post.created_at)}
                           </span>
                         </div>
+                        {!isApproved ? (
+                          <p
+                            className={cn(
+                              'mt-1.5 text-[11px] leading-5',
+                              moderationStatus === 'rejected' ? 'text-rose-700' : 'text-ink-500',
+                            )}
+                          >
+                            {moderationStatus === 'rejected' ? (
+                              <>
+                                <span className="font-extrabold">Admin note:</span>{' '}
+                                {post.moderation_note ||
+                                  'Not approved. Delete it and submit a new one with the changes.'}
+                              </>
+                            ) : (
+                              'Only you and admins can see this until it is approved.'
+                            )}
+                          </p>
+                        ) : null}
                       </div>
                     </div>
 
@@ -1363,25 +1442,27 @@ function MyPostsCard({
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
 
-                      <button
-                        type="button"
-                        onClick={() => onToggleStatus(activeTab, post)}
-                        disabled={anyAction}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-xs font-bold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {busy && postAction?.action === 'status' ? (
-                          <Spinner className="h-3.5 w-3.5" />
-                        ) : isClosed ? (
-                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        {isClosed
-                          ? 'Reopen'
-                          : isListing
-                            ? 'Mark as sold'
-                            : 'Mark as fulfilled'}
-                      </button>
+                      {isApproved ? (
+                        <button
+                          type="button"
+                          onClick={() => onToggleStatus(activeTab, post)}
+                          disabled={anyAction}
+                          className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-xs font-bold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {busy && postAction?.action === 'status' ? (
+                            <Spinner className="h-3.5 w-3.5" />
+                          ) : isClosed ? (
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {isClosed
+                            ? 'Reopen'
+                            : isListing
+                              ? 'Mark as sold'
+                              : 'Mark as fulfilled'}
+                        </button>
+                      ) : null}
 
                       <button
                         type="button"
@@ -1579,6 +1660,7 @@ function OwnProfile() {
 
   const handleToggleStatus = async (kind, post) => {
     if (postAction || !post) return;
+    if (getModerationStatus(post) !== 'approved') return;
     const isListing = kind === 'listings';
     const table = isListing ? 'listings' : 'requests';
     const nextStatus = isListing
@@ -1631,6 +1713,7 @@ function OwnProfile() {
 
   const handleOpenResource = async (resource) => {
     if (!resource) return;
+    if (getModerationStatus(resource) !== 'approved') return;
     const downloads = await openStudyResource(resource);
     if (downloads === null) return;
     setPosts((current) => ({
@@ -1696,8 +1779,12 @@ function OwnProfile() {
     refreshProfile();
   }, [refreshProfile]);
 
-  const activeListingCount = posts.listings.filter((item) => item.status === 'active').length;
-  const openRequestCount = posts.requests.filter((item) => item.status === 'open').length;
+  const activeListingCount = posts.listings.filter(
+    (item) => item.status === 'active' && getModerationStatus(item) === 'approved',
+  ).length;
+  const openRequestCount = posts.requests.filter(
+    (item) => item.status === 'open' && getModerationStatus(item) === 'approved',
+  ).length;
   const stats = [
     {
       label: 'Posts',
@@ -1829,12 +1916,14 @@ function PublicProfile({ id }) {
           .select(PUBLIC_LISTING_FIELDS)
           .eq('user_id', id)
           .eq('status', 'active')
+          .eq('moderation_status', 'approved')
           .order('created_at', { ascending: false })
           .limit(24),
         supabase
           .from('resources')
           .select(PUBLIC_RESOURCE_FIELDS)
           .eq('uploaded_by', id)
+          .eq('moderation_status', 'approved')
           .order('created_at', { ascending: false })
           .limit(24),
       ]);

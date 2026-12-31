@@ -80,6 +80,7 @@ export default function Tutors() {
         .from('listings')
         .select(TUTOR_SELECT, { count: 'exact' })
         .eq('status', 'active')
+        .eq('moderation_status', 'approved')
         .eq('category', 'Peer Tutoring');
 
       if (university !== 'All') query = query.eq('university', university);

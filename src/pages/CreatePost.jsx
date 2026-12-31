@@ -684,10 +684,10 @@ export default function CreatePost() {
         }
 
         toast.success(
-          'Your resource is in the Study Vault!',
-          'You earned +10 Contributor Karma. Students can now open and download it for free.',
+          'Resource submitted for approval',
+          'An admin will review it before it appears in the Study Vault. You earn +10 Contributor Karma once it is approved.',
         );
-        navigate('/vault', { replace: true });
+        navigate('/profile', { replace: true });
         return;
       }
 
@@ -752,12 +752,10 @@ export default function CreatePost() {
       if (insertError) throw insertError;
 
       toast.success(
-        isListing ? 'Your listing is live!' : 'Your request is on the board!',
+        isListing ? 'Listing submitted for approval' : 'Request submitted for approval',
         isListing
-          ? 'Buyers can now find it on the Marketplace or Tutors feed and chat with you on WhatsApp.'
-          : isFreeNote
-            ? 'Students can now reach out with notes on WhatsApp.'
-            : 'Verified students can now reach out with “I Can Help”.',
+          ? 'An admin will review it before it appears on the Marketplace or Tutors feed. Track it in My posts.'
+          : 'An admin will review it before it appears on the Wanted Board. Track it in My posts.',
       );
 
       navigate(isListing ? `/listings/${created.id}` : `/requests/${created.id}`, {
@@ -779,10 +777,10 @@ export default function CreatePost() {
       }
       toast.error(
         isResource
-          ? 'Could not share your resource'
+          ? 'Could not submit your resource'
           : isListing
-            ? 'Could not publish your listing'
-            : 'Could not post your request',
+            ? 'Could not submit your listing'
+            : 'Could not submit your request',
         getErrorMessage(error),
       );
     } finally {
@@ -792,11 +790,11 @@ export default function CreatePost() {
 
   const priceLabel = isListing ? 'Price (PKR)' : 'Budget (PKR)';
   const submitLabel = isListing
-    ? 'Publish Listing'
+    ? 'Submit Listing for Approval'
     : isRequest
-      ? 'Post Request'
-      : 'Share Free Resource';
-  const submitBusyLabel = isListing ? 'Publishing…' : isRequest ? 'Posting…' : 'Sharing…';
+      ? 'Submit Request for Approval'
+      : 'Submit Resource for Approval';
+  const submitBusyLabel = 'Submitting…';
   // Every post mode renders its heading/subtitle in the same stacked grid cell
   // so switching tabs never changes the header height and the tab row stays put.
   const activeMode = isListing ? 'listing' : isResource ? 'resource' : isFreeNote ? 'free_note' : 'request';
@@ -811,7 +809,7 @@ export default function CreatePost() {
       key: 'resource',
       title: 'Share notes. Help your campus.',
       subtitle:
-        'Upload a PDF or paste a Google Drive / YouTube Playlist link. Everything in the Study Vault is 100% free — and every upload earns +10 Contributor Karma.',
+        'Upload a PDF or paste a Google Drive / YouTube Playlist link. Everything in the Study Vault is 100% free — and every approved upload earns +10 Contributor Karma.',
     },
     {
       key: 'request',
@@ -2029,6 +2027,20 @@ export default function CreatePost() {
                 </div>
               ) : null}
             </div>
+          </div>
+
+          <div className="flex items-start gap-2.5 border-t border-ink-50 bg-saffron-50/70 px-5 py-3.5 sm:px-7">
+            <ShieldCheck
+              className="mt-0.5 h-4 w-4 shrink-0 text-saffron-700"
+              strokeWidth={2.1}
+              aria-hidden="true"
+            />
+            <p className="text-[11px] leading-5 text-saffron-900">
+              <span className="font-extrabold">Every new post is reviewed by an admin first.</span>{' '}
+              Your {isListing ? 'listing' : isResource ? 'resource' : 'request'} stays visible only
+              to you until it is approved, then it goes live automatically. You can track its
+              status in My posts.
+            </p>
           </div>
 
           <div className="flex flex-col-reverse gap-3 border-t border-ink-50 bg-cream-50/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">

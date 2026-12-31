@@ -83,6 +83,7 @@ export default function Home() {
         .from('listings')
         .select(LISTING_SELECT, { count: 'exact' })
         .eq('status', 'active')
+        .eq('moderation_status', 'approved')
         .in('category', MARKETPLACE_CATEGORIES);
 
       if (university !== 'All') query = query.eq('university', university);
