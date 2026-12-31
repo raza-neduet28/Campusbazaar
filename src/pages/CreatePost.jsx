@@ -1018,7 +1018,7 @@ export default function CreatePost() {
                 aria-selected={active}
                 onClick={() => switchType(option.value)}
                 className={cn(
-                  'flex min-h-[62px] items-center gap-3 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:px-3.5',
+                  'flex min-h-[62px] select-none items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:px-3.5',
                   active ? activeShell : 'text-ink-600 hover:bg-cream-100',
                 )}
               >
@@ -1077,7 +1077,7 @@ export default function CreatePost() {
                     onClick={() => switchRequestKind(option.value)}
                     aria-pressed={active}
                     className={cn(
-                      'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                      'flex select-none items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
                       active
                         ? option.value === 'free_note'
                           ? 'bg-brand-700 text-white'
@@ -1497,7 +1497,7 @@ export default function CreatePost() {
 
           {/* Section 2a — tutoring details */}
           {isTutoring ? (
-            <div className="animate-slide-up border-t border-ink-50 bg-gradient-to-br from-brand-50/80 via-white to-saffron-50/40 p-5 sm:p-7">
+            <div className="border-t border-ink-50 bg-gradient-to-br from-brand-50/80 via-white to-saffron-50/40 p-5 sm:p-7">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
                   <GraduationCap className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
@@ -1678,7 +1678,7 @@ export default function CreatePost() {
                   onClick={() => switchResourceSource('upload')}
                   disabled={submitting || form.resourceType === 'YouTube Playlist'}
                   className={cn(
-                    'inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                    'inline-flex min-h-[42px] select-none items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
                     resourceSource === 'upload'
                       ? 'bg-white text-brand-800 shadow-sm ring-1 ring-ink-100'
                       : 'text-ink-500 hover:bg-white/60 hover:text-ink-800',
@@ -1696,7 +1696,7 @@ export default function CreatePost() {
                   onClick={() => switchResourceSource('link')}
                   disabled={submitting}
                   className={cn(
-                    'inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                    'inline-flex min-h-[42px] select-none items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
                     resourceSource === 'link'
                       ? 'bg-white text-brand-800 shadow-sm ring-1 ring-ink-100'
                       : 'text-ink-500 hover:bg-white/60 hover:text-ink-800',
@@ -2075,7 +2075,7 @@ export default function CreatePost() {
             <RotateCcw className="h-4 w-4 text-ink-300" aria-hidden="true" />
           </div>
 
-          <div className="mt-3 rounded-3xl border border-ink-100 bg-gradient-to-b from-cream-100 to-cream-50 p-4">
+          <div className="mt-3 min-h-[480px] rounded-3xl border border-ink-100 bg-gradient-to-b from-cream-100 to-cream-50 p-4">
             {isResource ? (
               <ResourcePreviewCard resource={previewResource} />
             ) : isListing ? (
@@ -2089,17 +2089,6 @@ export default function CreatePost() {
               </p>
             ) : null}
           </div>
-
-          {isResource ? (
-            <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-saffron-200/70 bg-saffron-50 p-3.5">
-              <Award className="mt-0.5 h-4 w-4 shrink-0 text-saffron-700" aria-hidden="true" />
-              <p className="text-[11px] leading-5 text-saffron-900">
-                <span className="font-extrabold">Contributor Karma is on.</span> +10 points for
-                this upload. Reach 30 points to unlock the Top Contributor badge across your
-                profile, listings and resources.
-              </p>
-            </div>
-          ) : null}
 
           {profile?.is_verified ? (
             <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-brand-100 bg-brand-50/70 p-3.5">
@@ -2125,6 +2114,17 @@ export default function CreatePost() {
               </p>
             </div>
           )}
+
+          {isResource ? (
+            <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-saffron-200/70 bg-saffron-50 p-3.5">
+              <Award className="mt-0.5 h-4 w-4 shrink-0 text-saffron-700" aria-hidden="true" />
+              <p className="text-[11px] leading-5 text-saffron-900">
+                <span className="font-extrabold">Contributor Karma is on.</span> +10 points for
+                this upload. Reach 30 points to unlock the Top Contributor badge across your
+                profile, listings and resources.
+              </p>
+            </div>
+          ) : null}
 
           <div className="mt-3 rounded-2xl border border-ink-100 bg-white p-4">
             <p className="text-xs font-extrabold text-ink-800">Tips for a quick response</p>
