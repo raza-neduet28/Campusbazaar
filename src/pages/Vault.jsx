@@ -779,18 +779,16 @@ export default function Vault() {
 
             {!loading && !error && visibleResources.length > 0 ? (
               <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-2xl border border-dashed border-saffron-300/70 bg-saffron-50/60 px-5 py-4 text-center sm:flex-row sm:text-left">
-                <p className="text-xs leading-5 text-ink-600">
-                  <span className="inline-flex items-center gap-1.5 font-extrabold text-ink-800">
-                    <Sparkles className="h-3.5 w-3.5 text-saffron-600" aria-hidden="true" />
+                <p className="border-l-2 border-saffron-400 pl-3 text-left text-xs leading-5 text-ink-600">
+                  <span className="font-extrabold text-ink-800">
                     Have notes that helped you survive a course?
                   </span>{' '}
                   Share them for free and earn +10 Contributor Karma per upload.
                 </p>
                 <Link
                   to="/create?type=resource"
-                  className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-extrabold text-brand-800 shadow-sm ring-1 ring-inset ring-brand-200/70 transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-lg border border-brand-200 bg-white px-3.5 py-2 text-xs font-extrabold text-brand-800 shadow-[inset_0_1px_0_#ffffff,0_2px_4px_rgba(9,35,26,0.12)] transition-all duration-150 hover:-translate-y-px hover:bg-brand-50 hover:shadow-[inset_0_1px_0_#ffffff,0_4px_8px_rgba(9,35,26,0.16)] active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
-                  <UploadCloud className="h-4 w-4" aria-hidden="true" />
                   Share a resource
                 </Link>
               </div>

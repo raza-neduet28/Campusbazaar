@@ -56,12 +56,12 @@ export default function ResourceCard({
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-5">
         <div
           className={cn(
-            'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-sm',
+            'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-[13px] font-extrabold uppercase tracking-tight text-white shadow-sm',
             typeMeta.art,
           )}
           aria-hidden="true"
         >
-          <TypeIcon className="h-6 w-6" strokeWidth={2.2} />
+          {String(resource.resource_type || 'Note').slice(0, 2)}
         </div>
 
         <div className="min-w-0 flex-1">
