@@ -90,9 +90,10 @@ export default function RequestCard({ request, currentProfile, preview = false }
   return (
     <article
       className={cn(
-        'flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-4 shadow-card transition duration-300 sm:p-5',
-        !preview && 'hover:-translate-y-0.5 hover:border-brand-200/80 hover:shadow-card-hover',
-        preview && 'pointer-events-none',
+        'flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-4 shadow-card sm:p-5',
+        preview
+          ? 'pointer-events-none'
+          : 'transition duration-300 hover:-translate-y-0.5 hover:border-brand-200/80 hover:shadow-card-hover',
       )}
     >
       <div className="flex items-start gap-3.5">

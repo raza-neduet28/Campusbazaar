@@ -138,25 +138,23 @@ export default function TutorCard({ listing, preview = false }) {
     </>
   );
 
-  const baseClass =
-    'group flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-5 text-left shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-brand-200/80 hover:shadow-card-hover';
+  const baseClass = cn(
+    'group flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-5 text-left shadow-card',
+    preview
+      ? 'pointer-events-none'
+      : 'transition duration-300 hover:-translate-y-0.5 hover:border-brand-200/80 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2',
+  );
 
   if (preview) {
     return (
-      <article className={cn(baseClass, 'pointer-events-none')} aria-label="Tutor listing preview">
+      <article className={baseClass} aria-label="Tutor listing preview">
         {content}
       </article>
     );
   }
 
   return (
-    <Link
-      to={`/listings/${listing.id}`}
-      className={cn(
-        baseClass,
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2',
-      )}
-    >
+    <Link to={`/listings/${listing.id}`} className={baseClass}>
       {content}
     </Link>
   );

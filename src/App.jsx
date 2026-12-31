@@ -61,7 +61,10 @@ export default function App() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <BrowserRouter>
+        {/* Keep router updates synchronous so controls mirrored in local state
+            (like the Create Post tabs) switch in one paint instead of briefly
+            reverting to the previous URL values during a transition. */}
+        <BrowserRouter useTransitions={false}>
           <ScrollToTop />
           <Suspense fallback={<PageLoader />}>
             <Routes>
