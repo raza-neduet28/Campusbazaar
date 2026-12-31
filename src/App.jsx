@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import {
   BrowserRouter,
   Outlet,
@@ -7,21 +7,25 @@ import {
   useLocation,
 } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
+import PageLoader from './components/Loader';
 import Navbar, { MobileHeader } from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import AdminPanel from './pages/AdminPanel';
-import Auth from './pages/Auth';
-import CreatePost from './pages/CreatePost';
-import Home from './pages/Home';
-import ListingDetail from './pages/ListingDetail';
-import NotFound from './pages/NotFound';
-import Onboarding from './pages/Onboarding';
-import Profile from './pages/Profile';
-import Requests from './pages/Requests';
-import Tutors from './pages/Tutors';
-import Vault from './pages/Vault';
+
+// Route-level code splitting keeps the first mobile load small: each page
+// (and its icons/forms) only downloads when the student opens it.
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
+const Auth = lazy(() => import('./pages/Auth'));
+const CreatePost = lazy(() => import('./pages/CreatePost'));
+const Home = lazy(() => import('./pages/Home'));
+const ListingDetail = lazy(() => import('./pages/ListingDetail'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const Onboarding = lazy(() => import('./pages/Onboarding'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Requests = lazy(() => import('./pages/Requests'));
+const Tutors = lazy(() => import('./pages/Tutors'));
+const Vault = lazy(() => import('./pages/Vault'));
 
 /**
  * Scrolls to the top whenever the route changes. Hash links (for example
@@ -59,7 +63,8 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <ScrollToTop />
-          <Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
             {/* Standalone sign-in / sign-up screen (redirects when signed in). */}
             <Route path="/auth" element={<Auth />} />
 
@@ -103,7 +108,8 @@ export default function App() {
               />
               <Route path="*" element={<NotFound />} />
             </Route>
-          </Routes>
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </ToastProvider>

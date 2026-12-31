@@ -114,5 +114,23 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: false,
+    rolldownOptions: {
+      output: {
+        // Keep rarely-changing vendor code in its own long-cached chunks so
+        // app updates don't re-download React or Supabase.
+        advancedChunks: {
+          groups: [
+            {
+              name: 'supabase',
+              test: /node_modules[\\/]@supabase[\\/]/,
+            },
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
   },
 });
