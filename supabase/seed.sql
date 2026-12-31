@@ -161,7 +161,7 @@ $$;
 --    Short-Term Rent, Campus Services) + paid Peer Tutoring for /tutors.
 -- ----------------------------------------------------------------------------
 insert into public.listings (
-  id, user_id, title, description, category, university, price,
+  id, user_id, title, description, image_url, category, university, price,
   subjects_taught, rate_type, mode, offers_free_demo, status, created_at, updated_at
 )
 values
@@ -170,6 +170,7 @@ values
     '11111111-1111-4111-8111-111111111101'::uuid,
     'Engineering Mechanics: Statics by Hibbeler (14th Edition)',
     'Original Hibbeler Engineering Mechanics: Statics (14th edition) in great condition — no missing pages, only light highlighting in chapters 1–4. Includes the physical textbook only. Meet at NED Canteen or the Main Library entrance.',
+    '/demo/hibbeler-statics.webp',
     'Used Books', 'NED', 1400,
     null, null, null, false, 'active', now() - interval '2 days', now() - interval '2 days'
   ),
@@ -178,6 +179,7 @@ values
     '11111111-1111-4111-8111-111111111102'::uuid,
     'AutoCAD & SolidWorks Crash Course (4 Hands-on Sessions)',
     'Four hands-on sessions covering AutoCAD 2D drafting and SolidWorks part modelling. Bring your own laptop with the software installed. We will build a complete drawing sheet and a 3D bracket assembly together. Try a free 15-minute demo before you book.',
+    null,
     'Peer Tutoring', 'NED', 4500,
     'AutoCAD, SolidWorks, Engineering Drawing', 'crash_course', 'on_campus', true, 'active', now() - interval '3 days', now() - interval '3 days'
   ),
@@ -186,6 +188,7 @@ values
     '11111111-1111-4111-8111-111111111101'::uuid,
     'Drawing Board + Mini Drafter Kit (Complete Set)',
     'Complete drawing board with a mini drafter, set square and carrying bag. Used for one semester only; the clip and protractor are intact. Ideal for first-year engineering drawing labs.',
+    '/demo/drawing-board-kit.webp',
     'Lab & Engineering Kits', 'NED', 1800,
     null, null, null, false, 'active', now() - interval '5 days', now() - interval '5 days'
   ),
@@ -194,6 +197,7 @@ values
     '11111111-1111-4111-8111-111111111103'::uuid,
     'Lab Report Formatting & Graph Plotting Service (Origin / Excel)',
     'Need clean, submission-ready lab reports? I format Chemistry and Physics lab reports, plot graphs in Origin or Excel with proper error bars, and typeset references. Turnaround is 24–48 hours — meet at KU or share your rough data on WhatsApp.',
+    '/demo/lab-report-service.webp',
     'Campus Services', 'KU', 500,
     null, null, null, false, 'active', now() - interval '1 day', now() - interval '1 day'
   ),
@@ -202,6 +206,7 @@ values
     '11111111-1111-4111-8111-111111111104'::uuid,
     'Calculus II, Linear Algebra & Data Structures Peer Tutoring (KU / Online)',
     'One-to-one Calculus II, Linear Algebra and Data Structures coaching for KU and other Karachi university students. We focus on past-paper questions, integration techniques, sequences and series, matrices and core DSA problems. Sessions can be at the KU Library or over Zoom. Try a free 15-minute demo first.',
+    null,
     'Peer Tutoring', 'KU', 1200,
     'Calculus II, Linear Algebra, Data Structures, Differential Equations', 'per_hour', 'both', true, 'active', now() - interval '6 hours', now() - interval '6 hours'
   ),
@@ -210,6 +215,7 @@ values
     '11111111-1111-4111-8111-111111111104'::uuid,
     'Boys Hostel Bed Space — 5 Minutes from KU Gate',
     'Clean bed space in a furnished boys'' hostel about a 5-minute walk from KU Gate. The room has two beds, study desks, ceiling fan, backup power, Wi-Fi and filtered water. Rs. 8,500 per month with a refundable Rs. 5,000 security deposit. Ideal for a six-month or summer sublet. Visit before confirming.',
+    '/demo/hostel-bed-space.webp',
     'Short-Term Rent', 'KU', 8500,
     null, null, null, false, 'active', now() - interval '4 days', now() - interval '4 days'
   ),
@@ -218,6 +224,7 @@ values
     '11111111-1111-4111-8111-111111111105'::uuid,
     'FYP Documentation, UML Diagrams & IEEE Formatting Service',
     'Final-year Software Engineering student at SSUET helping with SRS documents, UML use-case/class/sequence diagrams and IEEE-style report formatting. Every chapter is reviewed with you line by line, and sample chapters are shared before you commit.',
+    '/demo/fyp-documentation-service.webp',
     'Campus Services', 'SSUET', 1200,
     null, null, null, false, 'active', now() - interval '2 days', now() - interval '2 days'
   ),
@@ -226,6 +233,7 @@ values
     '11111111-1111-4111-8111-111111111106'::uuid,
     'Arduino Uno R3 Starter Kit with Sensors & Jumper Wires',
     'Genuine Arduino Uno R3-compatible board with USB cable, breadboard, jumper wires, LEDs, resistors, buzzer, servo, ultrasonic sensor and a 16x2 LCD. Everything works and is neatly packed in a storage box. Perfect for Embedded Systems or Microprocessor lab projects.',
+    '/demo/arduino-starter-kit.webp',
     'Tech & Hostel', 'SSUET', 2900,
     null, null, null, false, 'active', now() - interval '8 hours', now() - interval '8 hours'
   ),
@@ -234,6 +242,7 @@ values
     '11111111-1111-4111-8111-111111111107'::uuid,
     'Discrete Mathematics by Kenneth Rosen (8th Edition, Paperback)',
     'Kenneth Rosen''s Discrete Mathematics and Its Applications, 8th edition, international paperback. Clean copy with no torn pages; a few pencil notes in the logic and proofs chapters. Great for FAST''s Discrete Structures course.',
+    '/demo/rosen-discrete-math.webp',
     'Used Books', 'FAST', 1600,
     null, null, null, false, 'active', now() - interval '3 days', now() - interval '3 days'
   ),
@@ -242,6 +251,7 @@ values
     '11111111-1111-4111-8111-111111111108'::uuid,
     'Programming Fundamentals (C++) Crash Course — Midterm Prep',
     'Six-session online crash course for FAST Programming Fundamentals (C++). We cover control flow, functions, arrays, pointers, file handling and past midterm questions, with a timed mock quiz in the final session. Small group or one-to-one. Free 15-minute demo lesson available.',
+    null,
     'Peer Tutoring', 'FAST', 5000,
     'Programming Fundamentals, C++, OOP Basics', 'crash_course', 'online', true, 'active', now() - interval '12 hours', now() - interval '12 hours'
   )
@@ -250,6 +260,7 @@ set
   user_id = excluded.user_id,
   title = excluded.title,
   description = excluded.description,
+  image_url = excluded.image_url,
   category = excluded.category,
   university = excluded.university,
   price = excluded.price,
