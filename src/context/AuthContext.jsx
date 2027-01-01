@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { clearPasswordRecovery, supabase } from '../lib/supabase';
+import { apiGetMyProfile, isApiEnabled } from '../lib/api';
 import { getErrorMessage } from '../lib/helpers';
 
 const AuthContext = createContext(null);
@@ -17,6 +18,13 @@ const AuthContext = createContext(null);
  * creates it on signup; this fallback keeps the app usable if a row is missing.
  */
 async function fetchOrCreateProfile(authUser) {
+  if (isApiEnabled) {
+    // FastAPI loads (or safely creates) the signed-in student's profile.
+    const { data, error } = await apiGetMyProfile();
+    if (error) throw error;
+    if (data) return data;
+  }
+
   const { data, error } = await supabase
     .from('profiles')
     .select('*')

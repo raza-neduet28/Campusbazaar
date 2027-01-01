@@ -27,6 +27,7 @@ import {
   textareaClass,
 } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import { apiAdminListContent, apiAdminModerateContent, isApiEnabled } from '../lib/api';
 
 const OWNER_SELECT = `
   id,
@@ -513,19 +514,51 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
         setError(null);
       }
 
-      const results = await Promise.all(
-        CONTENT_SOURCES.map((source) =>
-          supabase
-            .from(source.table)
-            .select(source.select)
-            .order('created_at', { ascending: false })
-            .limit(200),
-        ),
-      );
+      let combined = null;
+      let failure = null;
 
-      if (requestRef.current !== requestId) return;
+      if (isApiEnabled) {
+        const result = await apiAdminListContent();
+        if (requestRef.current !== requestId) return;
+        failure = result.error;
+        if (!failure) {
+          combined = (result.data || []).map((row) => ({
+            ...row,
+            moderation_status: getModerationStatus(row),
+          }));
+        }
+      } else {
+        const results = await Promise.all(
+          CONTENT_SOURCES.map((source) =>
+            supabase
+              .from(source.table)
+              .select(source.select)
+              .order('created_at', { ascending: false })
+              .limit(200),
+          ),
+        );
 
-      const failure = results.find((result) => result.error)?.error;
+        if (requestRef.current !== requestId) return;
+        failure = results.find((result) => result.error)?.error || null;
+
+        if (!failure) {
+          combined = [];
+          results.forEach((result, index) => {
+            const source = CONTENT_SOURCES[index];
+            (result.data || []).forEach((row) => {
+              combined.push({
+                ...row,
+                kind: source.kind,
+                table: source.table,
+                user_id: row.user_id || row.uploaded_by,
+                moderation_status: getModerationStatus(row),
+                key: `${source.kind}:${row.id}`,
+              });
+            });
+          });
+        }
+      }
+
       if (failure) {
         console.error('Admin content fetch failed:', failure);
         const message = getErrorMessage(failure, 'Could not load posts for review.');
@@ -540,22 +573,7 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
         return;
       }
 
-      const combined = [];
-      results.forEach((result, index) => {
-        const source = CONTENT_SOURCES[index];
-        (result.data || []).forEach((row) => {
-          combined.push({
-            ...row,
-            kind: source.kind,
-            table: source.table,
-            user_id: row.user_id || row.uploaded_by,
-            moderation_status: getModerationStatus(row),
-            key: `${source.kind}:${row.id}`,
-          });
-        });
-      });
-
-      setItems(combined);
+      setItems(combined || []);
       setError(null);
       setLoading(false);
       setRefreshing(false);
@@ -626,12 +644,17 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
       moderated_by: adminProfile?.id || null,
     };
 
-    const { data, error: updateError } = await supabase
-      .from(item.table)
-      .update(payload)
-      .eq('id', item.id)
-      .select('id, moderation_status, moderation_note, moderated_at, moderated_by')
-      .single();
+    const { data, error: updateError } = isApiEnabled
+      ? await apiAdminModerateContent(item.kind, item.id, {
+          moderationStatus: nextStatus,
+          moderationNote: note,
+        })
+      : await supabase
+          .from(item.table)
+          .update(payload)
+          .eq('id', item.id)
+          .select('id, moderation_status, moderation_note, moderated_at, moderated_by')
+          .single();
 
     if (updateError) {
       console.error('Content moderation update failed:', updateError);

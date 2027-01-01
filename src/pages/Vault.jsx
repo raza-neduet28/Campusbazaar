@@ -27,6 +27,7 @@ import {
   selectClass,
 } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import { apiGetTutorBridge, apiIncrementDownloads, apiListResources, isApiEnabled } from '../lib/api';
 
 const RESOURCE_SELECT = `
   id,
@@ -133,12 +134,14 @@ export default function Vault() {
       setLoading(true);
       setError(null);
 
-      const { data, error: fetchError } = await supabase
-        .from('resources')
-        .select(RESOURCE_SELECT)
-        .eq('moderation_status', 'approved')
-        .order('created_at', { ascending: false })
-        .limit(300);
+      const { data, error: fetchError } = isApiEnabled
+        ? await apiListResources()
+        : await supabase
+            .from('resources')
+            .select(RESOURCE_SELECT)
+            .eq('moderation_status', 'approved')
+            .order('created_at', { ascending: false })
+            .limit(300);
 
       if (ignore) return;
 
@@ -333,15 +336,17 @@ export default function Vault() {
       [resource.id]: { loading: true, listing: null },
     }));
 
-    const { data, error: bridgeError } = await supabase
-      .from('listings')
-      .select('id, title, price, rate_type, offers_free_demo, status')
-      .eq('user_id', resource.uploaded_by)
-      .eq('category', 'Peer Tutoring')
-      .eq('status', 'active')
-      .eq('moderation_status', 'approved')
-      .order('created_at', { ascending: false })
-      .limit(1);
+    const { data, error: bridgeError } = isApiEnabled
+      ? await apiGetTutorBridge(resource.uploaded_by)
+      : await supabase
+          .from('listings')
+          .select('id, title, price, rate_type, offers_free_demo, status')
+          .eq('user_id', resource.uploaded_by)
+          .eq('category', 'Peer Tutoring')
+          .eq('status', 'active')
+          .eq('moderation_status', 'approved')
+          .order('created_at', { ascending: false })
+          .limit(1);
 
     if (bridgeError) {
       console.error('Tutor bridge lookup failed:', bridgeError);
@@ -365,21 +370,22 @@ export default function Vault() {
     setActiveId(resource.id);
 
     // Bump the public download counter without blocking the open action.
-    supabase
-      .rpc('increment_resource_downloads', { p_resource_id: resource.id })
-      .then(({ data, error: rpcError }) => {
-        if (rpcError) {
-          console.error('Download counter failed:', rpcError);
-          return;
-        }
-        if (typeof data === 'number') {
-          setResources((current) =>
-            current.map((item) =>
-              item.id === resource.id ? { ...item, downloads_count: data } : item,
-            ),
-          );
-        }
-      });
+    const counterRequest = isApiEnabled
+      ? apiIncrementDownloads(resource.id)
+      : supabase.rpc('increment_resource_downloads', { p_resource_id: resource.id });
+    counterRequest.then(({ data, error: rpcError }) => {
+      if (rpcError) {
+        console.error('Download counter failed:', rpcError);
+        return;
+      }
+      if (typeof data === 'number') {
+        setResources((current) =>
+          current.map((item) =>
+            item.id === resource.id ? { ...item, downloads_count: data } : item,
+          ),
+        );
+      }
+    });
 
     if (!bridges[resource.id]) {
       buildBridge(resource);

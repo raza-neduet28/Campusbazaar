@@ -12,6 +12,7 @@ import { RATE_TYPES, UNIVERSITIES } from '../lib/constants';
 import { buildSearchFilter, cn, getErrorMessage } from '../lib/helpers';
 import { btnPrimary, btnSecondary, cardClass } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import { apiListListings, isApiEnabled } from '../lib/api';
 
 const TUTOR_SELECT = `
   id,
@@ -74,6 +75,29 @@ export default function Tutors() {
     const fetchTutors = async () => {
       setLoading(true);
       setError(null);
+
+      if (isApiEnabled) {
+        const apiQuery = { category: 'Peer Tutoring', limit: 60 };
+        if (university !== 'All') apiQuery.university = university;
+        if (rateType !== 'All') apiQuery.rate_type = rateType;
+        if (demoOnly) apiQuery.offers_free_demo = true;
+        if (debouncedSearch.trim()) apiQuery.search = debouncedSearch.trim();
+
+        const { data, error: fetchError, count } = await apiListListings(apiQuery);
+        if (ignore) return;
+
+        if (fetchError) {
+          console.error('Tutors fetch failed:', fetchError);
+          setError(getErrorMessage(fetchError, 'Could not load tutors right now.'));
+          setListings([]);
+          setTotal(0);
+        } else {
+          setListings(data || []);
+          setTotal(count ?? data?.length ?? 0);
+        }
+        setLoading(false);
+        return;
+      }
 
       let query = supabase
         .from('listings')

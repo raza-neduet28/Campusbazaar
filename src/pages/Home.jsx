@@ -25,6 +25,7 @@ import {
   cardClass,
 } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import { apiListListings, isApiEnabled } from '../lib/api';
 
 const LISTING_SELECT = `
   id,
@@ -79,6 +80,32 @@ export default function Home() {
 
       // Marketplace is only for paid physical items + campus services. Tutors
       // live on /tutors and free notes in /vault; legacy paid notes are hidden.
+      if (isApiEnabled) {
+        const apiQuery = {
+          categories: MARKETPLACE_CATEGORIES.join(','),
+          sort,
+          limit: 60,
+        };
+        if (university !== 'All') apiQuery.university = university;
+        if (category !== 'All') apiQuery.category = category;
+        if (debouncedSearch.trim()) apiQuery.search = debouncedSearch.trim();
+
+        const { data, error: fetchError, count } = await apiListListings(apiQuery);
+        if (ignore) return;
+
+        if (fetchError) {
+          console.error('Listings fetch failed:', fetchError);
+          setError(getErrorMessage(fetchError, 'Could not load listings right now.'));
+          setListings([]);
+          setTotal(0);
+        } else {
+          setListings(data || []);
+          setTotal(count ?? data?.length ?? 0);
+        }
+        setLoading(false);
+        return;
+      }
+
       let query = supabase
         .from('listings')
         .select(LISTING_SELECT, { count: 'exact' })

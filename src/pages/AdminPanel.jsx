@@ -26,6 +26,7 @@ import {
   textareaClass,
 } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import { apiAdminListProfiles, apiAdminReviewVerification, isApiEnabled } from '../lib/api';
 
 const ADMIN_SELECT = `
   id,
@@ -505,11 +506,13 @@ export default function AdminPanel() {
         setError(null);
       }
 
-      const { data, error: fetchError } = await supabase
-        .from('profiles')
-        .select(ADMIN_SELECT)
-        .order('created_at', { ascending: false })
-        .limit(500);
+      const { data, error: fetchError } = isApiEnabled
+        ? await apiAdminListProfiles()
+        : await supabase
+            .from('profiles')
+            .select(ADMIN_SELECT)
+            .order('created_at', { ascending: false })
+            .limit(500);
 
       if (requestRef.current !== requestId) return;
 
@@ -587,11 +590,13 @@ export default function AdminPanel() {
     if (busy || !student?.id_card_path) return;
     setBusy({ id: student.id, action: 'approve' });
 
-    const { error: rpcError } = await supabase.rpc('review_student_verification', {
-      p_user_id: student.id,
-      p_approve: true,
-      p_reason: null,
-    });
+    const { error: rpcError } = isApiEnabled
+      ? await apiAdminReviewVerification(student.id, { approve: true, reason: null })
+      : await supabase.rpc('review_student_verification', {
+          p_user_id: student.id,
+          p_approve: true,
+          p_reason: null,
+        });
 
     if (rpcError) {
       console.error('Student verification approval failed:', rpcError);
@@ -616,11 +621,13 @@ export default function AdminPanel() {
     if (!rejectTarget) return { ok: false, message: 'No student selected.' };
     const student = rejectTarget;
 
-    const { error: rpcError } = await supabase.rpc('review_student_verification', {
-      p_user_id: student.id,
-      p_approve: false,
-      p_reason: reason,
-    });
+    const { error: rpcError } = isApiEnabled
+      ? await apiAdminReviewVerification(student.id, { approve: false, reason })
+      : await supabase.rpc('review_student_verification', {
+          p_user_id: student.id,
+          p_approve: false,
+          p_reason: reason,
+        });
 
     if (rpcError) {
       console.error('Student verification rejection failed:', rpcError);

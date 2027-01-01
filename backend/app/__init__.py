@@ -1,0 +1,1 @@
+"""CampusBazaar FastAPI backend package."""

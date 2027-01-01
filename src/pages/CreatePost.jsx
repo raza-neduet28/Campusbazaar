@@ -48,6 +48,7 @@ import {
   textareaClass,
 } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import { apiCreateListing, apiCreateRequest, apiCreateResource, isApiEnabled } from '../lib/api';
 
 const PAID_REQUEST_CATEGORIES = REQUEST_CATEGORIES.filter(
   (category) => category !== FREE_NOTE_REQUEST_CATEGORY,
@@ -621,22 +622,24 @@ export default function CreatePost() {
           isExternalLink = true;
         }
 
-        const { error: insertError } = await supabase
-          .from('resources')
-          .insert({
-            uploaded_by: user.id,
-            title: form.title.trim(),
-            description: form.description.trim(),
-            university: form.university,
-            department: form.department.trim(),
-            semester: Number(form.semester),
-            course_name: form.courseName.trim(),
-            resource_type: form.resourceType,
-            file_or_link_url: fileUrl,
-            is_external_link: isExternalLink,
-          })
-          .select('id')
-          .single();
+        const resourcePayload = {
+          title: form.title.trim(),
+          description: form.description.trim(),
+          university: form.university,
+          department: form.department.trim(),
+          semester: Number(form.semester),
+          course_name: form.courseName.trim(),
+          resource_type: form.resourceType,
+          file_or_link_url: fileUrl,
+          is_external_link: isExternalLink,
+        };
+        const { error: insertError } = isApiEnabled
+          ? await apiCreateResource(resourcePayload)
+          : await supabase
+              .from('resources')
+              .insert({ ...resourcePayload, uploaded_by: user.id })
+              .select('id')
+              .single();
 
         if (insertError) throw insertError;
 
@@ -708,11 +711,9 @@ export default function CreatePost() {
       }
 
       const table = isListing ? 'listings' : 'requests';
-      const { data: created, error: insertError } = await supabase
-        .from(table)
-        .insert(payload)
-        .select('id')
-        .single();
+      const { data: created, error: insertError } = isApiEnabled
+        ? await (isListing ? apiCreateListing(payload) : apiCreateRequest(payload))
+        : await supabase.from(table).insert(payload).select('id').single();
 
       if (insertError) throw insertError;
 

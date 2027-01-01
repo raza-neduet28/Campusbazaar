@@ -54,6 +54,20 @@ import {
   selectClass,
 } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import {
+  apiDeleteListing,
+  apiDeleteRequest,
+  apiDeleteResource,
+  apiGetMyPosts,
+  apiGetPublicOverview,
+  apiGetPublicProfile,
+  apiIncrementDownloads,
+  apiSubmitStudentId,
+  apiUpdateListingStatus,
+  apiUpdateMyProfile,
+  apiUpdateRequestStatus,
+  isApiEnabled,
+} from '../lib/api';
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -315,9 +329,11 @@ function VerificationCard({ profile }) {
       if (uploadError) throw uploadError;
       uploadedPath = path;
 
-      const { error: rpcError } = await supabase.rpc('submit_student_id', {
-        p_storage_path: path,
-      });
+      const { error: rpcError } = isApiEnabled
+        ? await apiSubmitStudentId(path)
+        : await supabase.rpc('submit_student_id', {
+            p_storage_path: path,
+          });
       if (rpcError) throw rpcError;
 
       const previousPath =
@@ -651,12 +667,9 @@ function EditProfileCard({ profile }) {
     setSaving(true);
     setErrors({});
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update(payload)
-        .eq('id', user.id)
-        .select('id')
-        .single();
+      const { error } = isApiEnabled
+        ? await apiUpdateMyProfile(payload)
+        : await supabase.from('profiles').update(payload).eq('id', user.id).select('id').single();
       if (error) throw error;
 
       await refreshProfile();
@@ -876,9 +889,11 @@ async function openStudyResource(resource) {
   const url = buildResourceOpenUrl(resource);
   if (url) window.open(url, '_blank', 'noopener,noreferrer');
 
-  const { data, error } = await supabase.rpc('increment_resource_downloads', {
-    p_resource_id: resource.id,
-  });
+  const { data, error } = isApiEnabled
+    ? await apiIncrementDownloads(resource.id)
+    : await supabase.rpc('increment_resource_downloads', {
+        p_resource_id: resource.id,
+      });
   if (error) {
     console.error('Download counter failed:', error);
     return null;
@@ -1444,6 +1459,26 @@ function OwnProfile() {
         setPostsError(null);
       }
 
+      if (isApiEnabled) {
+        const { data, error: fetchError } = await apiGetMyPosts();
+        if (postsRequestRef.current !== requestId) return;
+
+        if (fetchError) {
+          console.error('Own posts fetch failed:', fetchError);
+          if (!silent) {
+            setPostsError(getErrorMessage(fetchError, 'Could not load your posts right now.'));
+            setPosts({ listings: [], requests: [], resources: [] });
+            setPostsLoading(false);
+          }
+          return;
+        }
+
+        setPosts(data || { listings: [], requests: [], resources: [] });
+        setPostsError(null);
+        setPostsLoading(false);
+        return;
+      }
+
       const [listingsResult, requestsResult, resourcesResult] = await Promise.all([
         supabase
           .from('listings')
@@ -1511,13 +1546,17 @@ function OwnProfile() {
     const closing = isListing ? nextStatus === 'sold' : nextStatus === 'fulfilled';
 
     setPostAction({ key: `${kind}:${post.id}`, action: 'status' });
-    const { data, error } = await supabase
-      .from(table)
-      .update({ status: nextStatus })
-      .eq('id', post.id)
-      .eq('user_id', user.id)
-      .select('id, status')
-      .single();
+    const { data, error } = isApiEnabled
+      ? await (isListing
+          ? apiUpdateListingStatus(post.id, nextStatus)
+          : apiUpdateRequestStatus(post.id, nextStatus))
+      : await supabase
+          .from(table)
+          .update({ status: nextStatus })
+          .eq('id', post.id)
+          .eq('user_id', user.id)
+          .select('id, status')
+          .single();
 
     if (error) {
       console.error('Post status update failed:', error);
@@ -1572,11 +1611,13 @@ function OwnProfile() {
     const noun = isListing ? 'listing' : isResource ? 'resource' : 'request';
 
     setPostAction({ key: `${kind}:${post.id}`, action: 'delete' });
-    const { error } = await supabase
-      .from(table)
-      .delete()
-      .eq('id', post.id)
-      .eq(ownerColumn, user.id);
+    const { error } = isApiEnabled
+      ? await (isResource
+          ? apiDeleteResource(post.id)
+          : isListing
+            ? apiDeleteListing(post.id)
+            : apiDeleteRequest(post.id))
+      : await supabase.from(table).delete().eq('id', post.id).eq(ownerColumn, user.id);
 
     if (error) {
       console.error('Post delete failed:', error);
@@ -1731,11 +1772,9 @@ function PublicProfile({ id }) {
       requestRef.current = requestId;
 
       if (silent) {
-        const { data, error: refreshError } = await supabase
-          .from('profiles')
-          .select(PUBLIC_PROFILE_FIELDS)
-          .eq('id', id)
-          .maybeSingle();
+        const { data, error: refreshError } = isApiEnabled
+          ? await apiGetPublicProfile(id)
+          : await supabase.from('profiles').select(PUBLIC_PROFILE_FIELDS).eq('id', id).maybeSingle();
         if (requestRef.current !== requestId) return;
         if (!refreshError && data) setStudent(data);
         return;
@@ -1746,6 +1785,36 @@ function PublicProfile({ id }) {
       setNotFound(false);
       setListingsError(null);
       setResourcesError(null);
+
+      if (isApiEnabled) {
+        const { data: overview, error: fetchError } = await apiGetPublicOverview(id);
+        if (requestRef.current !== requestId) return;
+
+        if (fetchError) {
+          console.error('Public profile fetch failed:', fetchError);
+          setError(getErrorMessage(fetchError, 'Could not load this student profile.'));
+          setStudent(null);
+          setLoading(false);
+          return;
+        }
+
+        if (!overview?.profile) {
+          setNotFound(true);
+          setStudent(null);
+          setListings([]);
+          setResources([]);
+          setLoading(false);
+          return;
+        }
+
+        setStudent(overview.profile);
+        setListings(overview.listings || []);
+        setListingsError(null);
+        setResources(overview.resources || []);
+        setResourcesError(null);
+        setLoading(false);
+        return;
+      }
 
       const [profileResult, listingsResult, resourcesResult] = await Promise.all([
         supabase.from('profiles').select(PUBLIC_PROFILE_FIELDS).eq('id', id).maybeSingle(),

@@ -45,6 +45,15 @@ import {
   chipClass,
 } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import {
+  apiDeleteListing,
+  apiDeleteRequest,
+  apiGetListing,
+  apiGetRequest,
+  apiUpdateListingStatus,
+  apiUpdateRequestStatus,
+  isApiEnabled,
+} from '../lib/api';
 
 const OWNER_FIELDS = `
   id,
@@ -125,11 +134,13 @@ export default function ListingDetail({ kind = 'listing' }) {
         setNotFound(false);
       }
 
-      const { data, error: fetchError } = await supabase
-        .from(config.table)
-        .select(config.select)
-        .eq('id', id)
-        .maybeSingle();
+      const { data, error: fetchError } = isApiEnabled
+        ? await (config.table === 'requests' ? apiGetRequest(id) : apiGetListing(id))
+        : await supabase
+            .from(config.table)
+            .select(config.select)
+            .eq('id', id)
+            .maybeSingle();
 
       if (requestRef.current !== requestId) return;
 
@@ -201,13 +212,17 @@ export default function ListingDetail({ kind = 'listing' }) {
     const nextStatus = isClosed ? config.activeStatus : config.closedStatus;
     setActionLoading('status');
 
-    const { data, error: updateError } = await supabase
-      .from(config.table)
-      .update({ status: nextStatus })
-      .eq('id', post.id)
-      .eq('user_id', user.id)
-      .select('id, status')
-      .single();
+    const { data, error: updateError } = isApiEnabled
+      ? await (isRequest
+          ? apiUpdateRequestStatus(post.id, nextStatus)
+          : apiUpdateListingStatus(post.id, nextStatus))
+      : await supabase
+          .from(config.table)
+          .update({ status: nextStatus })
+          .eq('id', post.id)
+          .eq('user_id', user.id)
+          .select('id, status')
+          .single();
 
     if (updateError) {
       console.error('Status update failed:', updateError);
@@ -234,11 +249,13 @@ export default function ListingDetail({ kind = 'listing' }) {
     if (!post || actionLoading) return;
     setActionLoading('delete');
 
-    const { error: deleteError } = await supabase
-      .from(config.table)
-      .delete()
-      .eq('id', post.id)
-      .eq('user_id', user.id);
+    const { error: deleteError } = isApiEnabled
+      ? await (isRequest ? apiDeleteRequest(post.id) : apiDeleteListing(post.id))
+      : await supabase
+          .from(config.table)
+          .delete()
+          .eq('id', post.id)
+          .eq('user_id', user.id);
 
     if (deleteError) {
       console.error('Delete failed:', deleteError);

@@ -12,6 +12,7 @@ import { getCategoryLabel, REQUEST_CATEGORIES, UNIVERSITIES } from '../lib/const
 import { buildSearchFilter, cn, getErrorMessage } from '../lib/helpers';
 import { btnPrimary, btnSecondary, cardClass } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import { apiListRequests, isApiEnabled } from '../lib/api';
 
 const REQUEST_SELECT = `
   id,
@@ -71,6 +72,29 @@ export default function Requests() {
     const fetchRequests = async () => {
       setLoading(true);
       setError(null);
+
+      if (isApiEnabled) {
+        const apiQuery = { limit: 60 };
+        if (university !== 'All') apiQuery.university = university;
+        if (category !== 'All') apiQuery.category = category;
+        if (kind !== 'All') apiQuery.kind = kind;
+        if (debouncedSearch.trim()) apiQuery.search = debouncedSearch.trim();
+
+        const { data, error: fetchError, count } = await apiListRequests(apiQuery);
+        if (ignore) return;
+
+        if (fetchError) {
+          console.error('Requests fetch failed:', fetchError);
+          setError(getErrorMessage(fetchError, 'Could not load requests right now.'));
+          setRequests([]);
+          setTotal(0);
+        } else {
+          setRequests(data || []);
+          setTotal(count ?? data?.length ?? 0);
+        }
+        setLoading(false);
+        return;
+      }
 
       let query = supabase
         .from('requests')

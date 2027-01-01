@@ -73,6 +73,7 @@ One unified account lets a student post a listing, share free notes as a PDF or 
 - **Tailwind CSS 3** with a custom deep-green / saffron / cream design system
 - **React Router 7** (SPA routes)
 - **Supabase** (Postgres, Auth, Storage, Row Level Security, RPCs)
+- **FastAPI** (optional API layer in [`backend/`](backend/README.md) — Python 3.12, SQLAlchemy 2 + asyncpg, PyJWT; keeps Supabase Auth/Storage and all RLS/triggers/RPCs)
 - **lucide-react** icons
 - **vite-plugin-pwa** (Workbox service worker + web app manifest)
 - **Plus Jakarta Sans Variable** bundled locally via `@fontsource-variable/plus-jakarta-sans` (no external font requests)
@@ -106,6 +107,12 @@ campusbazaar/
 │   ├── migrations/
 │   │   └── 001_free_study_vault.sql  # Incremental upgrade for existing projects (Study Vault, Karma, request kinds)
 │   └── seed.sql                # 9 demo students, 10 listings, 6 requests, 8 free resources, 10 reviews
+├── backend/                    # Optional FastAPI API layer (see backend/README.md)
+│   ├── app/                    # Config, DB/RLS transaction helper, JWT auth, models, schemas, routers
+│   ├── tests/                  # Real-PostgreSQL integration tests (pgserver + supabase/schema.sql)
+│   ├── requirements.txt / requirements-dev.txt
+│   ├── .env.example / Dockerfile / Procfile
+│   └── README.md               # Setup, endpoints, deployment, security model
 └── src/
     ├── main.jsx                # Font/CSS imports, "Setup required" screen, <App />
     ├── App.jsx                 # Providers, routes, app shell, scroll restoration
@@ -120,7 +127,8 @@ campusbazaar/
     │   ├── categoryMeta.js     # Icon + gradient art per category and resource type
     │   ├── helpers.js          # PKR, dates, WhatsApp builders, contributor helpers, semester labels, search, errors
     │   ├── styles.js           # Shared Tailwind class recipes
-    │   └── supabase.js         # Supabase client + isSupabaseConfigured flag
+    │   ├── supabase.js         # Supabase client + isSupabaseConfigured flag
+    │   └── api.js              # Optional FastAPI client (used only when VITE_API_URL is set)
     ├── components/
     │   ├── Avatar.jsx, Logo.jsx, VerifiedBadge.jsx, TopContributorBadge.jsx, UniversityBadge.jsx
     │   ├── StarRating.jsx, CategoryArt.jsx, FilterSelect.jsx
@@ -295,6 +303,8 @@ cp .env.example .env.local
 ```dotenv
 VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<your-anon-public-key>
+# Optional — only when the FastAPI backend in backend/ is running:
+# VITE_API_URL=http://localhost:8000
 ```
 
 Start the dev server:
@@ -320,6 +330,15 @@ npm run preview    # serves the production build at http://localhost:4173 — us
 | `npm run build` | Production build + PWA service worker generation |
 | `npm run preview` | Preview the production build locally |
 | `npm run icons` | Regenerates PWA icons in `public/` using Python + Pillow (`pip install pillow`) |
+
+### FastAPI backend (optional)
+
+The live app keeps working with **Vercel + Supabase** exactly as before. A separate FastAPI service in [`backend/`](backend/README.md) can handle profiles, listings, requests, resources, reviews and admin actions on top of the same Supabase PostgreSQL database — Auth, Storage uploads/signed URLs, RLS policies, triggers and RPCs are unchanged.
+
+- **Frontend:** `src/lib/api.js` checks `VITE_API_URL`. When it is empty (the default), every page uses its original Supabase client calls, so nothing breaks before the API is deployed. When set, pages call `VITE_API_URL/api/v1/...` with the student's Supabase access token.
+- **Local:** follow [`backend/README.md`](backend/README.md) (`backend/.venv`, `backend/.env`, `uvicorn app.main:app --reload --port 8000`), then put `VITE_API_URL=http://localhost:8000` in `.env.local` and restart `npm run dev`.
+- **Production:** deploy the `backend/` folder as a separate Python web service (Dockerfile/Procfile included), then add `VITE_API_URL=https://<your-api-host>` to Vercel and redeploy.
+- **Tests:** `cd backend` → `.\\.venv\\Scripts\\python -m pytest -q` (15 integration tests against a real temporary PostgreSQL 16 with `supabase/schema.sql`, RLS, triggers and RPCs).
 
 ---
 
@@ -439,8 +458,9 @@ Only **I Can Help (WhatsApp)** on Wanted Board requests and the **Verified Stude
 | --- | --- | --- | --- |
 | `VITE_SUPABASE_URL` | Yes | Supabase → Project Settings → API → Project URL | Example: `https://abcdefghijkl.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | Yes | Supabase → Project Settings → API → `anon` `public` key | Safe to ship in the browser; RLS protects data. Never use `service_role` here. |
+| `VITE_API_URL` | No | URL of your deployed FastAPI backend (e.g. `https://campusbazaar-api.onrender.com`) | Leave empty to keep using Supabase directly. A trailing `/api/v1` is optional. Public URL only — never put secrets in `VITE_*` variables. |
 
-Local development reads `.env.local` (git-ignored). Vercel/Netlify inject the same variables at build time. Changing them requires a restart of `npm run dev` or a redeploy.
+Local development reads `.env.local` (git-ignored). Vercel/Netlify inject the same variables at build time. Changing them requires a restart of `npm run dev` or a redeploy. The backend's own secrets (`DATABASE_URL`, `SUPABASE_JWT_SECRET`, …) live only in the backend host's environment — see [`backend/.env.example`](backend/.env.example).
 
 ---
 
@@ -512,6 +532,8 @@ Local development reads `.env.local` (git-ignored). Vercel/Netlify inject the sa
 | Deep links 404 on refresh after deploy | Use the provided `vercel.json` or `netlify.toml` SPA rewrite; both need the project root to be the folder containing those files. |
 | Service worker doesn't update / install button doesn't appear | Service workers require HTTPS or localhost and a production build. Use `npm run build && npm run preview`; hard-refresh once after a new deploy. |
 | `npm run build` errors after changing dependencies | Delete `node_modules` and `package-lock.json`, then re-run `npm install`. |
+| FastAPI pages show “Could not reach the CampusBazaar server” | The API host is asleep/unreachable or `VITE_API_URL` is wrong. Check `https://<api-host>/health`, confirm the frontend origin is listed in the backend's `CORS_ORIGINS`, then redeploy. To roll back instantly, remove `VITE_API_URL` from Vercel and redeploy — the app falls back to Supabase. |
+| API returns 401 for every request | `SUPABASE_JWT_SECRET` (HS256) or JWKS access (asymmetric signing keys) doesn't match the Supabase project that issued the browser session. See [`backend/README.md`](backend/README.md). |
 
 ---
 

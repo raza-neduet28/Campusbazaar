@@ -14,6 +14,7 @@ import {
   textareaClass,
 } from '../lib/styles';
 import { supabase } from '../lib/supabase';
+import { apiListReviews, apiUpsertReview, isApiEnabled } from '../lib/api';
 import { Skeleton } from './Skeletons';
 import StarRating from './StarRating';
 import VerifiedBadge from './VerifiedBadge';
@@ -67,12 +68,14 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
     setLoading(true);
     setError(null);
 
-    const { data, error: fetchError } = await supabase
-      .from('reviews')
-      .select(REVIEW_SELECT)
-      .eq('reviewee_id', targetId)
-      .order('created_at', { ascending: false })
-      .limit(50);
+    const { data, error: fetchError } = isApiEnabled
+      ? await apiListReviews(targetId)
+      : await supabase
+          .from('reviews')
+          .select(REVIEW_SELECT)
+          .eq('reviewee_id', targetId)
+          .order('created_at', { ascending: false })
+          .limit(50);
 
     if (requestRef.current !== requestId) return;
 
@@ -129,15 +132,21 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
     }
 
     setSubmitting(true);
-    const { error: saveError } = await supabase.from('reviews').upsert(
-      {
-        reviewer_id: user.id,
-        reviewee_id: targetId,
-        rating,
-        comment: trimmed,
-      },
-      { onConflict: 'reviewer_id,reviewee_id' },
-    );
+    const { error: saveError } = isApiEnabled
+      ? await apiUpsertReview({
+          reviewee_id: targetId,
+          rating,
+          comment: trimmed,
+        })
+      : await supabase.from('reviews').upsert(
+          {
+            reviewer_id: user.id,
+            reviewee_id: targetId,
+            rating,
+            comment: trimmed,
+          },
+          { onConflict: 'reviewer_id,reviewee_id' },
+        );
 
     if (saveError) {
       console.error('Review save failed:', saveError);
