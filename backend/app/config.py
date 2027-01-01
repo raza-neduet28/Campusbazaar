@@ -1,8 +1,39 @@
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import quote
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _normalise_postgres_url(url: str) -> str:
+    """Convert to SQLAlchemy's asyncpg scheme and percent-encode raw passwords.
+
+    Supabase connection strings are often pasted with an unencoded ``@`` (or
+    ``#``, ``/``) inside the database password. SQLAlchemy's URL parser splits
+    userinfo at the FIRST ``@``, which would corrupt the host name, so encode
+    the password part before SQLAlchemy ever sees it. Passwords that already
+    contain ``%`` are assumed to be percent-encoded and are left untouched.
+    """
+    url = url.strip()
+    for prefix in ("postgres://", "postgresql://", "postgresql+asyncpg://"):
+        if url.startswith(prefix):
+            url = "postgresql+asyncpg://" + url[len(prefix):]
+            break
+    else:
+        return url
+
+    scheme, rest = url.split("://", 1)
+    at = rest.rfind("@")
+    if at == -1:
+        return url
+    userinfo, hostpart = rest[:at], rest[at + 1:]
+    if ":" in userinfo:
+        user, password = userinfo.split(":", 1)
+        if password and "%" not in password:
+            password = quote(password, safe="")
+        userinfo = f"{user}:{password}"
+    return f"{scheme}://{userinfo}@{hostpart}"
 
 
 class Settings(BaseSettings):
@@ -60,14 +91,9 @@ class Settings(BaseSettings):
     @property
     def sqlalchemy_database_url(self) -> str:
         """Normalise Supabase/Heroku style URLs for SQLAlchemy's asyncpg driver."""
-        url = self.database_url
-        if not url:
+        if not self.database_url:
             return ""
-        for prefix in ("postgres://", "postgresql://"):
-            if url.startswith(prefix):
-                url = f"postgresql+asyncpg://{url[len(prefix):]}"
-                break
-        return url
+        return _normalise_postgres_url(self.database_url)
 
     @property
     def resolved_jwks_url(self) -> str:

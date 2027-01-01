@@ -38,12 +38,20 @@ def build_engine(settings: Settings) -> AsyncEngine:
 
         # asyncpg expects `ssl=` (not libpq's `sslmode=`). Supabase's pooler
         # requires TLS, so translate the usual sslmode values accordingly.
+        hostname = (parts.hostname or "").lower()
+        is_supabase_host = hostname.endswith(".supabase.co") or hostname.endswith(
+            ".pooler.supabase.com"
+        )
         if sslmode == "verify-full" or ssl_query == "verify-full":
             connect_args["ssl"] = ssl.create_default_context()
         elif sslmode in {"require", "verify-ca"} or ssl_query in {"require", "true", "1"}:
             connect_args["ssl"] = "require"
         elif sslmode in {"disable", "allow", "prefer"} or ssl_query in {"disable", "false", "0"}:
             connect_args["ssl"] = False
+        elif is_supabase_host:
+            # Pasting a connection string without `?sslmode=require` should
+            # still work: Supabase requires TLS on both direct and pooler hosts.
+            connect_args["ssl"] = "require"
 
         # Supavisor's transaction pooler (port 6543) cannot keep server-side
         # prepared statements between queries. Disable asyncpg's statement
