@@ -65,7 +65,7 @@ export default function TutorCard({ listing, preview = false }) {
       </div>
 
       <div className="mt-4">
-        <h3 className="line-clamp-2 min-h-[2.7rem] text-[15px] font-normal leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-brand-700">
+        <h3 className="line-clamp-2 min-h-[2.7rem] text-[15px] font-bold leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-brand-700">
           {listing.title}
         </h3>
         {ratingCount > 0 ? (

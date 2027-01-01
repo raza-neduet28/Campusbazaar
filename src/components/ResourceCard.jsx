@@ -66,7 +66,7 @@ export default function ResourceCard({
             </span>
           </div>
 
-          <h3 className="mt-2.5 text-[16px] font-normal leading-snug tracking-[-0.01em] text-ink-900 sm:text-[17px]">
+          <h3 className="mt-2.5 text-[16px] font-bold leading-snug tracking-[-0.01em] text-ink-900 sm:text-[17px]">
             {resource.title}
           </h3>
 
