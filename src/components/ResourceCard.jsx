@@ -52,35 +52,25 @@ export default function ResourceCard({
       )}
     >
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-5">
-        <div
-          className={cn(
-            'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-[13px] font-extrabold uppercase tracking-tight text-white shadow-sm',
-            typeMeta.art,
-          )}
-          aria-hidden="true"
-        >
-          {String(resource.resource_type || 'Note').slice(0, 2)}
-        </div>
-
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className={cn(chipClass, typeMeta.chip)}>{resource.resource_type}</span>
-            <span className={cn(chipClass, 'bg-ink-50 font-open-sans text-ink-700 ring-ink-200/70')}>
+            <span className={cn(chipClass, typeMeta.chip, '!font-normal')}>{resource.resource_type}</span>
+            <span className={cn(chipClass, 'bg-ink-50 font-open-sans text-ink-700 ring-ink-200/70 !font-normal')}>
               {resource.university}
             </span>
-            <span className="inline-flex items-center rounded-md bg-cream-100 px-2 py-1 text-[10px] font-bold leading-none text-ink-600">
+            <span className="inline-flex items-center rounded-md bg-cream-100 px-2 py-1 text-[10px] font-normal leading-none text-ink-600">
               {semesterLabel(resource.semester)}
             </span>
-            <span className={cn(chipClass, 'bg-brand-50 text-brand-800 ring-brand-200/70')}>
+            <span className={cn(chipClass, 'bg-brand-50 text-brand-800 ring-brand-200/70 !font-normal')}>
               100% Free
             </span>
           </div>
 
-          <h3 className="mt-2.5 font-open-sans text-[16px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 sm:text-[17px]">
+          <h3 className="mt-2.5 font-open-sans text-[16px] font-normal leading-snug tracking-[-0.01em] text-ink-900 sm:text-[17px]">
             {resource.title}
           </h3>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-ink-600">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-ink-600">
             <span className="inline-flex items-center gap-1.5 text-brand-800">
               {resource.course_name}
             </span>
@@ -100,22 +90,22 @@ export default function ResourceCard({
             {uploader.id ? (
               <Link
                 to={`/students/${uploader.id}`}
-                className="truncate text-xs font-extrabold text-ink-700 transition hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                className="truncate text-xs font-normal text-ink-700 transition hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
                 {uploaderName}
               </Link>
             ) : (
-              <span className="truncate text-xs font-extrabold text-ink-700">
+              <span className="truncate text-xs font-normal text-ink-700">
                 {uploaderName}
               </span>
             )}
-            <VerifiedBadge verified={uploader.is_verified} compact className="shrink-0" />
+            <VerifiedBadge verified={uploader.is_verified} compact className="shrink-0 !font-normal" />
             <TopContributorBadge
               contributorPoints={uploader.contributor_points}
               compact
-              className="shrink-0"
+              className="shrink-0 !font-normal"
             />
-            <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-ink-400">
+            <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[11px] font-normal text-ink-400">
               {formatNumber(resource.downloads_count)} download
               {Number(resource.downloads_count) === 1 ? '' : 's'}
             </span>
@@ -126,11 +116,11 @@ export default function ResourceCard({
           <button
             type="button"
             onClick={() => onOpen?.(resource)}
-            className={cn(btnPrimary, 'w-full px-3.5 text-[13px]')}
+            className={cn(btnPrimary, 'w-full !font-normal px-3.5 text-[13px]')}
           >
             Open / Download
           </button>
-          <span className="text-center text-[10px] font-semibold text-ink-400 sm:text-right">
+          <span className="text-center text-[10px] font-normal text-ink-400 sm:text-right">
             {resource.is_external_link ? 'Opens external link' : 'PDF · free forever'}
           </span>
         </div>
@@ -142,7 +132,7 @@ export default function ResourceCard({
             <button
               type="button"
               onClick={onClose}
-              className="absolute right-3 top-3 inline-flex h-8 items-center justify-center rounded-lg px-2.5 text-[11px] font-bold text-ink-500 transition hover:bg-white/70 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="absolute right-3 top-3 inline-flex h-8 items-center justify-center rounded-lg px-2.5 text-[11px] font-normal text-ink-500 transition hover:bg-white/70 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               aria-label="Dismiss tutor suggestion"
             >
               Close
@@ -150,33 +140,33 @@ export default function ResourceCard({
           ) : null}
 
           {bridgeLoading ? (
-            <div className="flex items-center gap-2.5 pr-8 text-xs font-bold text-saffron-900">
+            <div className="flex items-center gap-2.5 pr-8 text-xs font-normal text-saffron-900">
               <Spinner className="h-4 w-4 text-saffron-700" />
               Checking if {uploaderFirstName} offers tutoring for {resource.course_name}…
             </div>
           ) : (
             <div className="pr-8">
-              <span className="inline-flex items-center rounded-md border-l-2 border-saffron-500 bg-white/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-saffron-800 ring-1 ring-inset ring-saffron-300/70">
+              <span className="inline-flex items-center rounded-md border-l-2 border-saffron-500 bg-white/80 px-2.5 py-1 text-[10px] font-normal uppercase tracking-[0.12em] text-saffron-800 ring-1 ring-inset ring-saffron-300/70">
                 Need a little extra help?
               </span>
 
-              <p className="mt-2.5 text-[13px] font-semibold leading-6 text-ink-700 sm:text-sm">
+              <p className="mt-2.5 text-[13px] font-normal leading-6 text-ink-700 sm:text-sm">
                 Uploaded by{' '}
                 <Link
                   to={`/students/${uploader.id}`}
-                  className="font-extrabold text-ink-900 underline decoration-saffron-400 decoration-2 underline-offset-2 hover:text-brand-700"
+                  className="font-normal text-ink-900 underline decoration-saffron-400 decoration-2 underline-offset-2 hover:text-brand-700"
                 >
                   {uploaderName}
                 </Link>{' '}
                 ({uploader.university || resource.university}
                 {verifiedLabel}) — Need help understanding {resource.course_name}?
               </p>
-              <p className="mt-1 text-[15px] font-extrabold leading-snug tracking-tight text-ink-900 sm:text-base">
+              <p className="mt-1 text-[15px] font-normal leading-snug tracking-tight text-ink-900 sm:text-base">
                 Book a 1-on-1 Session or Crash Course with {uploaderFirstName}
               </p>
 
               <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                <Link to={`/listings/${bridge.id}`} className={btnPrimary}>
+                <Link to={`/listings/${bridge.id}`} className={cn(btnPrimary, '!font-normal')}>
                   Book with {uploaderFirstName}
                 </Link>
                 {whatsappUrl ? (
@@ -184,22 +174,22 @@ export default function ResourceCard({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={btnWhatsApp}
+                    className={cn(btnWhatsApp, '!font-normal')}
                   >
                     Ask on WhatsApp
                   </a>
                 ) : null}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-ink-500">
-                <span className="font-extrabold text-ink-700">{bridge.title}</span>
+              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-normal text-ink-500">
+                <span className="font-normal text-ink-700">{bridge.title}</span>
                 <span aria-hidden="true">·</span>
-                <span>{formatPKR(bridge.price)}</span>
+                <span className="font-bold">{formatPKR(bridge.price)}</span>
                 {bridge.rate_type ? (
                   <span>· {getRateTypeLabel(bridge.rate_type)}</span>
                 ) : null}
                 {bridge.offers_free_demo ? (
-                  <span className="inline-flex items-center rounded-md bg-saffron-400 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-950">
+                  <span className="inline-flex items-center rounded-md bg-saffron-400 px-2 py-1 text-[10px] font-normal uppercase tracking-[0.06em] text-ink-950">
                     Free 15-min Demo
                   </span>
                 ) : null}

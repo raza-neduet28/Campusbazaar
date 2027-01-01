@@ -21,16 +21,6 @@ import TopContributorBadge from './TopContributorBadge';
 import UniversityBadge from './UniversityBadge';
 import VerifiedBadge from './VerifiedBadge';
 
-function categoryMonogram(category) {
-  const words = String(category || 'Request')
-    .replace(/&/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
-  if (words.length === 0) return 'CB';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return `${words[0][0]}${words[1][0]}`.toUpperCase();
-}
-
 export default function RequestCard({ request, currentProfile, preview = false }) {
   const owner = request.owner || {};
   const meta = getCategoryMeta(request.category);
@@ -51,13 +41,16 @@ export default function RequestCard({ request, currentProfile, preview = false }
   let action = null;
   if (preview) {
     action = (
-      <span className={cn(btnWhatsAppSoft, 'w-full sm:w-auto')}>
+      <span className={cn(btnWhatsAppSoft, 'w-full !font-normal sm:w-auto')}>
         {helpLabel}
       </span>
     );
   } else if (isOwner) {
     action = (
-      <Link to={`/requests/${request.id}`} className={cn(btnSecondary, 'w-full sm:w-auto')}>
+      <Link
+        to={`/requests/${request.id}`}
+        className={cn(btnSecondary, 'w-full !font-normal sm:w-auto')}
+      >
         View request
       </Link>
     );
@@ -67,20 +60,27 @@ export default function RequestCard({ request, currentProfile, preview = false }
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(btnWhatsApp, 'w-full sm:w-auto')}
+        className={cn(btnWhatsApp, 'w-full !font-normal sm:w-auto')}
       >
         {helpLabel}
       </a>
     );
   } else if (needsVerification) {
     action = (
-      <Link to="/profile#verification" className={cn(btnSecondary, 'w-full sm:w-auto')}>
+      <Link
+        to="/profile#verification"
+        className={cn(btnSecondary, 'w-full !font-normal sm:w-auto')}
+      >
         Verify to Help
       </Link>
     );
   } else {
     action = (
-      <button type="button" disabled className={cn(btnWhatsApp, 'w-full sm:w-auto')}>
+      <button
+        type="button"
+        disabled
+        className={cn(btnWhatsApp, 'w-full !font-normal sm:w-auto')}
+      >
         {isOpen ? 'WhatsApp unavailable' : 'Request closed'}
       </button>
     );
@@ -96,35 +96,25 @@ export default function RequestCard({ request, currentProfile, preview = false }
       )}
     >
       <div className="flex items-start gap-3.5">
-        <div
-          className={cn(
-            'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-extrabold tracking-tight text-white shadow-sm',
-            meta.art,
-          )}
-          aria-hidden="true"
-        >
-          {categoryMonogram(categoryLabel)}
-        </div>
-
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className={cn(chipClass, meta.chip)}>{categoryLabel}</span>
-            <UniversityBadge university={request.university} />
+            <span className={cn(chipClass, meta.chip, '!font-normal')}>{categoryLabel}</span>
+            <UniversityBadge university={request.university} className="!font-normal" />
             {!isOpen && !preview ? (
-              <span className="inline-flex items-center rounded-md bg-ink-100 px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-ink-600">
+              <span className="inline-flex items-center rounded-md bg-ink-100 px-2 py-1 text-[10px] font-normal uppercase leading-none tracking-[0.08em] text-ink-600">
                 Fulfilled
               </span>
             ) : null}
           </div>
 
           {preview ? (
-            <h3 className="mt-2 font-open-sans text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900">
+            <h3 className="mt-2 font-open-sans text-[15px] font-normal leading-snug tracking-[-0.01em] text-ink-900">
               {request.title || 'Your request title will appear here'}
             </h3>
           ) : (
             <Link
               to={`/requests/${request.id}`}
-              className="mt-2 block rounded-sm font-open-sans text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 transition-colors hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="mt-2 block rounded-sm font-open-sans text-[15px] font-normal leading-snug tracking-[-0.01em] text-ink-900 transition-colors hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               {request.title}
             </Link>
@@ -132,23 +122,23 @@ export default function RequestCard({ request, currentProfile, preview = false }
 
           <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
             {freeNote ? (
-              <span className="inline-flex items-center rounded-md border-l-2 border-brand-500 bg-brand-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-brand-800">
+              <span className="inline-flex items-center rounded-md border-l-2 border-brand-500 bg-brand-50 px-2.5 py-1 text-[10px] font-normal uppercase tracking-[0.08em] text-brand-800">
                 Free note request
               </span>
             ) : (
-              <span className="inline-flex items-baseline gap-1.5 rounded-md border-l-2 border-saffron-500 bg-saffron-50 px-2.5 py-1 font-open-sans text-[10px] font-extrabold uppercase tracking-[0.08em] text-saffron-800">
+              <span className="inline-flex items-baseline gap-1.5 rounded-md border-l-2 border-saffron-500 bg-saffron-50 px-2.5 py-1 font-open-sans text-[10px] font-normal uppercase tracking-[0.08em] text-saffron-800">
                 Budget
-                <span className="text-sm font-extrabold normal-case tracking-tight text-saffron-900">
+                <span className="text-sm font-bold normal-case tracking-tight text-saffron-900">
                   {formatPKR(request.budget)}
                 </span>
               </span>
             )}
             {tutoring && request.rate_type ? (
-              <span className="text-[11px] font-semibold text-ink-500">
+              <span className="text-[11px] font-normal text-ink-500">
                 {getRateTypeLabel(request.rate_type)}
               </span>
             ) : null}
-            <span className="font-open-sans text-[11px] font-medium text-ink-400">
+            <span className="font-open-sans text-[11px] font-normal text-ink-400">
               {formatRelativeTime(request.created_at) || 'Just now'}
             </span>
           </div>
@@ -164,7 +154,7 @@ export default function RequestCard({ request, currentProfile, preview = false }
           {subjects.map((subject) => (
             <span
               key={subject}
-              className="inline-flex items-center rounded-md border border-brand-100 bg-brand-50/70 px-2 py-1 text-[11px] font-bold text-brand-800"
+              className="inline-flex items-center rounded-md border border-brand-100 bg-brand-50/70 px-2 py-1 text-[11px] font-normal text-brand-800"
             >
               {subject}
             </span>
@@ -183,11 +173,19 @@ export default function RequestCard({ request, currentProfile, preview = false }
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-xs font-bold text-ink-800">
+                <span className="truncate text-xs font-normal text-ink-800">
                   {owner.full_name || 'CampusBazaar student'}
                 </span>
-                <VerifiedBadge verified={owner.is_verified} compact className="shrink-0" />
-                <TopContributorBadge contributorPoints={owner.contributor_points} compact className="shrink-0" />
+                <VerifiedBadge
+                  verified={owner.is_verified}
+                  compact
+                  className="shrink-0 !font-normal"
+                />
+                <TopContributorBadge
+                  contributorPoints={owner.contributor_points}
+                  compact
+                  className="shrink-0 !font-normal"
+                />
               </div>
               <p className="mt-0.5 font-open-sans text-[11px] text-ink-400">
                 {owner.university || request.university} student

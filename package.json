@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/open-sans": "^6.0.2",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
     "@supabase/supabase-js": "^2.49.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",

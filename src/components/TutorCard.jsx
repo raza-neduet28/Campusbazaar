@@ -34,38 +34,42 @@ export default function TutorCard({ listing, preview = false }) {
     <>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 group-hover:text-brand-700">
+          <p className="truncate text-[15px] font-normal leading-snug tracking-[-0.01em] text-ink-900 group-hover:text-brand-700">
             {owner.full_name || 'CampusBazaar tutor'}
           </p>
-          <p className="mt-0.5 truncate font-open-sans text-xs font-semibold text-ink-500">
+          <p className="mt-0.5 truncate font-open-sans text-xs font-normal text-ink-500">
             {listing.university} campus
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <VerifiedBadge verified={owner.is_verified} />
-            <TopContributorBadge contributorPoints={owner.contributor_points} compact />
+            <VerifiedBadge verified={owner.is_verified} className="!font-normal" />
+            <TopContributorBadge
+              contributorPoints={owner.contributor_points}
+              compact
+              className="!font-normal"
+            />
           </div>
         </div>
 
         {ratingCount > 0 ? (
           <span
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-saffron-200 bg-saffron-50 px-2 py-1 font-open-sans text-[11px] font-extrabold text-ink-800"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-saffron-200 bg-saffron-50 px-2 py-1 font-open-sans text-[11px] font-normal text-ink-800"
             title={`${rating.toFixed(1)} average from ${ratingCount} review${ratingCount === 1 ? '' : 's'}`}
           >
             {rating.toFixed(1)}
           </span>
         ) : (
-          <span className="inline-flex shrink-0 items-center rounded-md border border-ink-100 bg-ink-50 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink-500">
+          <span className="inline-flex shrink-0 items-center rounded-md border border-ink-100 bg-ink-50 px-2 py-1 text-[10px] font-normal uppercase tracking-[0.08em] text-ink-500">
             New tutor
           </span>
         )}
       </div>
 
       <div className="mt-4">
-        <h3 className="line-clamp-2 min-h-[2.7rem] font-open-sans text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-brand-700">
+        <h3 className="line-clamp-2 min-h-[2.7rem] font-open-sans text-[15px] font-normal leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-brand-700">
           {listing.title}
         </h3>
         {ratingCount > 0 ? (
-          <p className="mt-1 text-[11px] font-semibold text-ink-400">
+          <p className="mt-1 text-[11px] font-normal text-ink-400">
             {ratingCount} review{ratingCount === 1 ? '' : 's'}
           </p>
         ) : null}
@@ -76,13 +80,13 @@ export default function TutorCard({ listing, preview = false }) {
           {subjects.map((subject) => (
             <span
               key={subject}
-              className="inline-flex items-center rounded-md border border-brand-100 bg-brand-50/70 px-2 py-1 text-[11px] font-bold text-brand-800"
+              className="inline-flex items-center rounded-md border border-brand-100 bg-brand-50/70 px-2 py-1 text-[11px] font-normal text-brand-800"
             >
               {subject}
             </span>
           ))}
           {extraSubjects > 0 ? (
-            <span className="inline-flex items-center rounded-md border border-ink-100 bg-white px-2 py-1 text-[11px] font-bold text-ink-500">
+            <span className="inline-flex items-center rounded-md border border-ink-100 bg-white px-2 py-1 text-[11px] font-normal text-ink-500">
               +{extraSubjects} more
             </span>
           ) : null}
@@ -91,12 +95,12 @@ export default function TutorCard({ listing, preview = false }) {
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {rateTypeLabel ? (
-          <span className="inline-flex items-center rounded-md bg-ink-900 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-white">
+          <span className="inline-flex items-center rounded-md bg-ink-900 px-2 py-1 text-[10px] font-normal uppercase tracking-[0.08em] text-white">
             {rateTypeLabel}
           </span>
         ) : null}
         {modeLabel ? (
-          <span className="inline-flex items-center rounded-md border border-ink-200 bg-white px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink-600">
+          <span className="inline-flex items-center rounded-md border border-ink-200 bg-white px-2 py-1 text-[10px] font-normal uppercase tracking-[0.08em] text-ink-600">
             {modeLabel.replace(' (Online & On-Campus)', '')}
           </span>
         ) : null}
@@ -105,15 +109,15 @@ export default function TutorCard({ listing, preview = false }) {
       <div className="mt-auto flex items-end justify-between gap-3 border-t border-ink-100 pt-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-1.5">
-            <p className="font-open-sans text-[1.35rem] font-extrabold leading-none tracking-tight text-ink-900">
+            <p className="font-open-sans text-[1.35rem] font-bold leading-none tracking-tight text-ink-900">
               {formatPKR(listing.price)}
             </p>
             {rateSuffix ? (
-              <span className="text-[11px] font-semibold text-ink-500">{rateSuffix}</span>
+              <span className="text-[11px] font-normal text-ink-500">{rateSuffix}</span>
             ) : null}
           </div>
         </div>
-        <span className="inline-flex shrink-0 items-center rounded-lg bg-gradient-to-b from-brand-600 to-brand-800 px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_4px_rgba(9,35,26,0.3)]">
+        <span className="inline-flex shrink-0 items-center rounded-lg bg-gradient-to-b from-brand-600 to-brand-800 px-2.5 py-1.5 text-[10px] font-normal uppercase tracking-[0.08em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_4px_rgba(9,35,26,0.3)]">
           View tutor
         </span>
       </div>
@@ -121,10 +125,10 @@ export default function TutorCard({ listing, preview = false }) {
       {listing.offers_free_demo ? (
         <div className="mt-3 flex items-center gap-2 rounded-lg border border-saffron-300/70 bg-gradient-to-r from-saffron-50 to-saffron-100/60 px-2.5 py-2">
           <span className="h-2 w-2 shrink-0 rounded-[2px] bg-saffron-500" aria-hidden="true" />
-          <span className="text-[11px] font-extrabold tracking-tight text-saffron-900">
+          <span className="text-[11px] font-normal tracking-tight text-saffron-900">
             Free 15-min Demo
           </span>
-          <span className="ml-auto text-[10px] font-semibold text-saffron-800/70">
+          <span className="ml-auto text-[10px] font-normal text-saffron-800/70">
             try before booking
           </span>
         </div>

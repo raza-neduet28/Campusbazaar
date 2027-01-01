@@ -50,7 +50,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Arial', 'Helvetica', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'Arial', 'Helvetica', 'sans-serif'],
         'open-sans': ['"Open Sans Variable"', '"Open Sans"', 'Arial', 'Helvetica', 'sans-serif'],
       },
       boxShadow: {
