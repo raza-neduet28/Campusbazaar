@@ -1,24 +1,23 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { cn } from '../lib/helpers';
 
 const ToastContext = createContext(null);
 
 const TOAST_STYLES = {
   success: {
-    icon: CircleCheck,
-    iconWrap: 'bg-brand-50 text-brand-600',
+    label: 'Success',
+    labelClass: 'text-brand-700',
     bar: 'bg-brand-500',
   },
   error: {
-    icon: CircleAlert,
-    iconWrap: 'bg-rose-50 text-rose-600',
+    label: 'Error',
+    labelClass: 'text-rose-700',
     bar: 'bg-rose-500',
   },
   info: {
-    icon: Info,
-    iconWrap: 'bg-sky-50 text-sky-600',
+    label: 'Info',
+    labelClass: 'text-sky-700',
     bar: 'bg-sky-500',
   },
 };
@@ -65,24 +64,18 @@ export function ToastProvider({ children }) {
         >
           {toasts.map((toast) => {
             const style = TOAST_STYLES[toast.type] || TOAST_STYLES.info;
-            const Icon = style.icon;
             return (
               <div
                 key={toast.id}
                 role="status"
-                className="pointer-events-auto relative flex w-full max-w-sm animate-toast-in items-start gap-3 overflow-hidden rounded-2xl border border-ink-100 bg-white/95 p-3.5 pr-10 shadow-soft backdrop-blur"
+                className="pointer-events-auto relative flex w-full max-w-sm animate-toast-in items-start overflow-hidden rounded-2xl border border-ink-100 bg-white/95 p-3.5 pl-5 pr-14 shadow-soft backdrop-blur"
               >
                 <span className={cn('absolute inset-y-0 left-0 w-1', style.bar)} aria-hidden="true" />
-                <span
-                  className={cn(
-                    'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
-                    style.iconWrap,
-                  )}
-                >
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
-                </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold leading-5 text-ink-900">{toast.title}</p>
+                  <p className={cn('text-[10px] font-bold uppercase tracking-[0.12em]', style.labelClass)}>
+                    {style.label}
+                  </p>
+                  <p className="mt-0.5 text-sm font-bold leading-5 text-ink-900">{toast.title}</p>
                   {toast.message ? (
                     <p className="mt-0.5 break-words text-xs leading-5 text-ink-500">{toast.message}</p>
                   ) : null}
@@ -90,10 +83,10 @@ export function ToastProvider({ children }) {
                 <button
                   type="button"
                   onClick={() => dismiss(toast.id)}
-                  className="absolute right-2.5 top-2.5 rounded-lg p-1.5 text-ink-400 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="absolute right-2.5 top-2.5 rounded-lg px-2 py-1 text-[11px] font-bold text-ink-500 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                   aria-label="Dismiss notification"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
+                  Close
                 </button>
               </div>
             );

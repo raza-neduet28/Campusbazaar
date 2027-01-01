@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, X } from 'lucide-react';
 import { cn } from '../lib/helpers';
 import { btnDanger, btnPrimary, btnSecondary } from '../lib/styles';
 import { Spinner } from './Loader';
@@ -60,26 +59,15 @@ export default function ConfirmDialog({
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-400 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
+          className="absolute right-4 top-4 inline-flex h-9 items-center justify-center rounded-xl px-2.5 text-xs font-bold text-ink-500 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
           aria-label="Close dialog"
         >
-          <X className="h-[18px] w-[18px]" aria-hidden="true" />
+          Close
         </button>
-
-        <div
-          className={cn(
-            'flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ring-inset',
-            danger
-              ? 'bg-rose-50 text-rose-600 ring-rose-100'
-              : 'bg-brand-50 text-brand-700 ring-brand-100',
-          )}
-        >
-          <AlertTriangle className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-        </div>
 
         <h2
           id="confirm-dialog-title"
-          className="mt-4 pr-8 text-lg font-extrabold tracking-tight text-ink-900"
+          className="pr-16 text-lg font-extrabold tracking-tight text-ink-900"
         >
           {title}
         </h2>

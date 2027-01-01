@@ -1,28 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  Award,
-  BadgeCheck,
-  BookOpen,
-  ChevronDown,
-  Download,
-  ExternalLink,
-  FileText,
-  GraduationCap,
-  ImagePlus,
-  Info,
-  LibraryBig,
-  Link2,
-  Megaphone,
-  Plus,
-  RotateCcw,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Trash2,
-  UploadCloud,
-} from 'lucide-react';
-import Avatar from '../components/Avatar';
 import ListingCard from '../components/ListingCard';
 import RequestCard from '../components/RequestCard';
 import { Spinner } from '../components/Loader';
@@ -80,19 +57,16 @@ const POST_TYPES = [
     value: 'listing',
     label: 'Sell / Offer Service',
     sub: 'Marketplace & Tutors',
-    icon: ShoppingBag,
   },
   {
     value: 'resource',
     label: 'Share Free Resource',
     sub: 'Study Vault · 100% free',
-    icon: LibraryBig,
   },
   {
     value: 'request',
     label: 'Post a Request',
     sub: 'Wanted Board · Paid or Free',
-    icon: Megaphone,
   },
 ];
 
@@ -147,7 +121,6 @@ function getRequestKindFromSearchParams(searchParams) {
 
 function ResourcePreviewCard({ resource }) {
   const meta = getResourceTypeMeta(resource.resource_type);
-  const Icon = meta.icon;
   const uploader = resource.uploader || {};
 
   return (
@@ -155,12 +128,12 @@ function ResourcePreviewCard({ resource }) {
       <div className="flex gap-3.5 p-4">
         <span
           className={cn(
-            'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-sm',
+            'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm',
             meta.art,
           )}
           aria-hidden="true"
         >
-          <Icon className="h-5 w-5" strokeWidth={2.2} />
+          {resource.is_external_link ? 'Link' : 'PDF'}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -183,10 +156,7 @@ function ResourcePreviewCard({ resource }) {
             {resource.title}
           </h3>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[11px] font-semibold text-ink-600">
-            <span className="inline-flex items-center gap-1">
-              <BookOpen className="h-3 w-3 text-brand-600" aria-hidden="true" />
-              {resource.course_name}
-            </span>
+            <span className="inline-flex items-center gap-1">{resource.course_name}</span>
             <span className="text-ink-300" aria-hidden="true">
               ·
             </span>
@@ -198,7 +168,6 @@ function ResourcePreviewCard({ resource }) {
         </div>
       </div>
       <div className="flex items-center gap-2 border-t border-ink-50 px-4 py-3">
-        <Avatar name={uploader.full_name} seed={uploader.id} size="xs" />
         <span className="min-w-0 flex-1 truncate text-[11px] font-extrabold text-ink-700">
           {uploader.full_name || 'Your name'}
         </span>
@@ -208,11 +177,6 @@ function ResourcePreviewCard({ resource }) {
       <div className="flex items-center justify-between gap-2 border-t border-ink-50 bg-cream-50/70 px-4 py-2.5">
         <span className="text-[10px] font-bold text-ink-400">100% Free · 0 downloads</span>
         <span className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-2.5 py-1.5 text-[10px] font-extrabold text-white">
-          {resource.is_external_link ? (
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          ) : (
-            <Download className="h-3 w-3" aria-hidden="true" />
-          )}
           Open / Download
         </span>
       </div>
@@ -994,20 +958,12 @@ export default function CreatePost() {
         >
           {POST_TYPES.map((option) => {
             const active = postType === option.value;
-            const Icon = option.icon;
             const activeShell =
               option.value === 'listing'
                 ? 'bg-brand-600 text-white shadow-[0_10px_24px_-12px_rgba(24,94,67,0.8)]'
                 : option.value === 'resource'
                   ? 'bg-brand-900 text-white shadow-[0_10px_24px_-12px_rgba(9,35,26,0.8)]'
                   : 'bg-ink-900 text-white shadow-[0_10px_24px_-12px_rgba(13,19,16,0.8)]';
-            const iconShell = active
-              ? option.value === 'listing'
-                ? 'bg-white/15 text-white'
-                : 'bg-saffron-400 text-ink-950'
-              : option.value === 'request'
-                ? 'bg-saffron-50 text-saffron-800'
-                : 'bg-brand-50 text-brand-700';
             return (
               <button
                 key={option.value}
@@ -1016,18 +972,10 @@ export default function CreatePost() {
                 aria-selected={active}
                 onClick={() => switchType(option.value)}
                 className={cn(
-                  'flex min-h-[62px] select-none items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:px-3.5',
+                  'flex min-h-[62px] select-none items-center rounded-xl px-3 py-2.5 text-left transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:px-3.5',
                   active ? activeShell : 'text-ink-600 hover:bg-cream-100',
                 )}
               >
-                <span
-                  className={cn(
-                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-                    iconShell,
-                  )}
-                >
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
-                </span>
                 <span className="min-w-0">
                   <span className="block text-[13px] font-extrabold leading-tight">
                     {option.label}
@@ -1057,17 +1005,14 @@ export default function CreatePost() {
                   value: 'paid',
                   label: 'Paid Item / Tutor Request',
                   sub: 'Offer a budget for books, kits, services or tutoring',
-                  icon: ShoppingBag,
                 },
                 {
                   value: 'free_note',
                   label: 'Free Note Request',
                   sub: 'Ask for free notes, past papers or lab manuals',
-                  icon: LibraryBig,
                 },
               ].map((option) => {
                 const active = requestKind === option.value;
-                const Icon = option.icon;
                 return (
                   <button
                     key={option.value}
@@ -1083,18 +1028,6 @@ export default function CreatePost() {
                         : 'bg-cream-50 text-ink-600 hover:bg-cream-100',
                     )}
                   >
-                    <span
-                      className={cn(
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                        active
-                          ? 'bg-white/15 text-white'
-                          : option.value === 'free_note'
-                            ? 'bg-brand-50 text-brand-700'
-                            : 'bg-saffron-50 text-saffron-800',
-                      )}
-                    >
-                      <Icon className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
-                    </span>
                     <span className="min-w-0">
                       <span className="block text-xs font-extrabold leading-tight">
                         {option.label}
@@ -1120,24 +1053,19 @@ export default function CreatePost() {
         <form onSubmit={handleSubmit} noValidate className={cn(cardClass, 'overflow-hidden')}>
           {/* Section 1 — basics */}
           <div className="p-5 sm:p-7">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                <Sparkles className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-sm font-extrabold tracking-tight text-ink-900">
-                  The basics
-                </h2>
-                <p className="text-[11px] text-ink-400">
-                  {isResource
-                    ? 'What are you sharing?'
-                    : isListing
-                      ? 'What are you offering?'
-                      : isFreeNote
-                        ? 'What free notes are you looking for?'
-                        : 'What are you looking for?'}
-                </p>
-              </div>
+            <div>
+              <h2 className="text-sm font-extrabold tracking-tight text-ink-900">
+                The basics
+              </h2>
+              <p className="text-[11px] text-ink-400">
+                {isResource
+                  ? 'What are you sharing?'
+                  : isListing
+                    ? 'What are you offering?'
+                    : isFreeNote
+                      ? 'What free notes are you looking for?'
+                      : 'What are you looking for?'}
+              </p>
             </div>
 
             <div className="mt-5 space-y-4">
@@ -1195,11 +1123,6 @@ export default function CreatePost() {
                             </option>
                           ))}
                         </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                          strokeWidth={2.2}
-                          aria-hidden="true"
-                        />
                       </div>
                       <FieldError id="post-university-error" message={errors.university} />
                     </div>
@@ -1260,11 +1183,6 @@ export default function CreatePost() {
                             </option>
                           ))}
                         </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                          strokeWidth={2.2}
-                          aria-hidden="true"
-                        />
                       </div>
                       <FieldError id="post-semester-error" message={errors.semester} />
                     </div>
@@ -1298,11 +1216,6 @@ export default function CreatePost() {
                             </option>
                           ))}
                         </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                          strokeWidth={2.2}
-                          aria-hidden="true"
-                        />
                       </div>
                       <FieldError id="post-resource-type-error" message={errors.resourceType} />
                     </div>
@@ -1343,7 +1256,6 @@ export default function CreatePost() {
                       {isFreeNote ? (
                         <>
                           <div className="flex min-h-[42px] items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-sm font-extrabold text-brand-800">
-                            <LibraryBig className="h-4 w-4 shrink-0" aria-hidden="true" />
                             Free Notes
                           </div>
                           <p className={helpClass}>
@@ -1379,11 +1291,6 @@ export default function CreatePost() {
                                 ),
                               )}
                             </select>
-                            <ChevronDown
-                              className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                              strokeWidth={2.2}
-                              aria-hidden="true"
-                            />
                           </div>
                           <FieldError id="post-category-error" message={errors.category} />
                         </>
@@ -1419,11 +1326,6 @@ export default function CreatePost() {
                             </option>
                           ))}
                         </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                          strokeWidth={2.2}
-                          aria-hidden="true"
-                        />
                       </div>
                       <FieldError id="post-university-error" message={errors.university} />
                     </div>
@@ -1477,10 +1379,6 @@ export default function CreatePost() {
                     </div>
                   ) : (
                     <div className="flex items-start gap-2.5 rounded-2xl border border-brand-100 bg-brand-50/70 p-3.5">
-                      <Sparkles
-                        className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
-                        aria-hidden="true"
-                      />
                       <p className="text-[11px] leading-5 text-brand-900">
                         <span className="font-extrabold">Free Note Request:</span> budget is
                         automatically Rs. 0. Ask for notes, past papers, slides or lab manuals —
@@ -1497,9 +1395,6 @@ export default function CreatePost() {
           {isTutoring ? (
             <div className="border-t border-ink-50 bg-gradient-to-br from-brand-50/80 via-white to-saffron-50/40 p-5 sm:p-7">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-                  <GraduationCap className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                </span>
                 <div>
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
                     Peer Tutoring
@@ -1569,11 +1464,6 @@ export default function CreatePost() {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown
-                        className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                        strokeWidth={2.2}
-                        aria-hidden="true"
-                      />
                     </div>
                     <FieldError id="post-rate-type-error" message={errors.rateType} />
                   </div>
@@ -1606,11 +1496,6 @@ export default function CreatePost() {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown
-                        className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                        strokeWidth={2.2}
-                        aria-hidden="true"
-                      />
                     </div>
                     <FieldError id="post-mode-error" message={errors.mode} />
                   </div>
@@ -1647,9 +1532,6 @@ export default function CreatePost() {
           {isResource ? (
             <div className="border-t border-ink-50 bg-gradient-to-br from-brand-50/70 via-white to-saffron-50/40 p-5 sm:p-7">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-900 text-saffron-300 shadow-sm">
-                  <UploadCloud className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                </span>
                 <div>
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
                     Study Vault file
@@ -1684,7 +1566,6 @@ export default function CreatePost() {
                       'cursor-not-allowed opacity-50',
                   )}
                 >
-                  <FileText className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                   Upload PDF
                 </button>
                 <button
@@ -1701,7 +1582,6 @@ export default function CreatePost() {
                     submitting && 'cursor-not-allowed opacity-50',
                   )}
                 >
-                  <Link2 className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                   Paste Drive / YouTube Link
                 </button>
               </div>
@@ -1722,9 +1602,6 @@ export default function CreatePost() {
                     <div className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2 p-3.5">
                         <div className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-100">
-                            <FileText className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-                          </span>
                           <div className="min-w-0">
                             <p className="truncate text-xs font-extrabold text-ink-800">
                               {pdfFile.name}
@@ -1753,7 +1630,6 @@ export default function CreatePost() {
                               'min-h-[38px] px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700',
                             )}
                           >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Remove
                           </button>
                         </div>
@@ -1782,10 +1658,7 @@ export default function CreatePost() {
                           : 'border-ink-200 bg-white/70 hover:border-brand-300 hover:bg-brand-50/40',
                       )}
                     >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 shadow-sm ring-1 ring-brand-100">
-                        <FileText className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                      </span>
-                      <span className="mt-3 text-sm font-extrabold text-ink-800">
+                      <span className="text-sm font-extrabold text-ink-800">
                         {pdfDragging ? 'Drop the PDF here' : 'Click to upload or drag a PDF'}
                       </span>
                       <span className="mt-1 text-[11px] leading-5 text-ink-400">
@@ -1808,12 +1681,7 @@ export default function CreatePost() {
                       ? 'YouTube Playlist URL'
                       : 'Google Drive / resource URL'}
                   </label>
-                  <div className="relative">
-                    <Link2
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                      strokeWidth={2.1}
-                      aria-hidden="true"
-                    />
+                  <div>
                     <input
                       id="post-resource-link"
                       type="url"
@@ -1835,11 +1703,7 @@ export default function CreatePost() {
                       aria-describedby={
                         errors.resourceLink ? 'post-resource-link-error' : 'post-resource-link-help'
                       }
-                      className={cn(
-                        inputClass,
-                        'pl-10',
-                        errors.resourceLink && inputErrorClass,
-                      )}
+                      className={cn(inputClass, errors.resourceLink && inputErrorClass)}
                     />
                   </div>
                   <FieldError id="post-resource-link-error" message={errors.resourceLink} />
@@ -1856,20 +1720,15 @@ export default function CreatePost() {
 
           {/* Section 3 — description + optional photo */}
           <div className="border-t border-ink-50 p-5 sm:p-7">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                <Info className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-sm font-extrabold tracking-tight text-ink-900">
-                  {isMarketplaceListing ? 'Description & photo' : 'Description & details'}
-                </h2>
-                <p className="text-[11px] text-ink-400">
-                  {isResource
-                    ? 'Help students know what’s inside and which topics it covers.'
-                    : 'Give classmates the details they need to say yes.'}
-                </p>
-              </div>
+            <div>
+              <h2 className="text-sm font-extrabold tracking-tight text-ink-900">
+                {isMarketplaceListing ? 'Description & photo' : 'Description & details'}
+              </h2>
+              <p className="text-[11px] text-ink-400">
+                {isResource
+                  ? 'Help students know what’s inside and which topics it covers.'
+                  : 'Give classmates the details they need to say yes.'}
+              </p>
             </div>
 
             <div className="mt-5 space-y-4">
@@ -1903,10 +1762,6 @@ export default function CreatePost() {
 
               {isResource ? (
                 <div className="flex items-start gap-2.5 rounded-2xl border border-saffron-200/70 bg-saffron-50 p-3.5">
-                  <Award
-                    className="mt-0.5 h-4 w-4 shrink-0 text-saffron-700"
-                    aria-hidden="true"
-                  />
                   <p className="text-[11px] leading-5 text-saffron-900">
                     <span className="font-extrabold">+10 Contributor Karma</span> is added
                     automatically when you share this resource. Reach 30 points to unlock the Top
@@ -2004,17 +1859,7 @@ export default function CreatePost() {
                             : 'border-ink-200 bg-cream-50/70 hover:border-brand-300 hover:bg-brand-50/40',
                       )}
                     >
-                      <span
-                        className={cn(
-                          'flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-sm ring-1',
-                          errors.image
-                            ? 'text-rose-600 ring-rose-200'
-                            : 'text-brand-700 ring-ink-100',
-                        )}
-                      >
-                        <ImagePlus className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                      </span>
-                      <span className="mt-3 text-sm font-extrabold text-ink-800">
+                      <span className="text-sm font-extrabold text-ink-800">
                         {dragging ? 'Drop the photo here' : 'Click to upload or drag a photo'}
                       </span>
                       <span className="mt-1 text-[11px] leading-5 text-ink-400">
@@ -2030,11 +1875,6 @@ export default function CreatePost() {
           </div>
 
           <div className="flex items-start gap-2.5 border-t border-ink-50 bg-saffron-50/70 px-5 py-3.5 sm:px-7">
-            <ShieldCheck
-              className="mt-0.5 h-4 w-4 shrink-0 text-saffron-700"
-              strokeWidth={2.1}
-              aria-hidden="true"
-            />
             <p className="text-[11px] leading-5 text-saffron-900">
               <span className="font-extrabold">Every new post is reviewed by an admin first.</span>{' '}
               Your {isListing ? 'listing' : isResource ? 'resource' : 'request'} stays visible only
@@ -2059,15 +1899,7 @@ export default function CreatePost() {
               disabled={submitting}
               className={cn(btnPrimary, 'w-full sm:w-auto sm:min-w-[210px]')}
             >
-              {submitting ? (
-                <Spinner />
-              ) : isListing ? (
-                <ShoppingBag className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-              ) : isResource ? (
-                <UploadCloud className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-              ) : (
-                <Megaphone className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-              )}
+              {submitting ? <Spinner /> : null}
               {submitting ? submitBusyLabel : submitLabel}
             </button>
           </div>
@@ -2084,7 +1916,6 @@ export default function CreatePost() {
                 How your {isListing ? 'listing' : isResource ? 'resource' : 'request'} will look
               </h2>
             </div>
-            <RotateCcw className="h-4 w-4 text-ink-300" aria-hidden="true" />
           </div>
 
           <div className="mt-3 min-h-[480px] rounded-3xl border border-ink-100 bg-gradient-to-b from-cream-100 to-cream-50 p-4">
@@ -2104,7 +1935,6 @@ export default function CreatePost() {
 
           {profile?.is_verified ? (
             <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-brand-100 bg-brand-50/70 p-3.5">
-              <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
               <p className="text-[11px] leading-5 text-brand-900">
                 <span className="font-extrabold">Verified Student badge is on.</span> Your posts
                 carry the trust mark automatically.
@@ -2112,7 +1942,6 @@ export default function CreatePost() {
             </div>
           ) : (
             <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-saffron-200/70 bg-saffron-50 p-3.5">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-saffron-700" aria-hidden="true" />
               <p className="text-[11px] leading-5 text-saffron-900">
                 <span className="font-extrabold">Your profile isn’t verified yet.</span> You can
                 still post, but the Verified Student badge won’t show.{' '}
@@ -2129,7 +1958,6 @@ export default function CreatePost() {
 
           {isResource ? (
             <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-saffron-200/70 bg-saffron-50 p-3.5">
-              <Award className="mt-0.5 h-4 w-4 shrink-0 text-saffron-700" aria-hidden="true" />
               <p className="text-[11px] leading-5 text-saffron-900">
                 <span className="font-extrabold">Contributor Karma is on.</span> +10 points for
                 this upload. Reach 30 points to unlock the Top Contributor badge across your

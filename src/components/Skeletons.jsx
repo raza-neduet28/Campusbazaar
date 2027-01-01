@@ -20,7 +20,6 @@ export function ListingCardSkeleton() {
           <Skeleton className="h-5 w-20 rounded-full" />
         </div>
         <div className="flex items-center gap-2 border-t border-ink-50 pt-3">
-          <Skeleton className="h-7 w-7 rounded-full" />
           <Skeleton className="h-3.5 w-28" />
           <Skeleton className="ml-auto h-5 w-20 rounded-full" />
         </div>
@@ -61,12 +60,9 @@ export function RequestCardSkeleton() {
         <Skeleton className="h-3.5 w-4/5" />
       </div>
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-ink-50 pt-4">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-8 w-8 rounded-full" />
-          <div className="space-y-1.5">
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-2.5 w-16" />
-          </div>
+        <div className="space-y-1.5">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-2.5 w-16" />
         </div>
         <Skeleton className="h-11 w-40 rounded-xl" />
       </div>
@@ -120,15 +116,12 @@ export function ProfileSkeleton() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
       <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-card sm:p-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <Skeleton className="h-20 w-20 rounded-full" />
-          <div className="flex-1 space-y-3">
-            <Skeleton className="h-7 w-52" />
-            <Skeleton className="h-4 w-72 max-w-full" />
-            <div className="flex gap-2">
-              <Skeleton className="h-6 w-24 rounded-full" />
-              <Skeleton className="h-6 w-20 rounded-full" />
-            </div>
+        <div className="flex-1 space-y-3">
+          <Skeleton className="h-7 w-52" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+          <div className="flex gap-2">
+            <Skeleton className="h-6 w-24 rounded-full" />
+            <Skeleton className="h-6 w-20 rounded-full" />
           </div>
         </div>
       </div>

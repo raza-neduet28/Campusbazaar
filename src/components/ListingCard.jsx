@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Star } from 'lucide-react';
 import { getCategoryMeta } from '../lib/categoryMeta';
 import {
   cn,
@@ -7,7 +6,6 @@ import {
   getRateTypeLabel,
   isTutoringCategory,
 } from '../lib/helpers';
-import Avatar from './Avatar';
 import { PostImage } from './CategoryArt';
 import TopContributorBadge from './TopContributorBadge';
 import TutorCard from './TutorCard';
@@ -51,21 +49,21 @@ export default function ListingCard({ listing, preview = false }) {
 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-bold text-ink-500">
+          <span className="inline-flex min-w-0 items-center gap-1.5 font-open-sans text-[11px] font-bold text-ink-500">
             <span className={cn('h-1.5 w-1.5 shrink-0 rounded-[2px]', meta.dot)} />
             <span className="truncate">{listing.university} campus</span>
           </span>
           <UniversityBadge university={listing.university} />
         </div>
 
-        <h3 className="mt-2 line-clamp-2 min-h-[2.7rem] text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-brand-700">
+        <h3 className="mt-2 line-clamp-2 min-h-[2.7rem] font-open-sans text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-brand-700">
           {listing.title}
         </h3>
 
         <div className="mb-3 mt-2.5 flex items-end justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-1.5">
-              <p className="text-[1.25rem] font-extrabold leading-none tracking-tight text-ink-900">
+              <p className="font-open-sans text-[1.25rem] font-extrabold leading-none tracking-tight text-ink-900">
                 {formatPKR(listing.price)}
               </p>
               {tutoring && rateLabel ? (
@@ -77,17 +75,15 @@ export default function ListingCard({ listing, preview = false }) {
           </div>
           {ratingCount > 0 ? (
             <span
-              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-saffron-200 bg-saffron-50 px-2 py-1 text-[11px] font-extrabold text-ink-800"
+              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-saffron-200 bg-saffron-50 px-2 py-1 font-open-sans text-[11px] font-extrabold text-ink-800"
               title={`${rating.toFixed(1)} average from ${ratingCount} review${ratingCount === 1 ? '' : 's'}`}
             >
-              <Star className="h-3 w-3 fill-saffron-500 text-saffron-500" aria-hidden="true" />
               {rating.toFixed(1)}
             </span>
           ) : null}
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-ink-50 pt-3">
-          <Avatar name={owner.full_name} seed={owner.id || owner.full_name} size="xs" className="ring-0 shadow-sm" />
           <span className="min-w-0 flex-1 truncate text-xs font-bold text-ink-700">
             {owner.full_name || 'CampusBazaar student'}
           </span>

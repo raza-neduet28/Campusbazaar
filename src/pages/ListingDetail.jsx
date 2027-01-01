@@ -1,16 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock3,
-  FileQuestion,
-  RotateCcw,
-  ShieldAlert,
-  Trash2,
-  XCircle,
-} from 'lucide-react';
-import Avatar from '../components/Avatar';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
@@ -293,13 +282,11 @@ export default function ListingDetail({ kind = 'listing' }) {
     return (
       <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
         <EmptyState
-          icon={FileQuestion}
           title="This post is no longer available"
           description="It may have been sold, fulfilled or removed by its owner. There are plenty of other students on campus — take a look at what’s live."
           action={
             <>
               <Link to={config.backTo} className={btnPrimary}>
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 {config.backLabel}
               </Link>
               <Link to="/create" className={btnSecondary}>
@@ -411,7 +398,6 @@ export default function ListingDetail({ kind = 'listing' }) {
         to={config.backTo}
         className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2 py-1.5 -ml-2 text-sm font-bold text-ink-500 transition hover:bg-white hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
-        <ArrowLeft className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
         {config.backLabel}
       </Link>
 
@@ -423,18 +409,6 @@ export default function ListingDetail({ kind = 'listing' }) {
             isRejected ? 'border-rose-200 bg-rose-50' : 'border-saffron-200/80 bg-saffron-50',
           )}
         >
-          <span
-            className={cn(
-              'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-              isRejected ? 'bg-rose-100 text-rose-700' : 'bg-saffron-100 text-saffron-800',
-            )}
-          >
-            {isRejected ? (
-              <XCircle className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
-            ) : (
-              <Clock3 className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
-            )}
-          </span>
           <div className="min-w-0">
             <p
               className={cn(
@@ -492,12 +466,6 @@ export default function ListingDetail({ kind = 'listing' }) {
           ) : isTutoring ? (
             <div className="relative overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-saffron-50/70 p-5 shadow-card sm:p-6">
               <div className="flex flex-wrap items-center gap-4">
-                <Avatar
-                  name={owner.full_name}
-                  seed={owner.id}
-                  size="xl"
-                  className="shadow-card ring-4 ring-white"
-                />
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
                     Peer tutor
@@ -603,7 +571,7 @@ export default function ListingDetail({ kind = 'listing' }) {
         <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="space-y-4 lg:sticky lg:top-24">
             <div className={cn(cardClass, 'overflow-hidden')}>
-              <div className="border-b border-ink-50 bg-gradient-to-br from-cream-100 via-cream-50 to-white p-5">
+              <div className="border-b border-ink-50 bg-white p-5">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
                     {isRequest ? 'Posted by' : 'Seller'}
@@ -614,7 +582,6 @@ export default function ListingDetail({ kind = 'listing' }) {
                 </div>
 
                 <div className="mt-4 flex items-center gap-3.5">
-                  <Avatar name={owner.full_name} seed={owner.id} size="lg" />
                   <div className="min-w-0">
                     <Link
                       to={`/students/${owner.id}`}
@@ -653,7 +620,7 @@ export default function ListingDetail({ kind = 'listing' }) {
 
               <div className="p-5">
                 {isOwner ? (
-                  <div className="rounded-2xl border-l-2 border-brand-500 bg-cream-100/80 p-4">
+                  <div className="rounded-2xl border-l-2 border-brand-500 bg-white p-4 ring-1 ring-inset ring-ink-100">
                     <p className="text-xs leading-5 text-ink-600">
                       <span className="font-extrabold text-ink-800">This is your post.</span>{' '}
                       {isApproved
@@ -733,9 +700,6 @@ export default function ListingDetail({ kind = 'listing' }) {
         <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-2">
           {isPhysical ? (
             <div className="flex items-start gap-3 rounded-2xl border border-saffron-200/80 bg-saffron-50 p-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-saffron-100 text-saffron-800">
-                <ShieldAlert className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
-              </span>
               <div>
                 <p className="text-[13px] font-bold leading-6 text-saffron-900">
                   Safety Tip: Meet at safe campus spots (Canteen, Library, Admin Block) for
@@ -812,13 +776,7 @@ export default function ListingDetail({ kind = 'listing' }) {
                     disabled={Boolean(actionLoading)}
                     className={cn(isClosed ? btnPrimary : btnSecondary, 'sm:w-auto')}
                   >
-                    {actionLoading === 'status' ? (
-                      <Spinner />
-                    ) : isClosed ? (
-                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    )}
+                    {actionLoading === 'status' ? <Spinner /> : null}
                     {actionLoading === 'status'
                       ? 'Updating…'
                       : isClosed
@@ -836,7 +794,6 @@ export default function ListingDetail({ kind = 'listing' }) {
                   disabled={Boolean(actionLoading)}
                   className={cn(btnDangerSoft, 'sm:w-auto')}
                 >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                   Delete {isRequest ? 'request' : 'listing'}
                 </button>
               </div>

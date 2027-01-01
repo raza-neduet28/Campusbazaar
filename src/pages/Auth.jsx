@@ -1,18 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import {
-  AlertCircle,
-  ArrowRight,
-  Check,
-  Eye,
-  EyeOff,
-  KeyRound,
-  LockKeyhole,
-  Mail,
-  MailCheck,
-  ShieldCheck,
-  UserRound,
-} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { cn, getErrorMessage } from '../lib/helpers';
@@ -79,19 +66,12 @@ const HIGHLIGHTS = [
   },
 ];
 
-function AuthInput({ icon: Icon, rightSlot, error, ...props }) {
+function AuthInput({ rightSlot, error, ...props }) {
   return (
     <div className="relative">
-      {Icon ? (
-        <Icon
-          className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400"
-          strokeWidth={2}
-          aria-hidden="true"
-        />
-      ) : null}
       <input
         {...props}
-        className={cn(inputClass, Icon && 'pl-10', rightSlot && 'pr-11', error && inputErrorClass)}
+        className={cn(inputClass, rightSlot && 'pr-16', error && inputErrorClass)}
       />
       {rightSlot ? (
         <div className="absolute inset-y-0 right-1.5 flex items-center">{rightSlot}</div>
@@ -310,7 +290,6 @@ export default function Auth() {
       : isSignup
         ? 'Create your account'
         : 'Welcome back';
-  const HeaderIcon = isRecovery || isForgot ? KeyRound : isSignup ? UserRound : LockKeyhole;
   const submitIdleLabel = isRecovery
     ? 'Update password'
     : isForgot
@@ -327,7 +306,7 @@ export default function Auth() {
         : 'Signing in…';
 
   return (
-    <div className="min-h-[100dvh] bg-cream-100 lg:grid lg:grid-cols-[1.04fr_0.96fr]">
+    <div className="min-h-[100dvh] bg-white lg:grid lg:grid-cols-[1.04fr_0.96fr]">
       {/* Brand storytelling panel — desktop */}
       <aside className="relative hidden overflow-hidden bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 p-10 lg:flex lg:flex-col xl:p-14">
         <div
@@ -456,10 +435,7 @@ export default function Auth() {
           <div className="rounded-3xl border border-white/70 bg-white p-5 shadow-[0_24px_70px_-30px_rgba(9,35,26,0.45)] sm:p-7">
             {resetSentTo ? (
               <div className="py-2 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
-                  <MailCheck className="h-7 w-7" strokeWidth={1.9} aria-hidden="true" />
-                </div>
-                <h2 className="mt-5 text-xl font-extrabold tracking-tight text-ink-900">
+                <h2 className="text-xl font-extrabold tracking-tight text-ink-900">
                   Check your inbox
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-ink-500">
@@ -478,7 +454,7 @@ export default function Auth() {
                   disabled={resending}
                   className={cn(btnPrimary, 'mt-5 w-full')}
                 >
-                  {resending ? <Spinner /> : <Mail className="h-4 w-4" aria-hidden="true" />}
+                  {resending ? <Spinner /> : null}
                   {resending ? 'Sending…' : 'Resend reset email'}
                 </button>
                 <button
@@ -495,10 +471,7 @@ export default function Auth() {
               </div>
             ) : pendingEmail ? (
               <div className="py-2 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
-                  <MailCheck className="h-7 w-7" strokeWidth={1.9} aria-hidden="true" />
-                </div>
-                <h2 className="mt-5 text-xl font-extrabold tracking-tight text-ink-900">
+                <h2 className="text-xl font-extrabold tracking-tight text-ink-900">
                   Check your inbox
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-ink-500">
@@ -517,7 +490,7 @@ export default function Auth() {
                   disabled={resending}
                   className={cn(btnPrimary, 'mt-5 w-full')}
                 >
-                  {resending ? <Spinner /> : <Mail className="h-4 w-4" aria-hidden="true" />}
+                  {resending ? <Spinner /> : null}
                   {resending ? 'Sending…' : 'Resend confirmation email'}
                 </button>
                 <button
@@ -534,18 +507,13 @@ export default function Auth() {
               </div>
             ) : (
               <>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-600">
-                      {cardEyebrow}
-                    </p>
-                    <h2 className="mt-1 text-[1.55rem] font-extrabold leading-tight tracking-[-0.03em] text-ink-900">
-                      {cardTitle}
-                    </h2>
-                  </div>
-                  <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 sm:flex">
-                    <HeaderIcon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                  </span>
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-600">
+                    {cardEyebrow}
+                  </p>
+                  <h2 className="mt-1 text-[1.55rem] font-extrabold leading-tight tracking-[-0.03em] text-ink-900">
+                    {cardTitle}
+                  </h2>
                 </div>
 
                 {isForgot || isRecovery ? (
@@ -603,11 +571,6 @@ export default function Auth() {
                         : 'bg-brand-50 text-brand-800 ring-1 ring-inset ring-brand-100',
                     )}
                   >
-                    {banner.type === 'error' ? (
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    )}
                     <span>{banner.text}</span>
                   </div>
                 ) : null}
@@ -622,7 +585,6 @@ export default function Auth() {
                         id="auth-full-name"
                         name="fullName"
                         type="text"
-                        icon={UserRound}
                         autoComplete="name"
                         placeholder="e.g. Ayesha Siddiqui"
                         value={form.fullName}
@@ -649,7 +611,6 @@ export default function Auth() {
                       id="auth-email"
                       name="email"
                       type="email"
-                      icon={Mail}
                       inputMode="email"
                       autoComplete="email"
                       placeholder="you@university.edu.pk"
@@ -689,7 +650,6 @@ export default function Auth() {
                       id="auth-password"
                       name="password"
                       type={showPassword ? 'text' : 'password'}
-                      icon={LockKeyhole}
                       autoComplete={isSignup || isRecovery ? 'new-password' : 'current-password'}
                       placeholder={
                         isSignup || isRecovery ? 'At least 8 characters' : 'Your password'
@@ -704,15 +664,11 @@ export default function Auth() {
                         <button
                           type="button"
                           onClick={() => setShowPassword((visible) => !visible)}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-400 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                          className="inline-flex h-9 items-center justify-center rounded-lg px-2.5 text-[11px] font-bold text-ink-500 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
                           tabIndex={-1}
                         >
-                          {showPassword ? (
-                            <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" />
-                          ) : (
-                            <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
-                          )}
+                          {showPassword ? 'Hide' : 'Show'}
                         </button>
                       }
                     />
@@ -733,7 +689,6 @@ export default function Auth() {
                         id="auth-confirm-password"
                         name="confirmPassword"
                         type={showConfirm ? 'text' : 'password'}
-                        icon={LockKeyhole}
                         autoComplete="new-password"
                         placeholder="Re-enter your password"
                         value={form.confirmPassword}
@@ -748,15 +703,11 @@ export default function Auth() {
                           <button
                             type="button"
                             onClick={() => setShowConfirm((visible) => !visible)}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-400 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                            className="inline-flex h-9 items-center justify-center rounded-lg px-2.5 text-[11px] font-bold text-ink-500 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                             aria-label={showConfirm ? 'Hide password' : 'Show password'}
                             tabIndex={-1}
                           >
-                            {showConfirm ? (
-                              <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" />
-                            ) : (
-                              <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
-                            )}
+                            {showConfirm ? 'Hide' : 'Show'}
                           </button>
                         }
                       />
@@ -770,7 +721,6 @@ export default function Auth() {
 
                   {isSignup ? (
                     <div className="flex items-start gap-2.5 rounded-2xl bg-brand-50/80 px-3.5 py-3 text-xs leading-5 text-brand-900 ring-1 ring-inset ring-brand-100">
-                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
                       <span>
                         <span className="font-bold">Get verified instantly</span> with a{' '}
                         <span className="font-bold">.edu.pk</span> university email. Using a
@@ -782,7 +732,6 @@ export default function Auth() {
                   <button type="submit" disabled={submitting} className={cn(btnPrimary, 'w-full')}>
                     {submitting ? <Spinner /> : null}
                     {submitting ? submitBusyLabel : submitIdleLabel}
-                    {!submitting ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
                   </button>
                 </form>
 

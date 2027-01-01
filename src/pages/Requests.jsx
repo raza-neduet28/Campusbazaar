@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import FilterSelect from '../components/FilterSelect';
@@ -251,11 +250,6 @@ export default function Requests() {
               <span className="pointer-events-none absolute left-10 top-2 z-10 text-[9px] font-extrabold uppercase tracking-[0.14em] text-ink-400">
                 Search requests
               </span>
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-ink-400"
-                strokeWidth={2.1}
-                aria-hidden="true"
-              />
               <input
                 type="search"
                 value={searchInput}
@@ -263,7 +257,7 @@ export default function Requests() {
                 placeholder="Tutor, notes, past papers, lab kit…"
                 aria-label="Search requests by title, subject or description"
                 autoComplete="off"
-                className="search-input h-[58px] w-full rounded-xl border border-ink-200 bg-white pb-1.5 pl-10 pr-10 pt-5 text-[13px] font-bold text-ink-900 shadow-sm transition placeholder:font-medium placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                className="search-input h-[58px] w-full rounded-xl border border-ink-200 bg-white pb-1.5 pl-3.5 pr-16 pt-5 text-[13px] font-bold text-ink-900 shadow-sm transition placeholder:font-medium placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
               />
               <span className="absolute inset-y-0 right-3 flex items-center">
                 {searching ? (
@@ -272,10 +266,10 @@ export default function Requests() {
                   <button
                     type="button"
                     onClick={() => setSearchInput('')}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                    className="inline-flex h-8 items-center justify-center rounded-lg px-2 text-[11px] font-bold text-ink-500 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                     aria-label="Clear search"
                   >
-                    <X className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                    Clear
                   </button>
                 ) : null}
               </span>

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { cn } from '../lib/helpers';
 import { btnGhost } from '../lib/styles';
@@ -78,13 +77,13 @@ export default function InstallButton({ compact = false, className }) {
         type="button"
         onClick={handleInstall}
         className={cn(
-          'inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-600 transition hover:bg-white hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+          'inline-flex h-10 items-center justify-center rounded-xl px-2.5 text-xs font-bold text-ink-600 transition hover:bg-white hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
           className,
         )}
         aria-label="Install CampusBazaar app"
         title="Install app"
       >
-        <Download className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
+        Install
       </button>
     );
   }
@@ -96,7 +95,6 @@ export default function InstallButton({ compact = false, className }) {
       className={cn(btnGhost, 'px-3 text-xs', className)}
       title="Install CampusBazaar as an app"
     >
-      <Download className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
       Install app
     </button>
   );

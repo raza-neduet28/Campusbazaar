@@ -1,18 +1,5 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BadgeCheck,
-  Building2,
-  Check,
-  ChevronDown,
-  GraduationCap,
-  LogOut,
-  Phone,
-  ShieldCheck,
-  UserRound,
-} from 'lucide-react';
 import Logo from '../components/Logo';
 import { Spinner } from '../components/Loader';
 import { useAuth } from '../context/AuthContext';
@@ -156,8 +143,8 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-cream-100">
-      <header className="border-b border-ink-100/80 bg-cream-100/85 backdrop-blur-xl">
+    <div className="min-h-[100dvh] bg-white">
+      <header className="border-b border-ink-100/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between px-4 sm:h-[72px] sm:px-6">
           <Logo />
           <div className="flex items-center gap-1.5">
@@ -169,7 +156,6 @@ export default function Onboarding() {
               onClick={handleSignOut}
               className={cn(btnGhost, 'min-h-[38px] px-2.5 text-xs')}
             >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
               Sign out
             </button>
           </div>
@@ -178,10 +164,7 @@ export default function Onboarding() {
 
       <main className="mx-auto w-full max-w-xl px-4 pb-12 pt-7 sm:px-6 sm:pt-10">
         <div className="text-center">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-[0_10px_24px_-10px_rgba(24,94,67,0.7)]">
-            <GraduationCap className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
-          </span>
-          <h1 className="mt-4 text-[1.7rem] font-extrabold leading-tight tracking-[-0.035em] text-ink-900 sm:text-3xl">
+          <h1 className="text-[1.7rem] font-extrabold leading-tight tracking-[-0.035em] text-ink-900 sm:text-3xl">
             Set up your student profile
           </h1>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink-500">
@@ -204,7 +187,7 @@ export default function Onboarding() {
                         : 'bg-white text-ink-400 ring-1 ring-ink-200',
                   )}
                 >
-                  {step > number ? <Check className="h-4 w-4" strokeWidth={2.8} aria-hidden="true" /> : number}
+                  {number}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p
@@ -241,18 +224,13 @@ export default function Onboarding() {
         <div className="mt-5 rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-7">
           {step === 1 ? (
             <form onSubmit={handleContinue} noValidate>
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                  <UserRound className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-base font-extrabold tracking-tight text-ink-900">
-                    Tell us about your studies
-                  </h2>
-                  <p className="mt-0.5 text-xs leading-5 text-ink-500">
-                    Use the same details you’d share with a classmate.
-                  </p>
-                </div>
+              <div>
+                <h2 className="text-base font-extrabold tracking-tight text-ink-900">
+                  Tell us about your studies
+                </h2>
+                <p className="mt-0.5 text-xs leading-5 text-ink-500">
+                  Use the same details you’d share with a classmate.
+                </p>
               </div>
 
               <div className="mt-5 space-y-4">
@@ -279,12 +257,7 @@ export default function Onboarding() {
                   <label htmlFor="onboarding-university" className={labelClass}>
                     University
                   </label>
-                  <div className="relative">
-                    <Building2
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
+                  <div>
                     <select
                       id="onboarding-university"
                       value={form.university}
@@ -294,7 +267,6 @@ export default function Onboarding() {
                       aria-describedby={errors.university ? 'onboarding-university-error' : undefined}
                       className={cn(
                         selectClass,
-                        'pl-10',
                         !form.university && 'text-ink-400',
                         errors.university && inputErrorClass,
                       )}
@@ -308,11 +280,6 @@ export default function Onboarding() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                      strokeWidth={2.2}
-                      aria-hidden="true"
-                    />
                   </div>
                   <FieldError id="onboarding-university-error" message={errors.university} />
                 </div>
@@ -340,7 +307,7 @@ export default function Onboarding() {
                     <label htmlFor="onboarding-semester" className={labelClass}>
                       Semester
                     </label>
-                    <div className="relative">
+                    <div>
                       <select
                         id="onboarding-semester"
                         value={form.semester}
@@ -363,11 +330,6 @@ export default function Onboarding() {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown
-                        className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                        strokeWidth={2.2}
-                        aria-hidden="true"
-                      />
                     </div>
                     <FieldError id="onboarding-semester-error" message={errors.semester} />
                   </div>
@@ -376,23 +338,17 @@ export default function Onboarding() {
 
               <button type="submit" className={cn(btnPrimary, 'mt-6 w-full')}>
                 Continue
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
           ) : (
             <form onSubmit={handleComplete} noValidate>
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                  <Phone className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-base font-extrabold tracking-tight text-ink-900">
-                    How should classmates reach you?
-                  </h2>
-                  <p className="mt-0.5 text-xs leading-5 text-ink-500">
-                    Your WhatsApp number is only shown to signed-in students when you post.
-                  </p>
-                </div>
+              <div>
+                <h2 className="text-base font-extrabold tracking-tight text-ink-900">
+                  How should classmates reach you?
+                </h2>
+                <p className="mt-0.5 text-xs leading-5 text-ink-500">
+                  Your WhatsApp number is only shown to signed-in students when you post.
+                </p>
               </div>
 
               <div className="mt-5">
@@ -405,10 +361,7 @@ export default function Onboarding() {
                     errors.whatsapp && 'border-rose-300 focus-within:border-rose-500 focus-within:ring-rose-500/10',
                   )}
                 >
-                  <span className="flex select-none items-center gap-1.5 border-r border-ink-100 bg-cream-100 px-3.5 text-sm font-extrabold text-ink-700">
-                    <span className="text-[15px] leading-none" aria-hidden="true">
-                      🇵🇰
-                    </span>
+                  <span className="flex select-none items-center border-r border-ink-100 bg-white px-3.5 text-sm font-extrabold text-ink-700">
                     {WHATSAPP_PREFIX}
                   </span>
                   <input
@@ -440,22 +393,8 @@ export default function Onboarding() {
                 ) : null}
               </div>
 
-              <div className="mt-5 rounded-2xl border border-ink-100 bg-cream-100/70 p-4">
+              <div className="mt-5 rounded-2xl border border-ink-100 bg-white p-4">
                 <div className="flex items-start gap-3">
-                  <span
-                    className={cn(
-                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-                      emailVerified || isEduEmail
-                        ? 'bg-brand-100 text-brand-700'
-                        : 'bg-saffron-100 text-saffron-800',
-                    )}
-                  >
-                    {emailVerified || isEduEmail ? (
-                      <BadgeCheck className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-                    ) : (
-                      <ShieldCheck className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-                    )}
-                  </span>
                   <div className="min-w-0">
                     <p className="text-sm font-extrabold text-ink-900">
                       {emailVerified || isEduEmail
@@ -494,11 +433,10 @@ export default function Onboarding() {
                   disabled={submitting}
                   className={cn(btnSecondary, 'sm:w-auto')}
                 >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   Back
                 </button>
                 <button type="submit" disabled={submitting} className={cn(btnPrimary, 'flex-1')}>
-                  {submitting ? <Spinner /> : <Check className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />}
+                  {submitting ? <Spinner /> : null}
                   {submitting ? 'Saving your profile…' : 'Complete profile'}
                 </button>
               </div>

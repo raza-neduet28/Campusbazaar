@@ -10,7 +10,7 @@
   }
 
   body {
-    @apply min-h-[100dvh] bg-cream-100 font-sans text-ink-900 antialiased;
+    @apply min-h-[100dvh] bg-white font-sans text-ink-900 antialiased;
     text-rendering: optimizeLegibility;
   }
 

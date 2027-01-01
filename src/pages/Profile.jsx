@@ -1,35 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import {
-  ArrowUpRight,
-  Award,
-  BadgeCheck,
-  Building2,
-  CalendarDays,
-  CheckCircle2,
-  ChevronDown,
-  Clock3,
-  Download,
-  ExternalLink,
-  FileText,
-  LibraryBig,
-  LockKeyhole,
-  LogOut,
-  Mail,
-  Megaphone,
-  MessageCircle,
-  Phone,
-  Plus,
-  RotateCcw,
-  ShieldCheck,
-  ShoppingBag,
-  Star,
-  Trash2,
-  UploadCloud,
-  UserRound,
-  XCircle,
-} from 'lucide-react';
-import Avatar from '../components/Avatar';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
@@ -104,35 +74,27 @@ const PUBLIC_PROFILE_FIELDS =
 
 const VERIFICATION_META = {
   none: {
-    icon: ShieldCheck,
     title: 'Not verified yet',
     label: 'Unverified',
-    panel: 'border-ink-100 bg-cream-100/70',
-    iconWrap: 'bg-white text-ink-600 ring-ink-200',
+    panel: 'border-ink-100 bg-white',
     pill: 'bg-ink-100 text-ink-600',
   },
   pending: {
-    icon: Clock3,
     title: 'Student ID under review',
     label: 'Pending',
     panel: 'border-saffron-200/80 bg-saffron-50',
-    iconWrap: 'bg-white text-saffron-700 ring-saffron-200',
     pill: 'bg-saffron-100 text-saffron-800',
   },
   approved: {
-    icon: BadgeCheck,
     title: 'You are a Verified Student',
     label: 'Approved',
     panel: 'border-brand-200/80 bg-brand-50',
-    iconWrap: 'bg-white text-brand-700 ring-brand-200',
     pill: 'bg-brand-100 text-brand-800',
   },
   rejected: {
-    icon: XCircle,
     title: 'Verification needs another try',
     label: 'Rejected',
     panel: 'border-rose-200/80 bg-rose-50',
-    iconWrap: 'bg-white text-rose-600 ring-rose-200',
     pill: 'bg-rose-100 text-rose-700',
   },
 };
@@ -200,8 +162,6 @@ function ProfileHero({ student, isOwn, stats = [] }) {
       />
 
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-        <Avatar name={student?.full_name} seed={student?.id} size="xl" />
-
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-saffron-200">
             {isOwn ? 'Your student profile' : 'Student profile'}
@@ -225,13 +185,11 @@ function ProfileHero({ student, isOwn, stats = [] }) {
 
           <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/70">
             <span className="inline-flex items-center gap-1.5">
-              <Building2 className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
               <span className="font-semibold">
                 {metaParts.length > 0 ? metaParts.join(' · ') : 'Karachi student'}
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="h-3.5 w-3.5 text-saffron-300" aria-hidden="true" />
               Member since {formatFullDate(student?.created_at) || 'recently'}
             </span>
           </div>
@@ -301,7 +259,6 @@ function VerificationCard({ profile }) {
   const emailIsEdu = /\.edu\.pk$/i.test(profile?.email || '');
   const verified = Boolean(profile?.is_verified);
   const meta = VERIFICATION_META[status] || VERIFICATION_META.none;
-  const StatusIcon = meta.icon;
   const canSubmitId = !verified && status !== 'approved' && !isEdu;
 
   const acceptIdFile = (file) => {
@@ -441,34 +398,21 @@ function VerificationCard({ profile }) {
       aria-labelledby="verification-heading"
       className={cn(cardClass, 'scroll-mt-24 overflow-hidden')}
     >
-      <div className="flex items-center gap-3 border-b border-ink-50 p-5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-          <ShieldCheck className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
-            Trust & safety
-          </p>
-          <h2
-            id="verification-heading"
-            className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900"
-          >
-            Student verification
-          </h2>
-        </div>
+      <div className="border-b border-ink-50 p-5">
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
+          Trust & safety
+        </p>
+        <h2
+          id="verification-heading"
+          className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900"
+        >
+          Student verification
+        </h2>
       </div>
 
       <div className="p-5">
         <div className={cn('rounded-2xl border p-4', meta.panel)}>
           <div className="flex items-start gap-3">
-            <span
-              className={cn(
-                'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset',
-                meta.iconWrap,
-              )}
-            >
-              <StatusIcon className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-            </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm font-extrabold text-ink-900">{meta.title}</p>
@@ -503,39 +447,18 @@ function VerificationCard({ profile }) {
         </div>
 
         {!verified ? (
-          <ul className="mt-4 space-y-2 rounded-2xl bg-cream-100/70 p-3.5 text-xs leading-5 text-ink-600">
-            <li className="flex items-start gap-2.5">
-              <BadgeCheck
-                className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
-              <span>
-                <span className="font-bold text-ink-800">Verified Student badge</span> on your
-                profile, listings and requests.
-              </span>
+          <ul className="mt-4 list-disc space-y-2 rounded-2xl bg-white p-3.5 pl-7 text-xs leading-5 text-ink-600 ring-1 ring-inset ring-ink-100">
+            <li>
+              <span className="font-bold text-ink-800">Verified Student badge</span> on your
+              profile, listings and requests.
             </li>
-            <li className="flex items-start gap-2.5">
-              <MessageCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
-              <span>
-                <span className="font-bold text-ink-800">Reply to Wanted Board requests</span>{' '}
-                with one-tap WhatsApp messages.
-              </span>
+            <li>
+              <span className="font-bold text-ink-800">Reply to Wanted Board requests</span>{' '}
+              with one-tap WhatsApp messages.
             </li>
-            <li className="flex items-start gap-2.5">
-              <Star
-                className="mt-0.5 h-4 w-4 shrink-0 text-saffron-500"
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
-              <span>
-                <span className="font-bold text-ink-800">More trust on campus</span> when
-                classmates check who they’re meeting.
-              </span>
+            <li>
+              <span className="font-bold text-ink-800">More trust on campus</span> when
+              classmates check who they’re meeting.
             </li>
           </ul>
         ) : null}
@@ -595,7 +518,6 @@ function VerificationCard({ profile }) {
                       disabled={submitting}
                       className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Remove
                     </button>
                   </div>
@@ -611,10 +533,7 @@ function VerificationCard({ profile }) {
                     : 'border-ink-200 bg-cream-50/70 hover:border-brand-300 hover:bg-brand-50/40',
                 )}
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-sm ring-1 ring-ink-100">
-                  <UploadCloud className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                </span>
-                <span className="mt-2.5 text-sm font-extrabold text-ink-800">
+                <span className="text-sm font-extrabold text-ink-800">
                   Tap to upload your Student ID
                 </span>
                 <span className="mt-1 text-[11px] leading-5 text-ink-400">
@@ -630,11 +549,7 @@ function VerificationCard({ profile }) {
               disabled={submitting || !idFile}
               className={cn(btnPrimary, 'mt-3 w-full')}
             >
-              {submitting ? (
-                <Spinner />
-              ) : (
-                <UploadCloud className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-              )}
+              {submitting ? <Spinner /> : null}
               {submitting
                 ? 'Submitting for review…'
                 : status === 'pending'
@@ -645,11 +560,6 @@ function VerificationCard({ profile }) {
         ) : null}
 
         <p className="mt-3.5 flex items-start gap-1.5 text-[11px] leading-5 text-ink-400">
-          <LockKeyhole
-            className="mt-0.5 h-3.5 w-3.5 shrink-0"
-            strokeWidth={2.1}
-            aria-hidden="true"
-          />
           {isEdu && status === 'approved'
             ? 'University email accounts are verified automatically — no Student ID is needed.'
             : 'Your Student ID is stored privately. Only you and CampusBazaar admins can view it, and it never appears on your public profile.'}
@@ -772,21 +682,16 @@ function EditProfileCard({ profile }) {
       aria-labelledby="edit-profile-heading"
       className={cn(cardClass, 'scroll-mt-24 overflow-hidden')}
     >
-      <div className="flex items-center gap-3 border-b border-ink-50 p-5 sm:p-6">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-          <UserRound className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
-            About you
-          </p>
-          <h2
-            id="edit-profile-heading"
-            className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900"
-          >
-            Edit profile details
-          </h2>
-        </div>
+      <div className="border-b border-ink-50 p-5 sm:p-6">
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
+          About you
+        </p>
+        <h2
+          id="edit-profile-heading"
+          className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900"
+        >
+          Edit profile details
+        </h2>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="p-5 sm:p-6">
@@ -813,12 +718,7 @@ function EditProfileCard({ profile }) {
             <label htmlFor="edit-university" className={labelClass}>
               University
             </label>
-            <div className="relative">
-              <Building2
-                className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-ink-400"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
+            <div>
               <select
                 id="edit-university"
                 value={form.university}
@@ -828,7 +728,6 @@ function EditProfileCard({ profile }) {
                 aria-describedby={errors.university ? 'edit-university-error' : undefined}
                 className={cn(
                   selectClass,
-                  'pl-10',
                   !form.university && 'text-ink-400',
                   errors.university && inputErrorClass,
                 )}
@@ -842,11 +741,6 @@ function EditProfileCard({ profile }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
             </div>
             <FieldError id="edit-university-error" message={errors.university} />
           </div>
@@ -855,7 +749,7 @@ function EditProfileCard({ profile }) {
             <label htmlFor="edit-semester" className={labelClass}>
               Semester
             </label>
-            <div className="relative">
+            <div>
               <select
                 id="edit-semester"
                 value={form.semester}
@@ -878,11 +772,6 @@ function EditProfileCard({ profile }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
             </div>
             <FieldError id="edit-semester-error" message={errors.semester} />
           </div>
@@ -915,8 +804,7 @@ function EditProfileCard({ profile }) {
                   'border-rose-300 focus-within:border-rose-500 focus-within:ring-rose-500/10',
               )}
             >
-              <span className="flex select-none items-center gap-1.5 border-r border-ink-100 bg-cream-100 px-3.5 text-sm font-extrabold text-ink-700">
-                <Phone className="h-4 w-4 text-ink-400" aria-hidden="true" />
+              <span className="flex select-none items-center border-r border-ink-100 bg-white px-3.5 text-sm font-extrabold text-ink-700">
                 +92
               </span>
               <input
@@ -952,15 +840,10 @@ function EditProfileCard({ profile }) {
             disabled={saving}
             className={cn(btnSecondary, 'sm:w-auto')}
           >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset
           </button>
           <button type="submit" disabled={saving} className={cn(btnPrimary, 'sm:w-auto')}>
-            {saving ? (
-              <Spinner />
-            ) : (
-              <CheckCircle2 className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-            )}
+            {saving ? <Spinner /> : null}
             {saving ? 'Saving changes…' : 'Save changes'}
           </button>
         </div>
@@ -1012,7 +895,6 @@ function ResourceListItem({
   deleteLabel = 'resource',
 }) {
   const meta = getResourceTypeMeta(resource.resource_type);
-  const TypeIcon = meta.icon;
   const [opening, setOpening] = useState(false);
   const moderationStatus = getModerationStatus(resource);
   const moderationMeta = getModerationMeta(resource);
@@ -1033,12 +915,12 @@ function ResourceListItem({
       <div className="flex min-w-0 items-start gap-3">
         <span
           className={cn(
-            'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm',
+            'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm',
             meta.art,
           )}
           aria-hidden="true"
         >
-          <TypeIcon className="relative h-[18px] w-[18px]" strokeWidth={2} />
+          {resource.is_external_link ? 'Link' : 'PDF'}
         </span>
         <div className="min-w-0">
           <Link
@@ -1110,13 +992,7 @@ function ResourceListItem({
             disabled={opening || anyAction}
             className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {opening ? (
-              <Spinner className="h-3.5 w-3.5" />
-            ) : resource.is_external_link ? (
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
+            {opening ? <Spinner className="h-3.5 w-3.5" /> : null}
             Open / Download
           </button>
         ) : (
@@ -1132,9 +1008,10 @@ function ResourceListItem({
             disabled={anyAction}
             aria-label={`Delete ${deleteLabel}: ${resource.title}`}
             title={`Delete ${deleteLabel}`}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {busy ? <Spinner className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+            {busy ? <Spinner className="h-3.5 w-3.5" /> : null}
+            Delete
           </button>
         ) : null}
       </div>
@@ -1165,35 +1042,29 @@ function MyPostsCard({
       ? posts.requests
       : posts.resources;
   const tabs = [
-    { id: 'listings', label: 'Listings', count: posts.listings.length, icon: ShoppingBag },
-    { id: 'requests', label: 'Requests', count: posts.requests.length, icon: Megaphone },
-    { id: 'resources', label: 'Resources', count: posts.resources.length, icon: LibraryBig },
+    { id: 'listings', label: 'Listings', count: posts.listings.length },
+    { id: 'requests', label: 'Requests', count: posts.requests.length },
+    { id: 'resources', label: 'Resources', count: posts.resources.length },
   ];
 
   return (
     <section aria-labelledby="my-posts-heading" className={cn(cardClass, 'overflow-hidden')}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-50 p-5 sm:p-6">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-            <FileText className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
-              Your activity
-            </p>
-            <h2
-              id="my-posts-heading"
-              className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900"
-            >
-              My posts
-            </h2>
-          </div>
+        <div className="min-w-0">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
+            Your activity
+          </p>
+          <h2
+            id="my-posts-heading"
+            className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900"
+          >
+            My posts
+          </h2>
         </div>
         <Link
           to="/create"
           className={cn(btnSecondary, 'min-h-[38px] px-3 py-1.5 text-xs')}
         >
-          <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
           New post
         </Link>
       </div>
@@ -1202,10 +1073,9 @@ function MyPostsCard({
         <div
           role="tablist"
           aria-label="Your listings, requests and resources"
-          className="inline-flex rounded-2xl bg-cream-100 p-1"
+          className="inline-flex rounded-2xl bg-ink-50 p-1"
         >
           {tabs.map((tab) => {
-            const TabIcon = tab.icon;
             const selected = activeTab === tab.id;
             return (
               <button
@@ -1221,7 +1091,6 @@ function MyPostsCard({
                     : 'text-ink-500 hover:text-ink-800',
                 )}
               >
-                <TabIcon className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                 {tab.label}
                 <span
                   className={cn(
@@ -1264,7 +1133,6 @@ function MyPostsCard({
             />
           ) : items.length === 0 ? (
             <EmptyState
-              icon={isListingTab ? ShoppingBag : isRequestTab ? Megaphone : LibraryBig}
               title={
                 isListingTab
                   ? 'No listings yet'
@@ -1290,13 +1158,6 @@ function MyPostsCard({
                   }
                   className={btnPrimary}
                 >
-                  {isListingTab ? (
-                    <ShoppingBag className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-                  ) : isRequestTab ? (
-                    <Megaphone className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-                  ) : (
-                    <UploadCloud className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-                  )}
                   {isListingTab
                     ? 'Post a listing'
                     : isRequestTab
@@ -1333,7 +1194,6 @@ function MyPostsCard({
                 const moderationMeta = getModerationMeta(post);
                 const isApproved = moderationStatus === 'approved';
                 const meta = getCategoryMeta(post.category);
-                const CategoryIcon = meta.icon;
                 const key = `${activeTab}:${post.id}`;
                 const busy = postAction?.key === key;
                 const anyAction = Boolean(postAction);
@@ -1351,12 +1211,12 @@ function MyPostsCard({
                     <div className="flex min-w-0 items-start gap-3">
                       <span
                         className={cn(
-                          'relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br text-white shadow-sm',
+                          'flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm',
                           meta.art,
                         )}
                         aria-hidden="true"
                       >
-                        <CategoryIcon className="relative h-[18px] w-[18px]" strokeWidth={2} />
+                        {isListing ? 'Sale' : 'Wanted'}
                       </span>
                       <div className="min-w-0">
                         <Link
@@ -1439,7 +1299,6 @@ function MyPostsCard({
                         className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold text-ink-600 transition hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                       >
                         View
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
 
                       {isApproved ? (
@@ -1451,11 +1310,7 @@ function MyPostsCard({
                         >
                           {busy && postAction?.action === 'status' ? (
                             <Spinner className="h-3.5 w-3.5" />
-                          ) : isClosed ? (
-                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
+                          ) : null}
                           {isClosed
                             ? 'Reopen'
                             : isListing
@@ -1470,13 +1325,12 @@ function MyPostsCard({
                         disabled={anyAction}
                         aria-label={`Delete ${isListing ? 'listing' : 'request'}: ${post.title}`}
                         title={`Delete ${isListing ? 'listing' : 'request'}`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {busy && postAction?.action === 'delete' ? (
                           <Spinner className="h-3.5 w-3.5" />
-                        ) : (
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
+                        ) : null}
+                        Delete
                       </button>
                     </div>
                   </li>
@@ -1513,53 +1367,41 @@ function AccountCard({ profile }) {
 
   return (
     <section className={cn(cardClass, 'p-5')}>
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-          <LockKeyhole className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
-            Account
-          </p>
-          <h2 className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900">
-            Private details
-          </h2>
-        </div>
+      <div className="min-w-0">
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
+          Account
+        </p>
+        <h2 className="mt-0.5 text-base font-extrabold tracking-tight text-ink-900">
+          Private details
+        </h2>
       </div>
 
       <dl className="mt-4 space-y-3">
-        <div className="flex items-start gap-2.5">
-          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />
-          <div className="min-w-0">
-            <dt className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink-400">
-              Sign-in email
-            </dt>
-            <dd className="break-all text-xs font-bold text-ink-800">
-              {profile?.email || user?.email || '—'}
-            </dd>
-          </div>
+        <div className="min-w-0">
+          <dt className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink-400">
+            Sign-in email
+          </dt>
+          <dd className="break-all text-xs font-bold text-ink-800">
+            {profile?.email || user?.email || '—'}
+          </dd>
         </div>
-        <div className="flex items-start gap-2.5">
-          <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />
-          <div className="min-w-0">
-            <dt className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink-400">
-              Member since
-            </dt>
-            <dd className="text-xs font-bold text-ink-800">
-              {formatFullDate(profile?.created_at) || '—'}
-            </dd>
-          </div>
+        <div className="min-w-0">
+          <dt className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink-400">
+            Member since
+          </dt>
+          <dd className="text-xs font-bold text-ink-800">
+            {formatFullDate(profile?.created_at) || '—'}
+          </dd>
         </div>
       </dl>
 
-      <p className="mt-4 rounded-xl bg-cream-100 px-3 py-2.5 text-[11px] leading-5 text-ink-500">
+      <p className="mt-4 rounded-xl bg-ink-50 px-3 py-2.5 text-[11px] leading-5 text-ink-500">
         Your email is never shown on your public profile. WhatsApp only appears when someone
         taps contact on one of your posts.
       </p>
 
       {profile?.is_admin ? (
         <Link to="/admin" className={cn(btnSecondary, 'mt-3 w-full')}>
-          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           Open admin panel
         </Link>
       ) : null}
@@ -1570,11 +1412,7 @@ function AccountCard({ profile }) {
         disabled={signingOut}
         className={cn(btnSecondary, 'mt-2 w-full')}
       >
-        {signingOut ? (
-          <Spinner />
-        ) : (
-          <LogOut className="h-4 w-4" aria-hidden="true" />
-        )}
+        {signingOut ? <Spinner /> : null}
         {signingOut ? 'Signing out…' : 'Sign out'}
       </button>
     </section>
@@ -1994,7 +1832,6 @@ function PublicProfile({ id }) {
     return (
       <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
         <EmptyState
-          icon={UserRound}
           title="Student profile not found"
           description="This profile link may be outdated, or the student may no longer be on CampusBazaar. Try the Marketplace, Study Vault or Wanted Board instead."
           action={
@@ -2089,7 +1926,6 @@ function PublicProfile({ id }) {
               />
             ) : listings.length === 0 ? (
               <EmptyState
-                icon={ShoppingBag}
                 title={`${firstName} has nothing listed right now`}
                 description="Check back soon, or browse everything else students are passing on across Karachi’s campuses."
                 action={
@@ -2135,7 +1971,6 @@ function PublicProfile({ id }) {
               />
             ) : resources.length === 0 ? (
               <EmptyState
-                icon={LibraryBig}
                 title={`${firstName} hasn’t shared resources yet`}
                 description="Every note, past paper and slide deck in the Study Vault is shared by students like you. Browse what’s already there."
                 action={
@@ -2161,7 +1996,7 @@ function PublicProfile({ id }) {
         </div>
 
         <aside className={cn(cardClass, 'overflow-hidden')}>
-          <div className="border-b border-ink-50 bg-gradient-to-br from-cream-100 via-cream-50 to-white p-5">
+          <div className="border-b border-ink-50 bg-white p-5">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
               About
             </p>
@@ -2173,7 +2008,6 @@ function PublicProfile({ id }) {
               <TopContributorBadge contributorPoints={student.contributor_points} />
             </div>
             <p className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-ink-500">
-              <Award className="h-3.5 w-3.5 shrink-0 text-saffron-600" aria-hidden="true" />
               {karmaPoints} Contributor Karma
               {karmaRemaining > 0
                 ? ` · ${karmaRemaining} more point${karmaRemaining === 1 ? '' : 's'} to Top Contributor`
@@ -2195,12 +2029,7 @@ function PublicProfile({ id }) {
               ))}
             </dl>
 
-            <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-cream-100 px-3.5 py-3">
-              <MessageCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
-                strokeWidth={2.1}
-                aria-hidden="true"
-              />
+            <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-ink-50 px-3.5 py-3">
               <p className="text-[11px] leading-5 text-ink-500">
                 {listings.length > 0 ? (
                   <>

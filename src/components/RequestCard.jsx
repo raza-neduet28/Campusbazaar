@@ -17,7 +17,6 @@ import {
   btnWhatsAppSoft,
   chipClass,
 } from '../lib/styles';
-import Avatar from './Avatar';
 import TopContributorBadge from './TopContributorBadge';
 import UniversityBadge from './UniversityBadge';
 import VerifiedBadge from './VerifiedBadge';
@@ -119,13 +118,13 @@ export default function RequestCard({ request, currentProfile, preview = false }
           </div>
 
           {preview ? (
-            <h3 className="mt-2 text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900">
+            <h3 className="mt-2 font-open-sans text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900">
               {request.title || 'Your request title will appear here'}
             </h3>
           ) : (
             <Link
               to={`/requests/${request.id}`}
-              className="mt-2 block rounded-sm text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 transition-colors hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="mt-2 block rounded-sm font-open-sans text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 transition-colors hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               {request.title}
             </Link>
@@ -137,7 +136,7 @@ export default function RequestCard({ request, currentProfile, preview = false }
                 Free note request
               </span>
             ) : (
-              <span className="inline-flex items-baseline gap-1.5 rounded-md border-l-2 border-saffron-500 bg-saffron-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-saffron-800">
+              <span className="inline-flex items-baseline gap-1.5 rounded-md border-l-2 border-saffron-500 bg-saffron-50 px-2.5 py-1 font-open-sans text-[10px] font-extrabold uppercase tracking-[0.08em] text-saffron-800">
                 Budget
                 <span className="text-sm font-extrabold normal-case tracking-tight text-saffron-900">
                   {formatPKR(request.budget)}
@@ -149,7 +148,7 @@ export default function RequestCard({ request, currentProfile, preview = false }
                 {getRateTypeLabel(request.rate_type)}
               </span>
             ) : null}
-            <span className="text-[11px] font-medium text-ink-400">
+            <span className="font-open-sans text-[11px] font-medium text-ink-400">
               {formatRelativeTime(request.created_at) || 'Just now'}
             </span>
           </div>
@@ -182,7 +181,6 @@ export default function RequestCard({ request, currentProfile, preview = false }
       <div className="mt-auto pt-4">
         <div className="flex flex-col gap-3 border-t border-ink-50 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar name={owner.full_name} seed={owner.id || owner.full_name} size="sm" />
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className="truncate text-xs font-bold text-ink-800">
@@ -191,7 +189,7 @@ export default function RequestCard({ request, currentProfile, preview = false }
                 <VerifiedBadge verified={owner.is_verified} compact className="shrink-0" />
                 <TopContributorBadge contributorPoints={owner.contributor_points} compact className="shrink-0" />
               </div>
-              <p className="mt-0.5 text-[11px] text-ink-400">
+              <p className="mt-0.5 font-open-sans text-[11px] text-ink-400">
                 {owner.university || request.university} student
               </p>
             </div>

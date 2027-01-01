@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Star } from 'lucide-react';
 import {
   cn,
   formatPKR,
@@ -7,7 +6,6 @@ import {
   getRateTypeLabel,
   splitSubjects,
 } from '../lib/helpers';
-import Avatar from './Avatar';
 import TopContributorBadge from './TopContributorBadge';
 import VerifiedBadge from './VerifiedBadge';
 
@@ -35,28 +33,24 @@ export default function TutorCard({ listing, preview = false }) {
   const content = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Avatar name={owner.full_name} seed={owner.id || owner.full_name} size="lg" />
-          <div className="min-w-0">
-            <p className="truncate text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 group-hover:text-brand-700">
-              {owner.full_name || 'CampusBazaar tutor'}
-            </p>
-            <p className="mt-0.5 truncate text-xs font-semibold text-ink-500">
-              {listing.university} campus
-            </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <VerifiedBadge verified={owner.is_verified} />
-              <TopContributorBadge contributorPoints={owner.contributor_points} compact />
-            </div>
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 group-hover:text-brand-700">
+            {owner.full_name || 'CampusBazaar tutor'}
+          </p>
+          <p className="mt-0.5 truncate font-open-sans text-xs font-semibold text-ink-500">
+            {listing.university} campus
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <VerifiedBadge verified={owner.is_verified} />
+            <TopContributorBadge contributorPoints={owner.contributor_points} compact />
           </div>
         </div>
 
         {ratingCount > 0 ? (
           <span
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-saffron-200 bg-saffron-50 px-2 py-1 text-[11px] font-extrabold text-ink-800"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-saffron-200 bg-saffron-50 px-2 py-1 font-open-sans text-[11px] font-extrabold text-ink-800"
             title={`${rating.toFixed(1)} average from ${ratingCount} review${ratingCount === 1 ? '' : 's'}`}
           >
-            <Star className="h-3 w-3 fill-saffron-500 text-saffron-500" aria-hidden="true" />
             {rating.toFixed(1)}
           </span>
         ) : (
@@ -67,7 +61,7 @@ export default function TutorCard({ listing, preview = false }) {
       </div>
 
       <div className="mt-4">
-        <h3 className="line-clamp-2 min-h-[2.7rem] text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-brand-700">
+        <h3 className="line-clamp-2 min-h-[2.7rem] font-open-sans text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-ink-900 transition-colors group-hover:text-brand-700">
           {listing.title}
         </h3>
         {ratingCount > 0 ? (
@@ -111,7 +105,7 @@ export default function TutorCard({ listing, preview = false }) {
       <div className="mt-auto flex items-end justify-between gap-3 border-t border-ink-100 pt-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-1.5">
-            <p className="text-[1.35rem] font-extrabold leading-none tracking-tight text-ink-900">
+            <p className="font-open-sans text-[1.35rem] font-extrabold leading-none tracking-tight text-ink-900">
               {formatPKR(listing.price)}
             </p>
             {rateSuffix ? (

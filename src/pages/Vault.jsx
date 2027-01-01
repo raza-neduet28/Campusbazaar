@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import FilterSelect from '../components/FilterSelect';
@@ -95,7 +94,6 @@ function VaultListSkeleton() {
               <Skeleton className="h-3.5 w-2/5" />
               <Skeleton className="h-3.5 w-full" />
               <div className="flex items-center gap-2 pt-2">
-                <Skeleton className="h-7 w-7 rounded-full" />
                 <Skeleton className="h-3.5 w-28" />
                 <Skeleton className="h-5 w-20 rounded-full" />
               </div>
@@ -478,11 +476,6 @@ export default function Vault() {
           </div>
 
           <div className="relative mt-6 sm:mt-7">
-            <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400"
-              strokeWidth={2.2}
-              aria-hidden="true"
-            />
             <input
               id="vault-search"
               type="search"
@@ -492,7 +485,7 @@ export default function Vault() {
               aria-label="Search free study resources by course, title or uploader"
               enterKeyHint="search"
               autoComplete="off"
-              className="search-input h-[54px] w-full rounded-2xl border border-white/40 bg-white pl-12 pr-12 text-[15px] font-semibold text-ink-900 shadow-[0_16px_35px_-18px_rgba(0,0,0,0.55)] placeholder:font-medium placeholder:text-ink-400 focus:border-saffron-300 focus:outline-none focus:ring-4 focus:ring-saffron-300/25"
+              className="search-input h-[54px] w-full rounded-2xl border border-white/40 bg-white pl-4 pr-20 text-[15px] font-semibold text-ink-900 shadow-[0_16px_35px_-18px_rgba(0,0,0,0.55)] placeholder:font-medium placeholder:text-ink-400 focus:border-saffron-300 focus:outline-none focus:ring-4 focus:ring-saffron-300/25"
             />
             <div className="absolute inset-y-0 right-3 flex items-center">
               {searching ? (
@@ -501,10 +494,10 @@ export default function Vault() {
                 <button
                   type="button"
                   onClick={() => setSearchInput('')}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-400 transition hover:bg-ink-50 hover:text-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="inline-flex h-9 items-center justify-center rounded-xl px-2.5 text-[11px] font-bold text-ink-500 transition hover:bg-ink-50 hover:text-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                   aria-label="Clear search"
                 >
-                  <X className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
+                  Clear
                 </button>
               ) : null}
             </div>

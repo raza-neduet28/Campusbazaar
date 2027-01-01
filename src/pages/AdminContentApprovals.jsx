@@ -1,21 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import {
-  BadgeCheck,
-  Check,
-  Clock3,
-  ExternalLink,
-  FileText,
-  LibraryBig,
-  Megaphone,
-  RefreshCw,
-  Search,
-  ShoppingBag,
-  X,
-  XCircle,
-} from 'lucide-react';
-import Avatar from '../components/Avatar';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import { Spinner } from '../components/Loader';
@@ -80,17 +65,14 @@ const CONTENT_SOURCES = [
 const KIND_META = {
   listing: {
     label: 'Listing',
-    icon: ShoppingBag,
     tone: 'bg-brand-50 text-brand-700 ring-brand-200/80',
   },
   request: {
     label: 'Request',
-    icon: Megaphone,
     tone: 'bg-saffron-50 text-saffron-800 ring-saffron-200/80',
   },
   resource: {
     label: 'Resource',
-    icon: LibraryBig,
     tone: 'bg-sky-50 text-sky-700 ring-sky-200/80',
   },
 };
@@ -111,27 +93,22 @@ const TYPE_FILTERS = [
 
 const EMPTY_COPY = {
   pending: {
-    icon: Clock3,
     title: 'No posts waiting for approval',
     description:
       'You’re all caught up. New listings, requests and Study Vault resources from students will appear here for review before they go live.',
   },
   approved: {
-    icon: BadgeCheck,
     title: 'No approved posts yet',
     description:
       'Approve a pending post and it will show up here as live on CampusBazaar.',
-    tone: 'brand',
   },
   rejected: {
-    icon: XCircle,
     title: 'No rejected posts',
     description:
       'Posts you reject appear here together with the reason you shared, so you can approve one later if the student fixes it.',
     tone: 'saffron',
   },
   all: {
-    icon: FileText,
     title: 'No posts on CampusBazaar yet',
     description:
       'Once students post listings, requests or Study Vault resources they will all show up here with their approval status.',
@@ -208,19 +185,15 @@ function ContentRejectDialog({ item, onClose, onConfirm }) {
           type="button"
           onClick={onClose}
           disabled={submitting}
-          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-400 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
+          className="absolute right-4 top-4 inline-flex h-9 items-center justify-center rounded-xl px-2.5 text-[11px] font-bold text-ink-500 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
           aria-label="Close dialog"
         >
-          <X className="h-[18px] w-[18px]" aria-hidden="true" />
+          Close
         </button>
-
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-100">
-          <XCircle className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-        </div>
 
         <h2
           id="content-reject-title"
-          className="mt-4 pr-8 text-lg font-extrabold tracking-tight text-ink-900"
+          className="text-lg font-extrabold tracking-tight text-ink-900"
         >
           Reject this {kindLabel}?
         </h2>
@@ -282,11 +255,7 @@ function ContentRejectDialog({ item, onClose, onConfirm }) {
               disabled={submitting}
               className={cn(btnDanger, 'w-full sm:w-auto')}
             >
-              {submitting ? (
-                <Spinner />
-              ) : (
-                <XCircle className="h-4 w-4" aria-hidden="true" />
-              )}
+              {submitting ? <Spinner /> : null}
               {submitting ? 'Rejecting…' : `Reject ${kindLabel}`}
             </button>
           </div>
@@ -301,7 +270,6 @@ function ContentRejectDialog({ item, onClose, onConfirm }) {
 
 function ContentCard({ item, busy, anyBusy, onApprove, onReject }) {
   const kindMeta = KIND_META[item.kind] || KIND_META.listing;
-  const KindIcon = kindMeta.icon;
   const status = item.moderation_status;
   const statusMeta = getModerationMeta({ moderation_status: status });
   const owner = item.owner || {};
@@ -352,12 +320,12 @@ function ContentCard({ item, busy, anyBusy, onApprove, onReject }) {
         ) : (
           <span
             className={cn(
-              'flex h-20 w-20 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset sm:h-24 sm:w-24',
+              'flex h-20 w-20 shrink-0 items-center justify-center rounded-xl px-2 text-center text-[10px] font-extrabold uppercase leading-tight tracking-[0.08em] ring-1 ring-inset sm:h-24 sm:w-24',
               kindMeta.tone,
             )}
             aria-hidden="true"
           >
-            <KindIcon className="h-7 w-7" strokeWidth={1.9} />
+            {kindMeta.label}
           </span>
         )}
 
@@ -369,7 +337,6 @@ function ContentCard({ item, busy, anyBusy, onApprove, onReject }) {
                 kindMeta.tone,
               )}
             >
-              <KindIcon className="h-3 w-3" aria-hidden="true" />
               {kindMeta.label}
             </span>
             <span
@@ -424,7 +391,6 @@ function ContentCard({ item, busy, anyBusy, onApprove, onReject }) {
                 className="inline-flex items-center gap-1 font-bold text-brand-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
                 Open {item.is_external_link ? 'link' : 'PDF'}
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             ) : null}
             {item.university ? (
@@ -451,7 +417,6 @@ function ContentCard({ item, busy, anyBusy, onApprove, onReject }) {
           ) : null}
 
           <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-500">
-            <Avatar name={owner.full_name} seed={owner.id || item.user_id} size="xs" />
             <Link
               to={`/students/${item.user_id}`}
               target="_blank"
@@ -498,11 +463,7 @@ function ContentCard({ item, busy, anyBusy, onApprove, onReject }) {
               disabled={anyBusy}
               className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 lg:w-full lg:flex-none"
             >
-              {approving ? (
-                <Spinner />
-              ) : (
-                <Check className="h-4 w-4" strokeWidth={2.8} aria-hidden="true" />
-              )}
+              {approving ? <Spinner /> : null}
               {approving ? 'Approving…' : status === 'rejected' ? 'Approve anyway' : 'Approve'}
             </button>
           ) : null}
@@ -513,11 +474,7 @@ function ContentCard({ item, busy, anyBusy, onApprove, onReject }) {
               disabled={anyBusy}
               className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-extrabold text-rose-700 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 lg:w-full lg:flex-none"
             >
-              {rejecting ? (
-                <Spinner />
-              ) : (
-                <XCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-              )}
+              {rejecting ? <Spinner /> : null}
               {rejecting ? 'Rejecting…' : status === 'approved' ? 'Reject / hide' : 'Reject'}
             </button>
           ) : null}
@@ -743,32 +700,28 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
       label: 'Pending approval',
       hint: 'Waiting for review',
       value: counts.pending,
-      icon: Clock3,
-      wrap: 'bg-saffron-50 text-saffron-700 ring-saffron-200/70',
+      wrap: 'bg-saffron-500',
     },
     {
       id: 'approved',
       label: 'Approved',
       hint: 'Live on CampusBazaar',
       value: counts.approved,
-      icon: BadgeCheck,
-      wrap: 'bg-brand-50 text-brand-700 ring-brand-200/70',
+      wrap: 'bg-brand-600',
     },
     {
       id: 'rejected',
       label: 'Rejected',
       hint: 'Hidden from students',
       value: counts.rejected,
-      icon: XCircle,
-      wrap: 'bg-rose-50 text-rose-600 ring-rose-200/70',
+      wrap: 'bg-rose-500',
     },
     {
       id: 'all',
       label: 'All posts',
       hint: `${counts.pending} still need review`,
       value: counts.total,
-      icon: FileText,
-      wrap: 'bg-ink-100 text-ink-700 ring-ink-200',
+      wrap: 'bg-ink-700',
     },
   ];
 
@@ -807,7 +760,6 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
           {/* Stats */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {statCards.map((card) => {
-              const CardIcon = card.icon;
               const selected = statusTab === card.id;
               return (
                 <button
@@ -821,13 +773,9 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
                   )}
                 >
                   <span
-                    className={cn(
-                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset',
-                      card.wrap,
-                    )}
-                  >
-                    <CardIcon className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-                  </span>
+                    className={cn('h-11 w-1 shrink-0 rounded-full', card.wrap)}
+                    aria-hidden="true"
+                  />
                   <span className="min-w-0">
                     <span className="block text-2xl font-extrabold leading-none tracking-tight text-ink-900">
                       {card.value}
@@ -884,18 +832,13 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
 
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-                  strokeWidth={2.2}
-                  aria-hidden="true"
-                />
                 <input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search title, student, course…"
                   aria-label="Search posts for review"
-                  className={cn(inputClass, 'min-h-[44px] pl-9')}
+                  className={cn(inputClass, 'min-h-[44px]')}
                 />
               </div>
               <button
@@ -904,11 +847,7 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
                 disabled={loading || refreshing}
                 className={cn(btnSecondary, 'min-h-[44px] shrink-0 px-3.5 py-2 text-xs')}
               >
-                <RefreshCw
-                  className={cn('h-4 w-4', refreshing && 'animate-spin')}
-                  strokeWidth={2.3}
-                  aria-hidden="true"
-                />
+                {refreshing ? <Spinner /> : null}
                 {refreshing ? 'Refreshing…' : 'Refresh'}
               </button>
             </div>
@@ -948,7 +887,6 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
             {visibleItems.length === 0 ? (
               hasFilters ? (
                 <EmptyState
-                  icon={Search}
                   title="No posts match these filters"
                   description="Try a different search term or switch the post type back to All types."
                   tone="brand"
@@ -967,7 +905,6 @@ export default function AdminContentApprovals({ adminProfile, onPendingChange })
                 />
               ) : (
                 <EmptyState
-                  icon={emptyCopy.icon}
                   title={emptyCopy.title}
                   description={emptyCopy.description}
                   tone={emptyCopy.tone || 'brand'}

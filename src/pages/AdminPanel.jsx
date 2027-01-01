@@ -1,21 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  Check,
-  Clock3,
-  FileText,
-  GraduationCap,
-  LockKeyhole,
-  Mail,
-  Phone,
-  RefreshCw,
-  ShieldCheck,
-  X,
-  XCircle,
-} from 'lucide-react';
-import Avatar from '../components/Avatar';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
 import { Spinner } from '../components/Loader';
@@ -74,22 +58,18 @@ const TABS = [
 
 const STATUS_META = {
   none: {
-    icon: Clock3,
     label: 'Not submitted',
     pill: 'bg-ink-100 text-ink-600',
   },
   pending: {
-    icon: Clock3,
     label: 'Pending review',
     pill: 'bg-saffron-100 text-saffron-800',
   },
   approved: {
-    icon: BadgeCheck,
     label: 'Verified',
     pill: 'bg-brand-50 text-brand-700',
   },
   rejected: {
-    icon: XCircle,
     label: 'Rejected',
     pill: 'bg-rose-100 text-rose-700',
   },
@@ -103,27 +83,23 @@ const METHOD_LABELS = {
 
 const EMPTY_COPY = {
   pending: {
-    icon: Clock3,
     title: 'No Student IDs waiting',
     description:
       'You’re all caught up. New Student ID uploads from students using personal email addresses will land here for review.',
   },
   approved: {
-    icon: BadgeCheck,
     title: 'No verified students yet',
     description:
       'Approve a pending Student ID — or invite classmates to sign up with their .edu.pk university email for instant verification.',
     tone: 'brand',
   },
   rejected: {
-    icon: XCircle,
     title: 'No rejected Student IDs',
     description:
       'Rejected uploads appear here together with the reason you shared, so you can approve a student if they fix their photo.',
     tone: 'saffron',
   },
   all: {
-    icon: GraduationCap,
     title: 'No students on CampusBazaar yet',
     description:
       'Once students create their accounts they will show up here with their university, verification status and ID uploads.',
@@ -198,19 +174,15 @@ function RejectDialog({ student, onClose, onConfirm }) {
           type="button"
           onClick={onClose}
           disabled={submitting}
-          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-400 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
+          className="absolute right-4 top-4 inline-flex h-9 items-center justify-center rounded-xl px-2.5 text-[11px] font-bold text-ink-500 transition hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
           aria-label="Close dialog"
         >
-          <X className="h-[18px] w-[18px]" aria-hidden="true" />
+          Close
         </button>
-
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-100">
-          <XCircle className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-        </div>
 
         <h2
           id="reject-dialog-title"
-          className="mt-4 pr-8 text-lg font-extrabold tracking-tight text-ink-900"
+          className="text-lg font-extrabold tracking-tight text-ink-900"
         >
           Reject {firstName}’s Student ID?
         </h2>
@@ -272,11 +244,7 @@ function RejectDialog({ student, onClose, onConfirm }) {
               disabled={submitting}
               className={cn(btnDanger, 'w-full sm:w-auto')}
             >
-              {submitting ? (
-                <Spinner />
-              ) : (
-                <XCircle className="h-4 w-4" aria-hidden="true" />
-              )}
+              {submitting ? <Spinner /> : null}
               {submitting ? 'Rejecting…' : 'Reject Student ID'}
             </button>
           </div>
@@ -300,7 +268,6 @@ function StudentCard({
 }) {
   const status = student.verification_status || 'none';
   const statusMeta = STATUS_META[status] || STATUS_META.none;
-  const StatusIcon = statusMeta.icon;
   const hasId = Boolean(student.id_card_path);
   const canReview = hasId && (status === 'pending' || status === 'rejected');
   const approving = busy?.id === student.id && busy?.action === 'approve';
@@ -309,7 +276,6 @@ function StudentCard({
   const metaParts = [student.department, student.semester].filter(Boolean);
   const ratingCount = Number(student.rating_count || 0);
   const ratingAverage = Number(student.rating_average || 0);
-  const NoIdIcon = student.verification_method === 'edu_email' ? Mail : FileText;
 
   return (
     <article className="flex flex-col gap-4 rounded-2xl border border-ink-100 bg-white p-4 shadow-card sm:p-5 lg:flex-row lg:items-start">
@@ -331,15 +297,11 @@ function StudentCard({
               />
               <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-ink-950/90 via-ink-950/50 to-transparent px-3 pb-2 pt-7 text-[10px] font-bold text-white">
                 <span>Student ID</span>
-                <span className="inline-flex items-center gap-1">
-                  Open full
-                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                </span>
+                <span className="inline-flex items-center gap-1">Open full</span>
               </span>
             </a>
           ) : (
-            <div className="flex h-44 w-full flex-col items-center justify-center gap-2 rounded-xl bg-cream-100 p-3 text-center text-[11px] leading-5 text-ink-500 ring-1 ring-inset ring-ink-100 sm:h-36 lg:h-32">
-              <LockKeyhole className="h-5 w-5 text-ink-400" aria-hidden="true" />
+            <div className="flex h-44 w-full flex-col items-center justify-center gap-2 rounded-xl bg-white p-3 text-center text-[11px] leading-5 text-ink-500 ring-1 ring-inset ring-ink-100 sm:h-36 lg:h-32">
               <span>ID preview unavailable. Refresh the queue to unlock it.</span>
             </div>
           )
@@ -352,7 +314,6 @@ function StudentCard({
                 : 'bg-cream-100 text-ink-400 ring-ink-100',
             )}
           >
-            <NoIdIcon className="h-6 w-6" strokeWidth={1.9} aria-hidden="true" />
             <span className="text-[11px] font-bold leading-5">
               {status === 'approved'
                 ? student.verification_method === 'edu_email'
@@ -367,7 +328,6 @@ function StudentCard({
       {/* Student details */}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Avatar name={student.full_name} seed={student.id} size="sm" />
           <h3 className="text-base font-extrabold tracking-tight text-ink-900">
             {student.full_name || 'Unnamed student'}
           </h3>
@@ -393,13 +353,11 @@ function StudentCard({
 
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-ink-500">
           <span className="inline-flex min-w-0 items-center gap-1.5">
-            <Mail className="h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden="true" />
             <span className="break-all font-semibold text-ink-700">
               {student.email || 'No email on file'}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Phone className="h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden="true" />
             <span className="font-semibold text-ink-700">
               {student.whatsapp ? displayWhatsapp(student.whatsapp) : 'No WhatsApp'}
             </span>
@@ -467,11 +425,7 @@ function StudentCard({
             disabled={anyBusy}
             className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 lg:w-full lg:flex-none"
           >
-            {approving ? (
-              <Spinner />
-            ) : (
-              <Check className="h-4 w-4" strokeWidth={2.8} aria-hidden="true" />
-            )}
+            {approving ? <Spinner /> : null}
             {approving ? 'Approving…' : 'Approve'}
           </button>
           {status === 'pending' ? (
@@ -481,13 +435,12 @@ function StudentCard({
               disabled={anyBusy}
               className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-extrabold text-rose-700 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 lg:w-full lg:flex-none"
             >
-              <XCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
               Reject
             </button>
           ) : null}
         </div>
       ) : status === 'pending' || status === 'rejected' ? (
-        <div className="w-full shrink-0 rounded-xl bg-cream-100 px-3.5 py-3 text-[11px] font-semibold leading-5 text-ink-500 lg:w-36">
+        <div className="w-full shrink-0 rounded-xl bg-white px-3.5 py-3 text-[11px] font-semibold leading-5 text-ink-500 ring-1 ring-inset ring-ink-100 lg:w-36">
           No Student ID on file to review.
         </div>
       ) : null}
@@ -691,32 +644,28 @@ export default function AdminPanel() {
       label: 'Pending review',
       hint: 'Student IDs waiting',
       value: counts.pending,
-      icon: Clock3,
-      wrap: 'bg-saffron-50 text-saffron-700 ring-saffron-200/70',
+      wrap: 'bg-saffron-500',
     },
     {
       id: 'approved',
       label: 'Verified students',
       hint: 'Badge active on campus',
       value: counts.approved,
-      icon: BadgeCheck,
-      wrap: 'bg-brand-50 text-brand-700 ring-brand-200/70',
+      wrap: 'bg-brand-600',
     },
     {
       id: 'rejected',
       label: 'Rejected uploads',
       hint: 'Need a clearer photo',
       value: counts.rejected,
-      icon: XCircle,
-      wrap: 'bg-rose-50 text-rose-600 ring-rose-200/70',
+      wrap: 'bg-rose-500',
     },
     {
       id: 'all',
       label: 'Total students',
       hint: `${counts.none} haven’t submitted an ID`,
       value: counts.total,
-      icon: GraduationCap,
-      wrap: 'bg-ink-100 text-ink-700 ring-ink-200',
+      wrap: 'bg-ink-700',
     },
   ];
 
@@ -769,11 +718,7 @@ export default function AdminPanel() {
                 disabled={loading || refreshing}
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <RefreshCw
-                  className={cn('h-4 w-4', refreshing && 'animate-spin')}
-                  strokeWidth={2.3}
-                  aria-hidden="true"
-                />
+                {refreshing ? <Spinner /> : null}
                 {refreshing ? 'Refreshing…' : 'Refresh queue'}
               </button>
             ) : null}
@@ -800,7 +745,6 @@ export default function AdminPanel() {
                 : 'text-ink-500 hover:bg-cream-100 hover:text-ink-900',
             )}
           >
-            <FileText className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
             Content approvals
             <span
               className={cn(
@@ -825,7 +769,6 @@ export default function AdminPanel() {
                 : 'text-ink-500 hover:bg-cream-100 hover:text-ink-900',
             )}
           >
-            <GraduationCap className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
             Student verification
             <span
               className={cn(
@@ -883,7 +826,6 @@ export default function AdminPanel() {
           {/* Stats */}
           <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 lg:grid-cols-4">
             {statCards.map((card) => {
-              const CardIcon = card.icon;
               const selected = tab === card.id;
               return (
                 <button
@@ -899,13 +841,9 @@ export default function AdminPanel() {
                   )}
                 >
                   <span
-                    className={cn(
-                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset',
-                      card.wrap,
-                    )}
-                  >
-                    <CardIcon className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-                  </span>
+                    className={cn('h-11 w-1 shrink-0 rounded-full', card.wrap)}
+                    aria-hidden="true"
+                  />
                   <span className="min-w-0">
                     <span className="block text-2xl font-extrabold leading-none tracking-tight text-ink-900">
                       {card.value}
@@ -981,11 +919,6 @@ export default function AdminPanel() {
               role="alert"
               className="mt-4 flex items-start gap-3 rounded-2xl border border-rose-100 bg-rose-50 p-4"
             >
-              <LockKeyhole
-                className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
-                strokeWidth={2.1}
-                aria-hidden="true"
-              />
               <div className="min-w-0">
                 <p className="text-xs font-extrabold text-rose-800">
                   Student ID previews could not be unlocked
@@ -1002,7 +935,6 @@ export default function AdminPanel() {
           <div className="mt-4">
             {visibleProfiles.length === 0 ? (
               <EmptyState
-                icon={emptyCopy.icon}
                 title={emptyCopy.title}
                 description={emptyCopy.description}
                 tone={emptyCopy.tone || 'brand'}

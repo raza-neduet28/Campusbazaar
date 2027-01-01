@@ -6,7 +6,7 @@ export const inputClass =
 export const inputErrorClass =
   'border-rose-300 bg-rose-50/30 focus:border-rose-500 focus:ring-rose-500/10';
 
-export const selectClass = `${inputClass} cursor-pointer appearance-none pr-10`;
+export const selectClass = `${inputClass} cursor-pointer pr-3`;
 
 export const textareaClass = `${inputClass} min-h-[120px] resize-y leading-6`;
 

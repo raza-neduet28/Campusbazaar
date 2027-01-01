@@ -43,14 +43,15 @@ export default {
           950: '#0d1310',
         },
         cream: {
-          50: '#fcfcfa',
-          100: '#f8f7f2',
-          200: '#f1eee4',
-          300: '#e7e2d2',
+          50: '#ffffff',
+          100: '#ffffff',
+          200: '#ffffff',
+          300: '#ffffff',
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Arial', 'Helvetica', 'sans-serif'],
+        'open-sans': ['"Open Sans Variable"', '"Open Sans"', 'Arial', 'Helvetica', 'sans-serif'],
       },
       boxShadow: {
         card: '0 1px 2px rgba(16, 40, 30, 0.04), 0 10px 30px -12px rgba(16, 40, 30, 0.14)',

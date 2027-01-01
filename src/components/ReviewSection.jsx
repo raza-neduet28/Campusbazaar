@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MessageSquarePlus, RefreshCw, Send, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
@@ -15,7 +14,6 @@ import {
   textareaClass,
 } from '../lib/styles';
 import { supabase } from '../lib/supabase';
-import Avatar from './Avatar';
 import { Skeleton } from './Skeletons';
 import StarRating from './StarRating';
 import VerifiedBadge from './VerifiedBadge';
@@ -218,9 +216,8 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
           <div className="space-y-1.5">
             {distribution.map(({ stars, count, percent }) => (
               <div key={stars} className="flex items-center gap-2.5">
-                <span className="flex w-7 shrink-0 items-center gap-0.5 text-[11px] font-bold text-ink-500">
-                  {stars}
-                  <Star className="h-2.5 w-2.5 fill-saffron-400 text-saffron-400" aria-hidden="true" />
+                <span className="w-12 shrink-0 text-[11px] font-bold text-ink-500">
+                  {stars} star{stars === 1 ? '' : 's'}
                 </span>
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white">
                   <div
@@ -260,8 +257,8 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
           <div className="mt-4">
             <div
               role="radiogroup"
-              aria-label="Your star rating"
-              className="flex items-center gap-1"
+              aria-label="Your rating"
+              className="flex flex-wrap items-center gap-1.5"
               onMouseLeave={() => setHoverRating(0)}
             >
               {[1, 2, 3, 4, 5].map((star) => {
@@ -272,7 +269,7 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
                     type="button"
                     role="radio"
                     aria-checked={rating === star}
-                    aria-label={`${star} star${star === 1 ? '' : 's'} — ${STAR_LABELS[star - 1]}`}
+                    aria-label={`${star} out of 5 — ${STAR_LABELS[star - 1]}`}
                     onMouseEnter={() => setHoverRating(star)}
                     onFocus={() => setHoverRating(star)}
                     onBlur={() => setHoverRating(0)}
@@ -281,21 +278,21 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
                       setDirty(true);
                       setFormError('');
                     }}
-                    className="rounded-xl p-1.5 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                    className={cn(
+                      'inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                      active
+                        ? 'border-saffron-400 bg-saffron-100 text-saffron-900'
+                        : 'border-ink-200 bg-white text-ink-500 hover:border-saffron-300 hover:text-ink-800',
+                    )}
                   >
-                    <Star
-                      className={cn(
-                        'h-7 w-7 transition-colors',
-                        active ? 'fill-saffron-400 text-saffron-400' : 'fill-transparent text-ink-300',
-                      )}
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
+                    {star}
                   </button>
                 );
               })}
               <span className="ml-2 text-xs font-bold text-ink-500" aria-live="polite">
-                {activeStars > 0 ? STAR_LABELS[activeStars - 1] : 'Tap a star to rate'}
+                {activeStars > 0
+                  ? `${activeStars} / 5 — ${STAR_LABELS[activeStars - 1]}`
+                  : 'Choose 1 to 5'}
               </span>
             </div>
           </div>
@@ -342,7 +339,6 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
               disabled={submitting || (Boolean(existingReview) && !dirty)}
               className={btnPrimary}
             >
-              <Send className="h-4 w-4" aria-hidden="true" />
               {submitting
                 ? 'Saving…'
                 : existingReview && dirty
@@ -386,7 +382,6 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
           <div className="space-y-5">
             {[0, 1, 2].map((item) => (
               <div key={item} className="flex gap-3">
-                <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
                 <div className="flex-1 space-y-2">
                   <div className="flex items-center gap-2">
                     <Skeleton className="h-3.5 w-28" />
@@ -403,16 +398,12 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
           <div className="flex flex-col items-center gap-3 rounded-2xl bg-rose-50/60 px-4 py-8 text-center">
             <p className="text-sm font-semibold text-ink-700">{error}</p>
             <button type="button" onClick={loadReviews} className={btnSecondary}>
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
               Retry
             </button>
           </div>
         ) : reviews.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-ink-200 px-4 py-8 text-center">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-saffron-50 text-saffron-700">
-              <Star className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
-            </div>
-            <p className="mt-3 text-sm font-extrabold text-ink-800">No reviews yet</p>
+            <p className="text-sm font-extrabold text-ink-800">No reviews yet</p>
             <p className="mt-1 text-xs leading-5 text-ink-500">
               {canWrite
                 ? `Be the first to vouch for ${firstName} after your next meetup or session.`
@@ -427,11 +418,6 @@ export default function ReviewSection({ targetUser, onChanged, className }) {
               const reviewer = review.reviewer || {};
               return (
                 <li key={review.id} className="flex gap-3 py-4 first:pt-0 last:pb-0">
-                  <Avatar
-                    name={reviewer.full_name}
-                    seed={reviewer.id || review.reviewer_id}
-                    size="md"
-                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-sm font-extrabold text-ink-900">

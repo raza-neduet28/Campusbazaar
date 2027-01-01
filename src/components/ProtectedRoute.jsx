@@ -1,5 +1,4 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { btnPrimary } from '../lib/styles';
 import ErrorState from './ErrorState';
@@ -10,16 +9,12 @@ function AccessDenied() {
   return (
     <div className="flex min-h-[65vh] items-center justify-center px-4 py-10">
       <div className="w-full max-w-md rounded-3xl border border-ink-100 bg-white p-7 text-center shadow-card">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
-          <ShieldAlert className="h-7 w-7" strokeWidth={1.9} aria-hidden="true" />
-        </div>
-        <h1 className="mt-5 text-xl font-extrabold tracking-tight text-ink-900">Admins only</h1>
+        <h1 className="mt-1 text-xl font-extrabold tracking-tight text-ink-900">Admins only</h1>
         <p className="mt-2 text-sm leading-6 text-ink-500">
           This verification desk is restricted to CampusBazaar administrators. If you believe
           you should have access, ask the project owner to promote your account.
         </p>
         <Link to="/" className={`${btnPrimary} mt-6`}>
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to campus
         </Link>
       </div>
@@ -29,7 +24,7 @@ function AccessDenied() {
 
 export function ProfileErrorScreen({ message, onRetry }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-cream-100 px-4 py-10">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-white px-4 py-10">
       <Logo />
       <div className="w-full max-w-lg">
         <ErrorState
