@@ -9,6 +9,7 @@ import { Spinner } from '../components/Loader';
 import { useAuth } from '../context/AuthContext';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import {
+  getCategoryLabel,
   MARKETPLACE_CATEGORIES,
   SORT_OPTIONS,
   UNIVERSITIES,
@@ -137,11 +138,13 @@ export default function Home() {
     setUniversity((current) => (current === value ? 'All' : value));
   };
 
+  const categoryHeading = category !== 'All' ? getCategoryLabel(category) : category;
+
   const resultHeading =
     university !== 'All' && category !== 'All'
-      ? `${category} at ${university}`
+      ? `${categoryHeading} at ${university}`
       : category !== 'All'
-        ? category
+        ? categoryHeading
         : university !== 'All'
           ? `Listings at ${university}`
           : searchInput.trim()
@@ -194,8 +197,8 @@ export default function Home() {
                 <span className="text-saffron-300">Your marketplace.</span>
               </h1>
               <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 sm:text-[15px] sm:leading-7">
-                Textbooks, lab kits, tech, hostel space and campus services — buy, sell or rent
-                directly with verified students across Karachi. No middleman, no delivery wait.
+                Textbooks, lab kits, tech and campus services — buy, sell or offer directly with
+                verified students across Karachi. No middleman, no delivery wait.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -254,7 +257,7 @@ export default function Home() {
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search books, lab kits, tech, hostel & services…"
+              placeholder="Search books, lab kits, tech & services…"
               aria-label="Search Marketplace listings by title or description"
               enterKeyHint="search"
               autoComplete="off"
@@ -322,7 +325,7 @@ export default function Home() {
               <option value="All">All marketplace categories</option>
               {MARKETPLACE_CATEGORIES.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {getCategoryLabel(item)}
                 </option>
               ))}
             </FilterSelect>

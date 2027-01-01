@@ -156,8 +156,8 @@ end;
 $$;
 
 -- ----------------------------------------------------------------------------
--- 2. TEN SAMPLE LISTINGS
---    Paid Marketplace (Used Books, Lab & Engineering Kits, Tech & Hostel,
+-- 2. NINE SAMPLE LISTINGS
+--    Paid Marketplace (Used Books, Lab & Engineering Kits, Tech & Gadgets,
 --    Short-Term Rent, Campus Services) + paid Peer Tutoring for /tutors.
 -- ----------------------------------------------------------------------------
 insert into public.listings (
@@ -210,15 +210,6 @@ values
     null,
     'Peer Tutoring', 'KU', 1200,
     'Calculus II, Linear Algebra, Data Structures, Differential Equations', 'per_hour', 'both', true, 'active', 'approved', now() - interval '6 hours', now() - interval '6 hours'
-  ),
-  (
-    '22222222-2222-4222-8222-222222222206'::uuid,
-    '11111111-1111-4111-8111-111111111104'::uuid,
-    'Boys Hostel Bed Space — 5 Minutes from KU Gate',
-    'Clean bed space in a furnished boys'' hostel about a 5-minute walk from KU Gate. The room has two beds, study desks, ceiling fan, backup power, Wi-Fi and filtered water. Rs. 8,500 per month with a refundable Rs. 5,000 security deposit. Ideal for a six-month or summer sublet. Visit before confirming.',
-    '/demo/hostel-bed-space.webp',
-    'Short-Term Rent', 'KU', 8500,
-    null, null, null, false, 'active', 'approved', now() - interval '4 days', now() - interval '4 days'
   ),
   (
     '22222222-2222-4222-8222-222222222207'::uuid,

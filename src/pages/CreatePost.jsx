@@ -12,6 +12,7 @@ import {
   ALLOWED_IMAGE_TYPES,
   DEPARTMENTS,
   FREE_NOTE_REQUEST_CATEGORY,
+  getCategoryLabel,
   LISTING_IMAGE_BUCKET,
   MAX_IMAGE_BYTES,
   MAX_RESOURCE_BYTES,
@@ -1286,7 +1287,7 @@ export default function CreatePost() {
                               {(isListing ? PAID_CATEGORIES : PAID_REQUEST_CATEGORIES).map(
                                 (category) => (
                                   <option key={category} value={category}>
-                                    {category}
+                                    {getCategoryLabel(category)}
                                   </option>
                                 ),
                               )}

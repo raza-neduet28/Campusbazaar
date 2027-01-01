@@ -344,7 +344,7 @@ export default function Auth() {
             <span className="text-saffron-300">One bazaar.</span>
           </h1>
           <p className="mt-5 max-w-md text-[15px] leading-7 text-white/70">
-            Buy and sell textbooks, find lab kits, rent hostel space, and book peer tutors —
+            Buy and sell textbooks, find lab kits, tech and campus services, and book peer tutors —
             all from students at Karachi’s top universities.
           </p>
 
@@ -426,7 +426,7 @@ export default function Auth() {
               Your campus. <span className="text-saffron-300">One bazaar.</span>
             </h1>
             <p className="mt-2.5 max-w-sm text-sm leading-6 text-white/70">
-              Books, kits, hostel space and peer tutors — from verified Karachi students.
+              Books, kits, tech, campus services and peer tutors — from verified Karachi students.
             </p>
           </div>
         </div>

@@ -13,8 +13,8 @@ import UniversityBadge from '../components/UniversityBadge';
 import VerifiedBadge from '../components/VerifiedBadge';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { getCategoryMeta } from '../lib/categoryMeta';
 import {
+  getCategoryLabel,
   LISTING_IMAGE_BUCKET,
   MODES,
   TUTORING_CATEGORY,
@@ -173,7 +173,6 @@ export default function ListingDetail({ kind = 'listing' }) {
   const isRejected = moderationStatus === 'rejected';
   const postNoun = isRequest ? 'request' : 'listing';
   const category = post?.category || '';
-  const meta = getCategoryMeta(category);
   const isTutoring = category === TUTORING_CATEGORY;
   // Tutor listings never show an image panel; requests only if an old photo exists.
   const showMedia = Boolean(post) && !isTutoring && (isRequest ? Boolean(post.image_url) : true);
@@ -518,9 +517,11 @@ export default function ListingDetail({ kind = 'listing' }) {
                   {moderationMeta.label}
                 </span>
               ) : null}
-              <span className={cn(chipClass, meta.chip, 'px-2.5 py-1.5 text-[10px]')}>
-                {category || 'Campus post'}
-              </span>
+              {isRequest ? (
+                <span className={cn(chipClass, 'px-2.5 py-1.5 text-[10px]')}>
+                  {getCategoryLabel(category) || 'Campus request'}
+                </span>
+              ) : null}
               <UniversityBadge university={post.university} className="px-2.5 py-1.5 text-[10px]" />
               {owner.is_verified ? (
                 <VerifiedBadge verified className="px-2.5 py-1.5 text-[10px]" />

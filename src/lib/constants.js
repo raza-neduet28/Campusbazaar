@@ -41,6 +41,15 @@ export const PHYSICAL_CATEGORIES = [
   'Tech & Hostel',
 ];
 
+/** Display-only label overrides. Underlying values stay unchanged for existing rows. */
+export const CATEGORY_LABELS = {
+  'Tech & Hostel': 'Tech & Gadgets',
+};
+
+export function getCategoryLabel(category) {
+  return CATEGORY_LABELS[category] || category;
+}
+
 export const TUTORING_CATEGORY = 'Peer Tutoring';
 
 /** Categories a student can pick when selling / offering a paid listing. */

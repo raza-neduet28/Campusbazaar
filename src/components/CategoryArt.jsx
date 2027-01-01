@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getCategoryMeta } from '../lib/categoryMeta';
+import { getCategoryLabel } from '../lib/constants';
 import { cn } from '../lib/helpers';
 
 function categoryMonogram(category) {
@@ -45,7 +46,7 @@ export function CategoryArt({ category, className }) {
           {monogram}
         </span>
         <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80">
-          {category || 'Campus'}
+          {getCategoryLabel(category) || 'Campus'}
         </span>
       </div>
     </div>

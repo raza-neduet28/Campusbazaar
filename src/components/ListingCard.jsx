@@ -15,7 +15,6 @@ import VerifiedBadge from './VerifiedBadge';
 export default function ListingCard({ listing, preview = false }) {
   const owner = listing.owner || {};
   const meta = getCategoryMeta(listing.category);
-  const categoryLabel = listing.category || 'Category';
   const tutoring = isTutoringCategory(listing.category);
   const showDemo = tutoring && listing.offers_free_demo;
   const rateLabel = tutoring ? getRateTypeLabel(listing.rate_type) : '';
@@ -41,10 +40,6 @@ export default function ListingCard({ listing, preview = false }) {
             Free 15-min Demo
           </span>
         ) : null}
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2.5 py-1.5 text-[10px] font-normal uppercase leading-none tracking-[0.08em] text-ink-700 shadow-sm backdrop-blur">
-          <span className={cn('h-1.5 w-1.5 shrink-0 rounded-[2px]', meta.dot)} />
-          {categoryLabel}
-        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-4">

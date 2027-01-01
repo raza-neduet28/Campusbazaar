@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { getCategoryMeta } from '../lib/categoryMeta';
+import { getCategoryLabel } from '../lib/constants';
 import {
   buildRequestHelpMessage,
   buildWhatsAppUrl,
@@ -24,7 +25,7 @@ import VerifiedBadge from './VerifiedBadge';
 export default function RequestCard({ request, currentProfile, preview = false }) {
   const owner = request.owner || {};
   const meta = getCategoryMeta(request.category);
-  const categoryLabel = request.category || 'Category';
+  const categoryLabel = getCategoryLabel(request.category) || 'Category';
   const tutoring = isTutoringCategory(request.category);
   const freeNote = isFreeNoteRequest(request);
   const helpLabel = freeNote ? 'I Have Notes (WhatsApp)' : 'I Can Help (WhatsApp)';

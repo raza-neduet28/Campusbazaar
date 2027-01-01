@@ -8,7 +8,7 @@ import { RequestGridSkeleton } from '../components/Skeletons';
 import { Spinner } from '../components/Loader';
 import { useAuth } from '../context/AuthContext';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
-import { REQUEST_CATEGORIES, UNIVERSITIES } from '../lib/constants';
+import { getCategoryLabel, REQUEST_CATEGORIES, UNIVERSITIES } from '../lib/constants';
 import { buildSearchFilter, cn, getErrorMessage } from '../lib/helpers';
 import { btnPrimary, btnSecondary, cardClass } from '../lib/styles';
 import { supabase } from '../lib/supabase';
@@ -134,11 +134,11 @@ export default function Requests() {
 
   const resultHeading =
     university !== 'All' && category !== 'All'
-      ? `${category} wanted at ${university}`
+      ? `${getCategoryLabel(category)} wanted at ${university}`
       : university !== 'All'
         ? `${kindHeading} at ${university}`
         : category !== 'All'
-          ? `${category} wanted`
+          ? `${getCategoryLabel(category)} wanted`
           : searchInput.trim()
             ? `Requests matching “${searchInput.trim()}”`
             : kindHeading;
@@ -296,7 +296,7 @@ export default function Requests() {
               <option value="All">All categories</option>
               {REQUEST_CATEGORIES.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {getCategoryLabel(item)}
                 </option>
               ))}
             </FilterSelect>

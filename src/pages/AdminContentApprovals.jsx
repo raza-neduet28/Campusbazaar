@@ -6,6 +6,7 @@ import ErrorState from '../components/ErrorState';
 import { Spinner } from '../components/Loader';
 import { AdminListSkeleton } from '../components/Skeletons';
 import { useToast } from '../context/ToastContext';
+import { getCategoryLabel } from '../lib/constants';
 import {
   cn,
   formatPKR,
@@ -353,7 +354,7 @@ function ContentCard({ item, busy, anyBusy, onApprove, onReject }) {
             </span>
             {item.category ? (
               <span className="inline-flex items-center rounded-md bg-ink-50 px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-ink-600 ring-1 ring-inset ring-ink-100">
-                {item.category}
+                {getCategoryLabel(item.category)}
               </span>
             ) : null}
             {closedLabel ? (
