@@ -108,13 +108,13 @@ export default function RequestCard({ request, currentProfile, preview = false }
           </div>
 
           {preview ? (
-            <h3 className="mt-2 font-open-sans text-[15px] font-normal leading-snug tracking-[-0.01em] text-ink-900">
+            <h3 className="mt-2 text-[15px] font-normal leading-snug tracking-[-0.01em] text-ink-900">
               {request.title || 'Your request title will appear here'}
             </h3>
           ) : (
             <Link
               to={`/requests/${request.id}`}
-              className="mt-2 block rounded-sm font-open-sans text-[15px] font-normal leading-snug tracking-[-0.01em] text-ink-900 transition-colors hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="mt-2 block rounded-sm text-[15px] font-normal leading-snug tracking-[-0.01em] text-ink-900 transition-colors hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               {request.title}
             </Link>
